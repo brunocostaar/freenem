@@ -16,6 +16,7 @@ const ALT = /^([A-D])\)(?:\s|$)/;
 const OBJECTIVE = /^QUEST[ÃA]O\s+(\d{2})(?: LÍNGUA (ESPANHOLA|INGLESA))?$/i;
 const SECTION =
   /^(?:[►\s]*(?:(?:LINGUAGENS|MATEMÁTICA|CIÊNCIAS DA NATUREZA) E SUAS TECNOLOGIAS|CIÊNCIAS HUMANAS E SOCIAIS APLICADAS)|►+)$/i;
+const INCOMPLETE_EQUATION = /ƒ\s*:\s*,|\(\s*\)\s*=|\d\s*<\s*<\s*\d/;
 
 async function copeveDownload(url: string): Promise<Buffer> {
   if (!url.startsWith(BASE)) throw new Error('URL fora do acervo da Copeve');
@@ -126,6 +127,14 @@ export function extractUfmg(
     return {
       number: raw.number,
       ...question,
+      warnings: [
+        ...question.warnings,
+        ...([question.statement, ...question.alternatives.map(({ text }) => text)].some((text) =>
+          INCOMPLETE_EQUATION.test(text),
+        )
+          ? ['fórmula/símbolos: equação com termos ausentes']
+          : []),
+      ],
       externalId: raw.page >= spanish && raw.page < english ? `es-${raw.number}` : undefined,
       language:
         raw.number >= 12 && raw.number <= 14

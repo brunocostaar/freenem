@@ -143,7 +143,11 @@ describe('UFMG', () => {
         text: `QUESTÃO ${String(number).padStart(2, '0')}${lang ? ` LÍNGUA ${lang}` : ''}`,
       },
       ...col(45, 105, [
-        `Enunciado em ${lang ?? 'português'}.`,
+        number === 19
+          ? 'Considere a função afim ƒ: , em que ƒ 3 = 7.'
+          : number === 20
+            ? 'A posição é dada pela função horária ( ) = 3.'
+            : `Enunciado em ${lang ?? 'português'}.`,
         'A) Um',
         'B) Dois',
         'C) Três',
@@ -167,6 +171,12 @@ describe('UFMG', () => {
     );
     const out = extractUfmg('unused.pdf', key, pages);
     expect(out).toHaveLength(48);
+    expect(out.find((q) => q.number === 19)?.warnings).toContain(
+      'fórmula/símbolos: equação com termos ausentes',
+    );
+    expect(out.find((q) => q.number === 20)?.warnings).toContain(
+      'fórmula/símbolos: equação com termos ausentes',
+    );
     expect(out.find((q) => q.number === 12)).toMatchObject({
       language: 'ingles',
       correctLetter: 'B',
