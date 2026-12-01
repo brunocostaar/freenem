@@ -111,10 +111,16 @@ export function extractUfu(
         figures: { images: render ? raw.images : [], pages: pageMap, tiled: true },
       });
       const answer = answers[idx];
+      const flattenedChoices =
+        built.alternatives.length === 4 &&
+        built.alternatives.every(({ text }) => /^\d+(?:,\d+)?(?:\s+\d+(?:,\d+)?){2,}$/.test(text));
       return {
         ...built,
         number: raw.number,
-        warnings: sourceWarnings(built),
+        warnings: [
+          ...sourceWarnings(built),
+          ...(flattenedChoices ? ['quadro/tabela: estrutura não preservada'] : []),
+        ],
         ...(language === 'frances' ? { sourceUrl: FRENCH } : {}),
         correctLetter: answer === 'ANULADA' ? undefined : answer,
         annulled: answer === 'ANULADA',

@@ -69,7 +69,14 @@ describe('UPE SSA3', () => {
         'Source: example.org. Accessed on: May 7th, 2026.',
       ],
       ['Questões de 18 a 23 (Opção Espanhol)', ...lines(18, 23)],
-      ['MATEMÁTICA', ...lines(24, 31)],
+      [
+        'MATEMÁTICA',
+        ...lines(24, 29),
+        'Com base nesses dados, responda aos itens 30 e 31.',
+        '30. Qual é a medida aproximada? Adote .',
+        ...question(30).slice(1),
+        ...question(31),
+      ],
       lines(32, 40),
       [
         '41. A energia é E = (− 13,6 Z 2 /n 2 ) eV.',
@@ -102,6 +109,12 @@ describe('UPE SSA3', () => {
     expect(rows.find((row) => row.number === 1)?.bookletSubject).toBe('Português');
     expect(rows.find((row) => row.number === 24)?.bookletSubject).toBe('Matemática');
     expect(rows.find((row) => row.externalId === 'ingles-21')?.bookletSubject).toBeUndefined();
+    expect(rows.find((row) => row.number === 30)?.warnings).toEqual(
+      expect.arrayContaining([
+        'texto de referência não verificado',
+        'fórmula/símbolos: posição de índices ou expoentes não verificada',
+      ]),
+    );
     expect(rows.find((row) => row.externalId === 'ingles-20')).toBeUndefined();
     expect(rows.find((row) => row.externalId === 'espanhol-20')?.correctLetter).toBe('D');
     expect(rows.find((row) => row.externalId === 'ingles-21')?.correctLetter).toBe('C');

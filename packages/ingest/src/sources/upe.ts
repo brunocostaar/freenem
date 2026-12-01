@@ -140,7 +140,10 @@ const NUMBERED_CONTEXT =
   /^(?:Textos?|Texts?)\s+(\d+)\s*\((?:for question|para [ao]s? quest(?:ão|ões))\s+(\d+[^)]*)\)$/i;
 const TEXT_MIXED_IN_CHOICE =
   /\b(?:Disponível em:|Acesso em:|Source:|Accessed on:|Fuente:|Acceso en:|Vol\s+\d+\..*\bEd\.|(?:Vamos|Conti\w+|Leia, então|Sobre esse aspecto).{0,70}\bTexto\s+\d+|Text(?:o)?\s+\d+\s*\(for question|RASCUNHO\b|Dados:\s*(?:Considere|valor da))/i;
-const FLATTENED_FORMULA = /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=/i;
+const FLATTENED_FORMULA =
+  /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=|\(\s*,\s*\d|\b(?:Adote|Considere(?:\s+e)?|de comprimento|abscissa|variável|imagem de)\s+(?:[.,?]|=\s*\d)/i;
+const DISPLACED_CONTEXT =
+  /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
 const TABLE_REFERENCE =
   /\b(?:(?:quadros?|tabelas?)\s+(?:a seguir|abaixo|acima|anteriores?)|(?:n[oa]s?|pel[oa]s?)\s+(?:quadros?|tabelas?))\b/i;
 
@@ -224,6 +227,7 @@ export function extractUpe(
   for (const { lines, from, to, language } of runs) {
     const starts = new Map<FlowLine, number[]>();
     const bookletSubjects = new Map<number, string>();
+    const displacedContext = new Set<number>();
     const numberedPreambles = new Set<number>();
     let next = from;
     for (const f of lines) {
@@ -235,6 +239,12 @@ export function extractUpe(
         continue;
       }
       const context = NUMBERED_CONTEXT.exec(f.line.text)?.[2] ?? CONTEXT.exec(f.line.text)?.[1];
+      const displaced = DISPLACED_CONTEXT.exec(f.line.text)?.[1];
+      if (displaced) {
+        const numbers = displaced.match(/\d+/g)!.map(Number);
+        if (numbers[0] === next && numbers.every((n) => n <= to))
+          numbers.forEach((n) => displacedContext.add(n));
+      }
       if (context) {
         const numbers = context.match(/\d+/g)!.map(Number);
         if (numbers[0] === next && numbers.every((n) => n >= next && n <= to))
@@ -295,7 +305,9 @@ export function extractUpe(
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
             : []),
-          ...(missingContext ? ['texto de referência não verificado'] : []),
+          ...(missingContext || displacedContext.has(raw.number)
+            ? ['texto de referência não verificado']
+            : []),
           ...(EMPHASIS_REFERENCE.test(built.statement)
             ? ['destaque tipográfico necessário não preservado']
             : []),
