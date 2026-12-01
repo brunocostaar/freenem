@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { col, pageXml, pdfXml } from './pdf/fixtures.js';
 import { parsePdfXml } from './pdf/layout.js';
-import { extractUpe, parseUpeKey } from './sources/upe.js';
+import { extractUpe, parseUpeKey, upeSource } from './sources/upe.js';
 
 const key2027 = [
   'GABARITO DEFINITIVO',
@@ -12,6 +12,16 @@ const key2027 = [
 ].join('\n');
 
 describe('UPE SSA3', () => {
+  it('usa o diretório oficial dos cadernos e gabaritos de 2026', async () => {
+    const exams = await upeSource(2026).listExams();
+    expect(exams).toHaveLength(2);
+    for (const exam of exams) {
+      for (const url of [exam.sourceUrl, exam.gabaritoUrl]) {
+        expect(new URL(url!).pathname).toMatch(/^\/arquivos\/ssa3_2026\/[^/]+\.pdf$/);
+      }
+    }
+  });
+
   it('valida as duas variantes de língua e preserva a natureza das respostas não singulares', () => {
     const key = parseUpeKey(key2027, 2027, 1);
     expect(key.ingles.get(20)).toBe('multiple');

@@ -32,7 +32,7 @@ const EDITIONS = [
   ],
   [
     2026,
-    '/processo2026/arquivos/ssa3_2026/',
+    '/arquivos/ssa3_2026/',
     '202511240834_-_CADERNO_DE_PROVAS_SSA_3_-_1_DIA.pdf',
     '202512121831_-_GABARITO_DEFINITIVO_-_SSA_3_1_DIA.pdf',
     '202511301455_-_CADERNO_DE_PROVAS_SSA_3_-_2_DIA.pdf',
