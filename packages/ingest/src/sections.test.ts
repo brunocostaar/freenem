@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseUfsmKey } from './sources/ufsm.js';
+import { inlineReadingEnd, parseUfsmKey } from './sources/ufsm.js';
 import { extractUfu, parseUfuKey } from './sources/ufu.js';
 import type { PdfPage } from './pdf/layout.js';
 import { expectedAlternativesOf } from './quality.js';
@@ -65,6 +65,29 @@ function pages(numbers: number[]): PdfPage[] {
 }
 
 describe('UFSM', () => {
+  it('separa a primeira questão de um texto-base impresso depois da numeração', () => {
+    const lines = [
+      ['Para responder às questões 07 e 08, considere a figura.', 81],
+      ['A passagem termina aqui.', 597],
+      ['Considere, então, a figura e a força magnética,', 619],
+      ['cuja direção e cujo sentido são, respectivamente,', 633],
+      ['A paralela ao eixo x.', 723],
+    ] as const;
+    const flow = lines.map(([text, top], seq) => ({
+      col: 0 as const,
+      band: 0,
+      seq,
+      line: {
+        ...pages([7])[0]!.lines[0]!,
+        text,
+        left: 28,
+        top,
+        height: 14,
+        ...(seq === 4 ? { headText: 'A' } : {}),
+      },
+    }));
+    expect(inlineReadingEnd(flow, 0)).toBe(2);
+  });
   it('lê anulações e preserva as chaves separadas de espanhol e inglês', () => {
     const key = parseUfsmKey(UFSM_KEY, 3);
     expect(key.comum.get(8)).toBe('ANULADA');

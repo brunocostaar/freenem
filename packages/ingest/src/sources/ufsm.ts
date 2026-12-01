@@ -9,6 +9,25 @@ import { fetchPdf } from './pdf.js';
 export const UFSM_YEARS = [2025];
 const BASE = 'https://www.ufsm.br/app/uploads/sites/342/2024/09/';
 const OPTION = /^([A-E])(?:\s|$)/;
+const READING = /\bquestões\s+(\d{2}(?:\s*(?:,|e)\s*\d{2})+)/i;
+
+export function inlineReadingEnd(lines: FlowLine[], start: number): number | undefined {
+  const first = lines[start]!;
+  let paragraph: number | undefined;
+  for (let i = start + 1; i < lines.length; i++) {
+    const { line, col } = lines[i]!;
+    if (line.page !== first.line.page || col !== first.col) break;
+    if (/^[A-E]$/.test(line.headText ?? line.text)) return paragraph;
+    const previous = lines[i - 1]!.line;
+    if (
+      line.left === first.line.left &&
+      line.width > 100 &&
+      /[.!?]$/.test(previous.text) &&
+      line.top - previous.top - previous.height >= 6
+    )
+      paragraph = i;
+  }
+}
 type Section = 'comum' | 'espanhol' | 'ingles';
 type Answer = Letter | 'ANULADA';
 
@@ -81,22 +100,34 @@ export function extractUfsm(
       startsFullWidthBand: (l) =>
         /para responder às questões/i.test(l.text) && l.left < 90 && l.width > 280,
       isJunk: (l) =>
-        /^(?:Anotações|Língua (?:Espanhola|Inglesa)|SE VOCÊ OPTOU|UFSM \d{4})/i.test(l.text) ||
-        l.width === 0,
+        /^(?:Anotações|Língua (?:Espanhola|Inglesa)|SE VOCÊ OPTOU|UFSM \d{4}|Processo Seletivo Vestibular UFSM|Universidade Federal de Santa Maria)/i.test(
+          l.text,
+        ) || l.width === 0,
     });
     const preambles = new Map<FlowLine, number[]>();
-    for (const f of flow) {
-      const match = /\bquestões\s+(\d{2}(?:\s*(?:,|e)\s*\d{2})+)/i.exec(f.line.text);
-      if (match && /^(?:Para responder|Leia)/i.test(f.line.text))
-        preambles.set(
-          f,
-          [...match[1]!.matchAll(/\d{2}/g)].map(([n]) => Number(n)),
-        );
+    const inlineMarkers = new Map<FlowLine, number>();
+    for (let i = 0; i < flow.length; i++) {
+      const f = flow[i]!;
+      const match = READING.exec(f.line.text);
+      if (!match || !/^(?:Para responder|Leia)/i.test(f.line.text)) continue;
+      const numbers = [...match[1]!.matchAll(/\d{2}/g)].map(([n]) => Number(n));
+      const previous = flow[i - 1];
+      if (previous && marker(previous.line)?.number === numbers[0]) {
+        const end = inlineReadingEnd(flow, i);
+        if (end === undefined) continue;
+        inlineMarkers.set(flow[end]!, numbers[0]!);
+        flow.splice(i - 1, 1);
+        i--;
+      }
+      preambles.set(f, numbers);
     }
     if (section !== 'comum' && preambles.size === 0 && flow[0])
       preambles.set(flow[0], [38, 39, 40]);
     const raws = assembleQuestions(chunk, flow, {
-      questionStart: (f) => marker(f.line),
+      questionStart: (f) => {
+        const number = inlineMarkers.get(f);
+        return number === undefined ? marker(f.line) : { number, rest: f.line.text };
+      },
       preambleStart: (f) => preambles.get(f) ?? null,
       accept: (n, last) =>
         key[section].has(n) && n === (last ? last + 1 : section === 'comum' ? 1 : 38),
