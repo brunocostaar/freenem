@@ -19,11 +19,12 @@ Comandos (via scripts do pacote):
   import:uerj [--years 2024,2025]                    Rascunhos dos Exames de Qualificação da UERJ
   import:ufmg [--year 2025]                         Rascunhos do Seriado UFMG (etapa objetiva)
   import:ufpr [--years 2024,2025]                    Rascunhos da UFPR 1ª fase
+  import:unesp [--year 2022]                        Rascunhos da UNESP 1ª fase
   import:vestibulares [--archive] [--dry-run]       --archive: somente edições novas, com deduplicação
                                                     Opções comuns: --dry-run (não grava no banco)
   classify:llm  [--limit 200] [--status draft]      Classifica matéria/assunto com a API da Anthropic
   quality:report [--dry-run]                        Checa qualidade das questões; rebaixa suspeitas publicadas para draft
-  review:auto   [--dry-run] [--institution enem|fuvest|uerj|ufmg|ufpr|ufrgs|unicamp]
+  review:auto   [--dry-run] [--institution enem|fuvest|uerj|ufmg|ufpr|ufrgs|unicamp|unesp]
                                                     Publica rascunhos íntegros (regras determinísticas, sem LLM)
   classify:report                                   Contagens por ano, status e matéria no banco
 `;
@@ -67,6 +68,7 @@ try {
     case 'ufpr':
     case 'ufrgs':
     case 'unicamp':
+    case 'unesp':
     case 'vestibulares': {
       const { runVestibulares } = await import('./run-vestibulares.js');
       await runVestibulares(command, {

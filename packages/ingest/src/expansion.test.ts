@@ -4,6 +4,7 @@ import { parsePdfXml } from './pdf/layout.js';
 import { extractUerj, parseUerjGabarito } from './sources/uerj.js';
 import { extractUfmg, parseUfmgGabarito } from './sources/ufmg.js';
 import { extractUfpr, parseUfprGabarito } from './sources/ufpr.js';
+import { extractUnesp, parseUnespGabarito } from './sources/unesp.js';
 
 describe('UERJ', () => {
   const common = Array.from({ length: 60 }, (_, i) => i + 1).filter((n) => n < 23 || n > 27);
@@ -203,5 +204,55 @@ describe('UFPR', () => {
     expect(english?.statement).toContain('A shared passage for two questions.');
     expect(next?.statement).toContain('A shared passage for two questions.');
     expect(english?.alternatives[2]?.text).toBe('Terceira');
+  });
+});
+
+describe('UNESP', () => {
+  it('aceita apenas a versão do gabarito que corresponde ao caderno importado', () => {
+    const header = 'VESTIBULAR 2022\nCURSOS DA ÁREA DE BIOLÓGICAS\nVERSÃO 1\nVNSP2105\n';
+    const rows = Array.from(
+      { length: 90 },
+      (_, i) => `${i + 1} - ${i === 2 ? 'ANULADA' : 'E'}`,
+    ).join('\n');
+    expect(parseUnespGabarito(header + rows).get(3)).toBe('ANULADA');
+    expect(() => parseUnespGabarito(header.replace('VERSÃO 1', 'VERSÃO 2') + rows)).toThrow(
+      /versão 1/,
+    );
+  });
+
+  it('lê marcadores brancos e preserva o texto-base com cabeçalho quebrado', () => {
+    const choices = ['(A) Um', '(B) Dois', '(C) Três', '(D) Quatro', '(E) Cinco'];
+    const question = (n: string, top: number, alternatives = choices) => [
+      { top, left: 40, bold: true, font: 2 as const, text: `QUESTÃO ${n}` },
+      ...col(40, top + 20, ['Enunciado.', ...alternatives]),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, []),
+        pageXml(3, [
+          ...col(40, 50, [
+            'Leia o texto para responder às ques-',
+            'tões de 01 a 02.',
+            'Texto-base compartilhado.',
+          ]),
+          ...question('01', 130, ['(A) log 0,12. 0,95', ...choices.slice(1)]),
+          ...question('02', 320),
+        ]),
+      ]),
+    );
+    const out = extractUnesp(
+      'unused.pdf',
+      new Map([
+        [1, 'A'],
+        [2, 'B'],
+      ]),
+      pages,
+    );
+    expect(out.map((q) => q.statement.includes('Texto-base compartilhado.'))).toEqual([true, true]);
+    expect(out[0]?.warnings).toContain(
+      'fórmula/símbolos: base do logaritmo sem posição verificada',
+    );
+    expect(out[1]?.alternatives).toHaveLength(5);
   });
 });
