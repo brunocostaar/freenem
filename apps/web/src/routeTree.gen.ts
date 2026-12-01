@@ -16,6 +16,7 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as AppAuthRouteImport } from './routes/_app/_auth'
 import { Route as AppApoiarRouteImport } from './routes/_app/apoiar'
 import { Route as AppPrivacidadeRouteImport } from './routes/_app/privacidade'
+import { Route as AppRedacaoOpenrouterRouteImport } from './routes/_app/redacao-openrouter'
 import { Route as AppSobreRouteImport } from './routes/_app/sobre'
 import { Route as AppTermosRouteImport } from './routes/_app/termos'
 import { Route as AppAuthContaRouteImport } from './routes/_app/_auth/conta'
@@ -65,6 +66,11 @@ const AppApoiarRoute = AppApoiarRouteImport.update({
 const AppPrivacidadeRoute = AppPrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRedacaoOpenrouterRoute = AppRedacaoOpenrouterRouteImport.update({
+  id: '/redacao-openrouter',
+  path: '/redacao-openrouter',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSobreRoute = AppSobreRouteImport.update({
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/apoiar': typeof AppApoiarRoute
   '/privacidade': typeof AppPrivacidadeRoute
+  '/redacao-openrouter': typeof AppRedacaoOpenrouterRoute
   '/sobre': typeof AppSobreRoute
   '/termos': typeof AppTermosRoute
   '/conta': typeof AppAuthContaRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/apoiar': typeof AppApoiarRoute
   '/privacidade': typeof AppPrivacidadeRoute
+  '/redacao-openrouter': typeof AppRedacaoOpenrouterRoute
   '/sobre': typeof AppSobreRoute
   '/termos': typeof AppTermosRoute
   '/conta': typeof AppAuthContaRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/_app/_auth': typeof AppAuthRouteWithChildren
   '/_app/apoiar': typeof AppApoiarRoute
   '/_app/privacidade': typeof AppPrivacidadeRoute
+  '/_app/redacao-openrouter': typeof AppRedacaoOpenrouterRoute
   '/_app/sobre': typeof AppSobreRoute
   '/_app/termos': typeof AppTermosRoute
   '/_app/_auth/conta': typeof AppAuthContaRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/apoiar'
     | '/privacidade'
+    | '/redacao-openrouter'
     | '/sobre'
     | '/termos'
     | '/conta'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/apoiar'
     | '/privacidade'
+    | '/redacao-openrouter'
     | '/sobre'
     | '/termos'
     | '/conta'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/_app/_auth'
     | '/_app/apoiar'
     | '/_app/privacidade'
+    | '/_app/redacao-openrouter'
     | '/_app/sobre'
     | '/_app/termos'
     | '/_app/_auth/conta'
@@ -364,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof AppPrivacidadeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/redacao-openrouter': {
+      id: '/_app/redacao-openrouter'
+      path: '/redacao-openrouter'
+      fullPath: '/redacao-openrouter'
+      preLoaderRoute: typeof AppRedacaoOpenrouterRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sobre': {
@@ -528,6 +547,7 @@ interface AppRouteChildren {
   AppAuthRoute: typeof AppAuthRouteWithChildren
   AppApoiarRoute: typeof AppApoiarRoute
   AppPrivacidadeRoute: typeof AppPrivacidadeRoute
+  AppRedacaoOpenrouterRoute: typeof AppRedacaoOpenrouterRoute
   AppSobreRoute: typeof AppSobreRoute
   AppTermosRoute: typeof AppTermosRoute
   AppQuestoesIdRoute: typeof AppQuestoesIdRoute
@@ -538,6 +558,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuthRoute: AppAuthRouteWithChildren,
   AppApoiarRoute: AppApoiarRoute,
   AppPrivacidadeRoute: AppPrivacidadeRoute,
+  AppRedacaoOpenrouterRoute: AppRedacaoOpenrouterRoute,
   AppSobreRoute: AppSobreRoute,
   AppTermosRoute: AppTermosRoute,
   AppQuestoesIdRoute: AppQuestoesIdRoute,

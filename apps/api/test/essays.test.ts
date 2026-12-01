@@ -1,12 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { db, schema } from '../src/db/index.js';
+import type * as environment from '../src/env.js';
 import { setCorrectorForTests } from '../src/modules/essays/active.js';
 import { MockCorrector, type EssayCorrector } from '../src/modules/essays/corrector.js';
 import { resetFailuresForTests } from '../src/modules/essays/service.js';
-import { buildTestApp, createAuthedUser, deleteUser, type TestUser } from './helpers.js';
+import {
+  buildTestApp,
+  createAuthedUser,
+  deleteUser,
+  TEST_ORIGIN,
+  type TestUser,
+} from './helpers.js';
+
+vi.mock('../src/env.js', async (importOriginal) => {
+  const original = await importOriginal<typeof environment>();
+  return {
+    ...original,
+    env: { ...original.env, OPENROUTER_ENCRYPTION_KEY: 'ab'.repeat(32) },
+  };
+});
 
 const BODY = `A mobilidade urbana é um dos principais desafios das grandes cidades brasileiras. Em primeiro lugar, o transporte coletivo é caro e insuficiente, o que obriga muitas famílias a depender de carros e motocicletas. Além disso, o planejamento urbano privilegiou o automóvel durante décadas, deixando de lado ciclovias e calçadas seguras.
 
@@ -54,6 +69,7 @@ describe('essays API', () => {
     setCorrectorForTests(new MockCorrector());
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     setCorrectorForTests(new MockCorrector());
     resetFailuresForTests();
   });
@@ -168,21 +184,127 @@ describe('essays API', () => {
     expect(again.statusCode).toBe(409);
   });
 
-  it('admin corrige sem limite diário', async () => {
+  it('admins também têm uma única correção gratuita por dia', async () => {
     const admin = await createAuthedUser(app, { role: 'admin' });
     try {
-      for (let i = 0; i < 3; i++) {
-        const res = await correct(admin, await draft(admin));
-        expect(res.statusCode).toBe(200);
-      }
+      expect((await correct(admin, await draft(admin))).statusCode).toBe(200);
+      expect((await correct(admin, await draft(admin))).statusCode).toBe(429);
       const quota = await app.inject({
         method: 'GET',
         url: '/api/v1/essays/quota',
         headers: headers(admin),
       });
-      expect(quota.json()).toMatchObject({ availableToday: true, nextAvailableAt: null });
+      expect(quota.json()).toMatchObject({ availableToday: false });
     } finally {
       await deleteUser(admin.id);
+    }
+  });
+
+  it('conecta OpenRouter com PKCE, separa a cota e pede reconexão se a chave for revogada', async () => {
+    const student = await createAuthedUser(app);
+    const url = '/api/v1/essays/openrouter';
+    const auth = { ...headers(student), origin: TEST_ORIGIN };
+    const verifier = 'x'.repeat(43);
+    const key = 'fake-openrouter-key';
+    const payload = { code: 'fake-code', verifier, userId: student.id };
+    const outbound = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', outbound);
+
+    try {
+      expect((await app.inject({ method: 'POST', url, payload })).statusCode).toBe(401);
+      expect(
+        (await app.inject({ method: 'POST', url, headers: headers(student), payload })).statusCode,
+      ).toBe(403);
+      expect(
+        (
+          await app.inject({
+            method: 'POST',
+            url,
+            headers: { ...headers(other), origin: TEST_ORIGIN },
+            payload,
+          })
+        ).statusCode,
+      ).toBe(403);
+      expect(outbound).not.toHaveBeenCalled();
+
+      expect((await correct(student, await draft(student))).statusCode).toBe(200);
+      outbound.mockResolvedValueOnce(Response.json({ key }));
+      const exchange = await app.inject({ method: 'POST', url, headers: auth, payload });
+      expect(exchange.statusCode).toBe(200);
+      expect(exchange.json()).toEqual({ enabled: true, connected: true });
+      expect(outbound).toHaveBeenCalledWith(
+        'https://openrouter.ai/api/v1/auth/keys',
+        expect.objectContaining({
+          body: JSON.stringify({
+            code: payload.code,
+            code_verifier: verifier,
+            code_challenge_method: 'S256',
+          }),
+        }),
+      );
+      const [stored] = await db
+        .select()
+        .from(schema.essayOpenRouterConnections)
+        .where(eq(schema.essayOpenRouterConnections.userId, student.id));
+      expect(stored!.encryptedKey).not.toContain(key);
+      expect((await app.inject({ url, headers: headers(other) })).json()).toEqual({
+        enabled: true,
+        connected: false,
+      });
+
+      const { raw } = await new MockCorrector().correct({ theme: 'mobilidade urbana', text: BODY });
+      for (let i = 0; i < 2; i++) {
+        outbound.mockResolvedValueOnce(
+          Response.json({
+            model: 'openrouter-test-model',
+            choices: [{ message: { content: JSON.stringify(raw) } }],
+          }),
+        );
+        const correction = await correct(student, await draft(student));
+        expect(correction.statusCode).toBe(200);
+        expect(correction.json()).toMatchObject({
+          model: 'openrouter-test-model',
+          correction: { isDemo: false },
+        });
+      }
+      expect(outbound).toHaveBeenLastCalledWith(
+        'https://openrouter.ai/api/v1/chat/completions',
+        expect.objectContaining({
+          headers: expect.objectContaining({ authorization: `Bearer ${key}` }),
+        }),
+      );
+      const rows = await db
+        .select({ date: schema.essayCorrections.correctionDate })
+        .from(schema.essayCorrections)
+        .where(eq(schema.essayCorrections.userId, student.id));
+      expect(rows.filter((row) => row.date === null)).toHaveLength(2);
+      expect(rows.filter((row) => row.date !== null)).toHaveLength(1);
+
+      const id = await draft(student);
+      outbound.mockResolvedValueOnce(new Response(null, { status: 401 }));
+      const revoked = await correct(student, id);
+      expect(revoked.statusCode).toBe(409);
+      expect(revoked.json().error.code).toBe('OPENROUTER_RECONNECT');
+      expect((await app.inject({ url, headers: auth })).json()).toEqual({
+        enabled: true,
+        connected: false,
+      });
+      expect((await correct(student, id)).json().error.code).toBe('DAILY_LIMIT');
+
+      outbound.mockResolvedValueOnce(Response.json({ key }));
+      expect((await app.inject({ method: 'POST', url, headers: auth, payload })).statusCode).toBe(
+        200,
+      );
+      expect((await app.inject({ method: 'DELETE', url, headers: auth })).json()).toEqual({
+        enabled: true,
+        connected: false,
+      });
+      expect((await app.inject({ url, headers: auth })).json()).toEqual({
+        enabled: true,
+        connected: false,
+      });
+    } finally {
+      await deleteUser(student.id);
     }
   });
 

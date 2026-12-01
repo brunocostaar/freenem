@@ -116,8 +116,15 @@ function Privacidade() {
           Para corrigir uma redação, o texto dela e o tema são enviados a um provedor de
           inteligência artificial, hoje a DeepSeek (com servidores na China). Seu nome e seu e-mail
           não são enviados. O texto vai como conteúdo a ser avaliado, e não como instrução ao
-          modelo. Evite colocar dados pessoais no corpo da redação. Quando a correção por IA está
-          desativada, o servidor usa uma correção de demonstração e nada é enviado a terceiros.
+          modelo. Evite colocar dados pessoais no corpo da redação. Quando a correção gratuita por
+          IA está desativada, ela é substituída por uma demonstração que não envia dados a
+          terceiros.
+        </p>
+        <p>
+          Se você conectar o OpenRouter, ele gera uma chave que o freenem guarda criptografada no
+          servidor até você desconectar. Ao corrigir com essa conta, o texto e o tema são enviados
+          ao OpenRouter e ao provedor do modelo selecionado. Você também pode revogar a chave no
+          painel do OpenRouter.
         </p>
       </InfoSection>
 
@@ -138,6 +145,10 @@ function Privacidade() {
           </li>
           <li>
             <strong>DeepSeek</strong>: somente o texto das redações enviadas para correção.
+          </li>
+          <li>
+            <strong>OpenRouter e o provedor do modelo</strong>: texto e tema das redações corrigidas
+            quando você conecta e usa sua conta OpenRouter.
           </li>
         </ul>
         <p>
