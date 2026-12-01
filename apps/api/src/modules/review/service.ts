@@ -148,7 +148,12 @@ export async function patchQuestion(
   reviewerId: string,
 ): Promise<PatchResult> {
   return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(questions).where(eq(questions.id, id)).limit(1);
+    const [existing] = await tx
+      .select()
+      .from(questions)
+      .where(eq(questions.id, id))
+      .limit(1)
+      .for('update');
     if (!existing) return { ok: false, code: 'NOT_FOUND', message: 'Questão não encontrada.' };
 
     const current = await tx.select().from(alternatives).where(eq(alternatives.questionId, id));
@@ -209,7 +214,7 @@ export async function patchQuestion(
       }
     }
 
-    const reviewedNow = patch.status !== undefined && patch.status !== 'draft';
+    const now = new Date();
     await tx
       .update(questions)
       .set({
@@ -217,8 +222,8 @@ export async function patchQuestion(
         ...(patch.resolution !== undefined ? { resolution: patch.resolution || null } : {}),
         ...(patch.subjectId !== undefined ? { subjectId: patch.subjectId } : {}),
         ...(patch.status !== undefined ? { status: patch.status } : {}),
-        ...(reviewedNow ? { reviewedBy: reviewerId, reviewedAt: new Date() } : {}),
-        updatedAt: new Date(),
+        ...(Object.keys(patch).length ? { reviewedBy: reviewerId, reviewedAt: now } : {}),
+        updatedAt: now,
       })
       .where(eq(questions.id, id));
     return { ok: true };
