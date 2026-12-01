@@ -110,14 +110,24 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
 
 /** Executa um ou todos os importadores de vestibular e imprime o resumo + caminho do relatório. */
 export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> {
+  const custom = o.pdf || o.pdf2 || o.gabarito || o.version;
   if (
     o.archive &&
-    (o.pdf || o.pdf2 || o.gabarito || o.version) &&
+    custom &&
     (kind === 'vestibulares' || o.years?.length !== 1 || !Number.isInteger(o.years[0]))
   ) {
     throw new Error(
       '--archive com arquivos personalizados exige exatamente um ano e um importador específico',
     );
+  }
+  if (kind !== 'vestibulares' && o.years) {
+    const canUseCustomPdf = o.pdf && (kind === 'fuvest' || kind === 'ufrgs' || kind === 'unicamp');
+    const unsupported = o.years.find(
+      (year) => !canUseCustomPdf && !KNOWN_YEARS[kind].some((known) => known === year),
+    );
+    if (unsupported !== undefined) {
+      throw new Error(`${kind.toUpperCase()} ${unsupported}: edição não cadastrada`);
+    }
   }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
     kind === 'vestibulares'
@@ -127,10 +137,10 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
   const all: VestibularStats[] = [];
   const dedup = o.archive ? await existingQuestions() : undefined;
   for (const k of kinds) {
-    const custom = kind !== 'vestibulares' && (o.pdf || o.pdf2 || o.gabarito || o.version);
-    const archiveYears = o.years
-      ? o.years.filter((year) => custom || KNOWN_YEARS[k].some((known) => known === year))
-      : ARCHIVE_YEARS[k];
+    const archiveYears =
+      kind === 'vestibulares' && o.years
+        ? o.years.filter((year) => KNOWN_YEARS[k].some((known) => known === year))
+        : (o.years ?? ARCHIVE_YEARS[k]);
     // com --pdf/--gabarito personalizados só faz sentido um ano por vez
     const opts = o.archive
       ? { ...(kind === 'vestibulares' ? {} : o), years: archiveYears }
