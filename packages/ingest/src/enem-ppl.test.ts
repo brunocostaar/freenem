@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { col, pageXml, pdfXml, type T } from './pdf/fixtures.js';
+import { assembleQuestions, flowLines } from './pdf/flow.js';
 import { parsePdfXml } from './pdf/layout.js';
 import {
   areaOfPpl,
   cleanPplPages,
   extractPpl,
+  inepSource,
   looksGarbled,
   parsePplGabarito,
   pplFiles,
 } from './sources/enem-ppl.js';
+import { editionKey, INEP_EDITIONS } from './sources/inep-editions.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -34,6 +37,43 @@ const noise: T[] = [
 ];
 
 describe('ENEM PPL', () => {
+  it('mantém figuras à direita em uma página de coluna única', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [
+            { top: 30, left: 70, text: 'QUESTÃO 91' },
+            { top: 130, left: 70, text: 'Enunciado acima das alternativas' },
+          ],
+          [[60, 350, 120, 60]],
+        ),
+      ]),
+    );
+    const flows = flowLines(pages, { topMargin: 0, bottomMargin: 0, singleColumn: true });
+    const [raw] = assembleQuestions(pages, flows, {
+      questionStart: (f) => (f.line.text === 'QUESTÃO 91' ? { number: 91, rest: '' } : null),
+      accept: () => true,
+    });
+    expect(raw?.slices[0]?.images).toHaveLength(1);
+    expect(raw?.slices[0]?.box.x1).toBeGreaterThanOrEqual(470);
+  });
+
+  it('mantém identificadores e rótulos das provas PPL já importadas', async () => {
+    expect(new Set(INEP_EDITIONS.map(editionKey)).size).toBe(INEP_EDITIONS.length);
+    const existing = INEP_EDITIONS.filter((edition) => edition.existing);
+    expect(existing.map(editionKey)).toEqual(
+      [2020, 2022, 2023, 2024].flatMap((year) => [`ppl-${year}-d1`, `ppl-${year}-d2`]),
+    );
+    for (const edition of existing) {
+      const [ref] = await inepSource(edition).listExams();
+      expect(ref).toMatchObject({
+        externalPrefix: `enem-ppl-${edition.year}`,
+        label: `ENEM PPL ${edition.year} · Dia ${edition.day}`,
+      });
+    }
+  });
+
   it('monta os nomes de arquivo do INEP', () => {
     expect(pplFiles(2022, 1).prova).toBe(
       'https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_reaplicacao_PPL_D1_CD1.pdf',
@@ -66,6 +106,7 @@ describe('ENEM PPL', () => {
     expect(g.get(6)).toEqual({ single: 'A' });
     expect(g.get(34)).toEqual({ single: 'ANULADA' });
     expect(g.get(79)).toEqual({ single: 'B' });
+    expect(parsePplGabarito('49 *A 80 *C', 1).get(80)).toEqual({ single: 'C' });
     // dia 2 só aceita 91–180
     expect(parsePplGabarito('91 C 136 B 12 A', 2).size).toBe(2);
   });
@@ -84,6 +125,37 @@ describe('ENEM PPL', () => {
     const junk = Array.from({ length: 400 }, () => '&*+ ^{} ~<> _` | 2 (8 &I W').join(' ');
     const pages = parsePdfXml(pdfXml([pageXml(1, [{ top: 100, left: 31, text: junk }])]));
     expect(looksGarbled(pages)).toBe(true);
+  });
+
+  it('reconhece cabeçalho com espaços dentro das palavras do PDF', () => {
+    const long: T[] = Array.from({ length: 80 }, (_, i) => ({
+      top: 100 + (i % 40) * 15,
+      left: 31 + 281 * Math.floor(i / 40),
+      width: 240,
+      text: 'texto de apoio com palavras comuns para o teste do detector de leitura',
+    }));
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, long),
+        pageXml(2, [
+          { top: 40, left: 31, text: 'Questões de 01 a 05 (opção inglês)', bold: true },
+          ...question(31, 60, '01', ['English stem.'], alts('en')),
+          { top: 40, left: 312, text: 'Q uestõ es de 01 a 05 ( opç ã o espanh ol)', bold: true },
+          ...question(312, 60, '01', ['Enunciado en español.'], alts('es')),
+        ]),
+        pageXml(3, question(31, 60, '06', ['Enunciado seis.'], alts('seis'))),
+      ]),
+    );
+    expect(
+      extractPpl('x.pdf', 1, parsePplGabarito('1 D B\n6 C', 1), pages).map((q) => [
+        q.externalId,
+        q.correctLetter,
+      ]),
+    ).toEqual([
+      ['1-ingles', 'D'],
+      ['1-espanhol', 'B'],
+      ['6', 'C'],
+    ]);
   });
 
   it('dia 1: inglês e espanhol (1–5) separados, depois 6+, sem rodapé nem marca d’água', () => {

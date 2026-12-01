@@ -7,38 +7,41 @@ import { assembleQuestions, flowLines, type FlowLine, type FlowSpec } from '../p
 import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { CACHE_DIR } from '../paths.js';
-import { downloadInep } from '../remote-zip.js';
+import { downloadInep, listRemoteZip, readRemoteEntry } from '../remote-zip.js';
 import { pdfToText } from './pdf.js';
+import {
+  APPLICATION_NAMES,
+  editionKey,
+  modernBooklet,
+  type InepDay,
+  type InepEdition,
+  type InepLanguage,
+} from './inep-editions.js';
 
 /**
  * ENEM PPL (Programa Prisional / 2ª aplicação) — provas oficiais do INEP, caderno 1 (azul) do dia 1
  * e caderno 7 (azul) do dia 2. Dia 1: Linguagens (Q1–5 inglês OU espanhol, depois 6–45) + Humanas
  * (46–90); dia 2: Natureza (91–135) + Matemática (136–180). Questões anuladas não são importadas.
  */
-const BASE = 'https://download.inep.gov.br/enem/provas_e_gabaritos';
-
-/** Anos com PDFs oficiais encontrados no servidor do INEP (2016–2019 só existem no portal antigo). */
-export const PPL_YEARS = [2020, 2021, 2022, 2023, 2024];
-
-export type PplDay = 1 | 2;
-
-/** Nome de arquivo do INEP: o prefixo `reaplicacao_PPL` é o mesmo em todos os anos de 2020 a 2024. */
-export function pplFiles(year: number, day: PplDay): { prova: string; gabarito: string } {
-  const tail = `reaplicacao_PPL_${day === 1 ? 'D1_CD1' : 'D2_CD7'}`;
-  return {
-    prova: `${BASE}/${year}_PV_${tail}.pdf`,
-    gabarito: `${BASE}/${year}_GB_${tail}.pdf`,
-  };
+export function pplFiles(year: number, day: InepDay): { prova: string; gabarito: string } {
+  return modernBooklet(year, 'reaplicacao_PPL', day, day === 1 ? 1 : 7);
 }
 
-async function fetchInepPdf(url: string, name: string): Promise<string> {
+async function fetchInepPdf(url: string, name: string, entryName?: string): Promise<string> {
   const dest = path.join(CACHE_DIR, 'pdf', name);
   if (existsSync(dest)) return dest;
-  const buf = await downloadInep(url);
+  const buf = entryName ? await downloadAnswerKey(url, entryName) : await downloadInep(url);
   if (!buf) throw new Error(`HTTP 404 em ${url}`);
   await mkdir(path.dirname(dest), { recursive: true });
   await writeFile(dest, buf);
   return dest;
+}
+
+async function downloadAnswerKey(url: string, name: string) {
+  const entries = await listRemoteZip(url);
+  const entry = entries.find((e) => e.name.endsWith(`/${name}`));
+  if (!entry) throw new Error(`Gabarito ${name} não encontrado em ${url}`);
+  return readRemoteEntry(url, entry);
 }
 
 // ---------------------------------------------------------------- gabarito
@@ -52,7 +55,7 @@ export type PplGabarito = Map<
  * Gabarito em tabela: "1  D  B   46  D". Nas questões 1–5 do dia 1 vêm duas respostas
  * (inglês, espanhol); nas demais, uma. "ANULADO" marca questão anulada.
  */
-export function parsePplGabarito(text: string, day: PplDay): PplGabarito {
+export function parsePplGabarito(text: string, day: InepDay): PplGabarito {
   const out: PplGabarito = new Map();
   const [lo, hi] = day === 1 ? [1, 90] : [91, 180];
   for (const line of text.split('\n')) {
@@ -70,7 +73,7 @@ export function parsePplGabarito(text: string, day: PplDay): PplGabarito {
         const v = Number(t);
         n = v >= lo && v <= hi ? v : null;
         answers = [];
-      } else if (/^[A-E]$/.test(t)) answers.push(t as Letter);
+      } else if (/^\*?[A-E]$/.test(t)) answers.push(t.slice(-1) as Letter);
       else if (/^ANULAD[OA]$/i.test(t)) answers.push('ANULADA');
       else {
         flush();
@@ -88,20 +91,30 @@ export function parsePplGabarito(text: string, day: PplDay): PplGabarito {
 /** `QUESTÃO 05` / `Questão 5`, em negrito, sozinho na linha. */
 export const pplSpec: FlowSpec = {
   questionStart(f) {
-    const m = /^QUEST[ÃA]O\s+(\d{1,3})$/i.exec(f.line.text);
-    return m && f.line.bold ? { number: Number(m[1]), rest: '' } : null;
+    const m = /^questao(\d{1,3})\.?$/.exec(compactLabel(f.line.headText ?? f.line.text));
+    return m && (f.line.headBold ?? f.line.bold) ? { number: Number(m[1]), rest: '' } : null;
   },
 };
 
-const LANG_HEADER = /^Quest[õo]es de 0?1 a 0?5 \(op[çc][ãa]o:?\s*(ingl[êe]s|espanhol)\)/i;
+const compactLabel = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}|\s/gu, '')
+    .toLowerCase();
+const languageHeader = (text: string) =>
+  /^questoesde(?:0?1a0?5|91a95)\(opcao:?(ingles|espanhol)\)/.exec(compactLabel(text))?.[1];
 
 const isJunk = (l: PdfLine, page: PdfPage) =>
   (/^\d{1,2}$/.test(l.text) && l.top > page.height - 60) || // número da página
-  /^\*\d+[A-Z]{1,3}\d*\*$/.test(l.text) || // código de barras do caderno
+  /^\*[A-Z0-9]{6,}\*$/i.test(l.text) ||
   /^(LC|CH|CN|MT)\s*-\s*\d/.test(l.text) || // rodapé "LC - 1° dia | Caderno 1 - AZUL"
   /^(ENEM\s*20\d\d\s*)+$/i.test(l.text) || // marca d'água
   /^RASCUNHO$/i.test(l.text) ||
-  (/^Quest[õo]es de \d+ a \d+/i.test(l.text) && !LANG_HEADER.test(l.text)) ||
+  (l.top > page.height - 100 &&
+    page.lines.some(
+      (o) => Math.abs(o.top - l.top) <= 4 && /caderno|tecnologias|^º\s*DIA/i.test(o.text),
+    )) ||
+  (/^Quest[õo]es de \d+ a \d+/i.test(l.text) && !languageHeader(l.text)) ||
   /^(LINGUAGENS, C[ÓO]DIGOS|CI[ÊE]NCIAS (HUMANAS|DA NATUREZA)|MATEM[ÁA]TICA E SUAS)/i.test(
     l.text,
   ) ||
@@ -111,7 +124,9 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
  * Limpa o XML do `pdftohtml`: remove marcas d'água (fonte minúscula, repetidas), elementos duplicados
  * (o INEP sobrepõe a letra da alternativa duas vezes) e troca a letra solta da alternativa por "(A)".
  */
-export function cleanPplPages(pages: PdfPage[]): void {
+const DIGITAL_MARKER = /^questao(\d{1,3})(?:-|$)/;
+
+export function cleanPplPages(pages: PdfPage[], digital = false): void {
   for (const page of pages) {
     const seen = new Set<string>();
     const kept: PdfLine[] = [];
@@ -124,15 +139,25 @@ export function cleanPplPages(pages: PdfPage[]): void {
       const isLetter =
         /^[A-E]$/.test(l.text) &&
         l.width <= 20 &&
-        page.lines.some(
-          (o) =>
-            o !== l &&
-            Math.abs(o.top - l.top) <= 4 &&
-            o.left >= l.left + 8 &&
-            o.left <= l.left + 30 &&
-            !/^[A-E]$/.test(o.text),
-        );
-      kept.push(isLetter ? { ...l, text: `(${l.text})`, bold: false } : l);
+        ((digital && l.bold) ||
+          page.lines.some(
+            (o) =>
+              o !== l &&
+              Math.abs(o.top - l.top) <= 4 &&
+              o.left >= l.left + 8 &&
+              o.left <= l.left + 30 &&
+              !/^[A-E]$/.test(o.text),
+          ));
+      if (isLetter)
+        kept.push({
+          ...l,
+          text: `(${l.text})`,
+          bold: false,
+          ...(digital ? { color: '#000000' } : {}),
+        });
+      else if (digital && DIGITAL_MARKER.test(compactLabel(l.text)))
+        kept.push({ ...l, color: '#000000' });
+      else kept.push(l);
     }
     page.lines = kept;
   }
@@ -162,6 +187,12 @@ export interface PplRaw {
   built: ReturnType<typeof buildQuestion>;
 }
 
+interface Layout {
+  legacy?: boolean;
+  digital?: boolean;
+  language?: InepLanguage;
+}
+
 export function areaOfPpl(n: number): EnemArea {
   if (n <= 45) return 'linguagens';
   if (n <= 90) return 'humanas';
@@ -172,27 +203,38 @@ export function areaOfPpl(n: number): EnemArea {
 /** Lê as questões de um dia (sem gabarito). */
 export function extractPplDay(
   file: string,
-  day: PplDay,
+  day: InepDay,
   pages: PdfPage[] = readPdf(file),
+  layout: Layout = {},
 ): PplRaw[] {
-  cleanPplPages(pages);
+  cleanPplPages(pages, layout.digital);
   if (looksGarbled(pages)) {
     throw new Error(
       'texto do PDF ilegível (fonte sem mapeamento Unicode); sem OCR disponível, ano ignorado',
     );
   }
-  const flows = flowLines(pages, {
-    topMargin: 20,
+  const contentPages = pages.filter(
+    (p) => !p.lines.some((l) => /\b4\s*[°ºª]?\s*capa\b/i.test(l.text)),
+  );
+  const flows = flowLines(contentPages, {
+    topMargin: layout.digital ? 0 : 20,
     bottomMargin: 36,
+    singleColumn: layout.digital,
     isJunk,
     altMarker: /^\(([A-E])\)/,
   });
+  const questionStart: FlowSpec['questionStart'] = layout.digital
+    ? (f) => {
+        const match = DIGITAL_MARKER.exec(compactLabel(f.line.headText ?? f.line.text));
+        return match ? { number: Number(match[1]), rest: '' } : null;
+      }
+    : pplSpec.questionStart;
   const run = (part: FlowLine[], first: number, language?: 'ingles' | 'espanhol'): PplRaw[] => {
     const spec: FlowSpec = {
-      ...pplSpec,
+      questionStart,
       accept: (n, last) => (last === 0 ? n === first : n > last && n <= last + 3),
     };
-    return assembleQuestions(pages, part, spec).map((raw) => ({
+    return assembleQuestions(contentPages, part, spec).map((raw) => ({
       number: raw.number,
       language,
       built: buildQuestion(file, raw, { altRe: /^\(([A-E])\)\s*/, expectedAlternatives: 5 }),
@@ -200,37 +242,43 @@ export function extractPplDay(
   };
   const headerIdx = (lang: 'ingles' | 'espanhol') =>
     flows.findIndex((f) => {
-      const m = LANG_HEADER.exec(f.line.text);
-      return m?.[1] !== undefined && (/^ingl/i.test(m[1]) ? 'ingles' : 'espanhol') === lang;
+      return languageHeader(f.line.text) === lang;
     });
-  const dropHeaders = (fs: FlowLine[]) => fs.filter((f) => !LANG_HEADER.test(f.line.text));
+  const dropHeaders = (fs: FlowLine[]) => fs.filter((f) => !languageHeader(f.line.text));
 
-  if (day === 2) return run(flows, 91);
+  const languageDay = layout.legacy ? 2 : 1;
+  const first = day === 1 ? 1 : 91;
+  if (day !== languageDay) return run(flows, first);
+  if (layout.language) {
+    const questions = run(dropHeaders(flows), first);
+    return questions.map((q) => (q.number < first + 5 ? { ...q, language: layout.language } : q));
+  }
 
   const iEn = headerIdx('ingles');
   const iEs = headerIdx('espanhol');
   if (iEn < 0 || iEs < 0) throw new Error('cabeçalhos de língua estrangeira não encontrados');
   const i6 = flows.findIndex((f, i) => {
     if (i <= iEs) return false;
-    const h = pplSpec.questionStart(f);
-    return h?.number === 6;
+    const h = questionStart(f);
+    return h?.number === first + 5;
   });
-  if (i6 < 0) throw new Error('questão 6 não encontrada');
+  if (i6 < 0) throw new Error(`questão ${first + 5} não encontrada`);
   return [
-    ...run(dropHeaders(segment(flows, iEn, iEs)), 1, 'ingles'),
-    ...run(dropHeaders(segment(flows, iEs, i6)), 1, 'espanhol'),
-    ...run(dropHeaders(segment(flows, i6, flows.length)), 6),
+    ...run(dropHeaders(segment(flows, iEn, iEs)), first, 'ingles'),
+    ...run(dropHeaders(segment(flows, iEs, i6)), first, 'espanhol'),
+    ...run(dropHeaders(segment(flows, i6, flows.length)), first + 5),
   ];
 }
 
 export function extractPpl(
   file: string,
-  day: PplDay,
+  day: InepDay,
   gabarito: PplGabarito,
   pages?: PdfPage[],
+  layout: Layout = {},
 ): ExtractedQuestion[] {
   const out: ExtractedQuestion[] = [];
-  for (const r of extractPplDay(file, day, pages)) {
+  for (const r of extractPplDay(file, day, pages, layout)) {
     const g = gabarito.get(r.number);
     let answer: Letter | 'ANULADA' | undefined;
     if (g?.pair) answer = g.pair[r.language === 'espanhol' ? 1 : 0];
@@ -243,7 +291,15 @@ export function extractPpl(
       correctLetter: answer && answer !== 'ANULADA' ? answer : undefined,
       annulled: answer === 'ANULADA',
       language: r.language,
-      area: areaOfPpl(r.number),
+      area: layout.legacy
+        ? r.number <= 45
+          ? 'humanas'
+          : r.number <= 90
+            ? 'natureza'
+            : r.number <= 135
+              ? 'linguagens'
+              : 'matematica'
+        : areaOfPpl(r.number),
       images: r.built.images,
       warnings: [...r.built.warnings, ...(answer ? [] : ['sem gabarito'])],
     });
@@ -251,39 +307,50 @@ export function extractPpl(
   return out;
 }
 
-export function enemPplSource(opts: { year: number; days?: PplDay[] }): Source {
-  const { year } = opts;
-  const days = opts.days ?? [1, 2];
-  const refs = new Map<string, ExamRef>();
-  for (const day of days) {
-    const f = pplFiles(year, day);
-    refs.set(`d${day}`, {
-      institution: 'enem',
-      year,
-      label: `ENEM PPL ${year} · Dia ${day}`,
-      phase: `PPL · Dia ${day}`,
-      key: `d${day}`,
-      color: 'azul',
-      sourceUrl: f.prova,
-      gabaritoUrl: f.gabarito,
-      externalPrefix: `enem-ppl-${year}`,
-      attribution: `ENEM PPL ${year} · Dia ${day} — prova oficial do INEP (download.inep.gov.br)`,
-      license: 'Prova © INEP — uso educacional com atribuição; remoção a pedido',
-      expectedAlternatives: 5,
-      expectedQuestions: day === 1 ? 95 : 90,
-      publishable: true,
-    });
-  }
+export function inepSource(edition: InepEdition): Source {
+  const { year, day, application, color, legacy } = edition;
+  const name = APPLICATION_NAMES[application];
+  const label = `ENEM${name ? ` ${name}` : ''} ${year} · Dia ${day}`;
+  const key = editionKey(edition);
+  const [first] = edition.booklets;
+  const ref: ExamRef = {
+    institution: 'enem',
+    year,
+    label,
+    phase: name ? `${name} · Dia ${day}` : `Dia ${day}`,
+    key,
+    color,
+    sourceUrl: first!.prova,
+    gabaritoUrl: first!.gabarito,
+    externalPrefix: application === 'regular' ? `enem-${year}` : `enem-${application}-${year}`,
+    attribution: `${label} — prova oficial do INEP (download.inep.gov.br)`,
+    license: 'Prova © INEP — uso educacional com atribuição; remoção a pedido',
+    expectedAlternatives: 5,
+    expectedQuestions: day === (legacy ? 2 : 1) ? 95 : 90,
+    publishable: true,
+  };
   return {
     async listExams() {
-      return [...refs.values()];
+      return [ref];
     },
-    async extract(exam) {
-      const day: PplDay = exam.key === 'd2' ? 2 : 1;
-      const f = pplFiles(year, day);
-      const file = await fetchInepPdf(f.prova, `enem-ppl-${year}-d${day}-prova.pdf`);
-      const gab = await fetchInepPdf(f.gabarito, `enem-ppl-${year}-d${day}-gabarito.pdf`);
-      return extractPpl(file, day, parsePplGabarito(pdfToText(gab), day));
+    async extract() {
+      const questions: ExtractedQuestion[] = [];
+      for (const [i, booklet] of edition.booklets.entries()) {
+        const cachePrefix = edition.existing ? `enem-ppl-${year}-d${day}` : `inep-${key}-${i}`;
+        const [file, gab] = await Promise.all([
+          fetchInepPdf(booklet.prova, `${cachePrefix}-prova.pdf`),
+          fetchInepPdf(booklet.gabarito, `${cachePrefix}-gabarito.pdf`, booklet.gabaritoZipEntry),
+        ]);
+        const extracted = extractPpl(file, day, parsePplGabarito(pdfToText(gab), day), undefined, {
+          legacy,
+          digital: application === 'digital',
+          language: booklet.language,
+        });
+        questions.push(
+          ...(i === 0 ? extracted : extracted.filter((q) => q.language === booklet.language)),
+        );
+      }
+      return questions;
     },
   };
 }

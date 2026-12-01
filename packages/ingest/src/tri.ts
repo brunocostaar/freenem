@@ -84,7 +84,7 @@ export function parseItens(csv: string): ItemRow[] {
   return out;
 }
 
-async function fetchItens(year: number): Promise<string> {
+export async function fetchItens(year: number): Promise<string> {
   const cacheFile = path.join(CACHE_DIR, 'tri', `ITENS_PROVA_${year}.csv`);
   if (existsSync(cacheFile)) return readFile(cacheFile, 'latin1');
   const url = `https://download.inep.gov.br/microdados/microdados_enem_${year}.zip`;
