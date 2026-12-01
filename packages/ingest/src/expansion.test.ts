@@ -249,6 +249,17 @@ describe('UFPR', () => {
         pageXml(3, [
           marker('01', 50),
           ...col(35, 70, options),
+          ...col(35, 135, [
+            'O seguinte texto é referência para',
+            'as questões 02 a 03.',
+            'Uma leitura compartilhada.',
+          ]),
+          marker('02', 195),
+          ...col(35, 215, options),
+          marker('03', 300),
+          ...col(35, 320, options),
+        ]),
+        pageXml(4, [
           { top: 200, left: 265, bold: true, text: 'INGLÊS' },
           ...col(35, 225, [
             'The following text refers to questions 83 and 84.',
@@ -258,13 +269,30 @@ describe('UFPR', () => {
           ...col(35, 290, options),
           marker('84', 370),
           ...col(35, 395, options),
+          { top: 485, left: 265, bold: true, text: 'ESPANHOL' },
+          ...col(35, 505, [
+            'El texto a continuación es referencia para las cuestiones 83, 84 y 85.',
+            'Un texto compartido.',
+          ]),
+          marker('83', 545),
+          ...col(35, 565, options),
+          marker('84', 640),
+          ...col(35, 660, options),
         ]),
+        pageXml(5, [marker('85', 50), ...col(35, 70, options)]),
       ]),
     );
-    const [common, english, next] = extractUfpr(
+    const [common, portuguese, portugueseNext, english, next, ...spanish] = extractUfpr(
       'unused.pdf',
       new Map([
-        ['common', new Map([[1, 'C']])],
+        [
+          'common',
+          new Map([
+            [1, 'C'],
+            [2, 'C'],
+            [3, 'C'],
+          ]),
+        ],
         [
           'ingles',
           new Map([
@@ -272,13 +300,25 @@ describe('UFPR', () => {
             [84, 'C'],
           ]),
         ],
-        ['espanhol', new Map()],
+        [
+          'espanhol',
+          new Map([
+            [83, 'C'],
+            [84, 'C'],
+            [85, 'C'],
+          ]),
+        ],
       ]),
       pages,
     );
     expect(common?.alternatives.at(-1)?.text).toBe('Quinta');
+    expect(portuguese?.statement).toContain('Uma leitura compartilhada.');
+    expect(portugueseNext?.statement).toContain('Uma leitura compartilhada.');
     expect(english?.statement).toContain('A shared passage for two questions.');
     expect(next?.statement).toContain('A shared passage for two questions.');
+    expect(next?.alternatives.at(-1)?.text).toBe('Quinta');
+    expect(spanish).toHaveLength(3);
+    for (const q of spanish) expect(q.statement).toContain('Un texto compartido.');
     expect(english?.alternatives[2]?.text).toBe('Terceira');
   });
 });

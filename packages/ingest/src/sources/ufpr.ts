@@ -65,22 +65,20 @@ export function parseUfprGabarito(text: string): Key {
   return key;
 }
 
+const passageRange = (text: string): number[] | null => {
+  const match =
+    /(?:referência para as questões|com base n[oa]s? textos?.*?responda as questões|refers to questions|reference to questions|referencia para las (?:preguntas|cuestiones))\s+(\d{1,2}(?:(?:\s*,\s*|\s+(?:a|e|to|and|y)\s+)\d{1,2})+)\b/i.exec(
+      text,
+    );
+  return match?.[1].match(/\d+/g)?.map(Number) ?? null;
+};
+
 const spec: FlowSpec = {
   questionStart({ line }) {
     const marker = Q.exec(line.text);
     return marker && (line.headBold ?? line.bold)
       ? { number: Number(marker[2]), rest: line.text.slice(marker[0].length).trim() }
       : null;
-  },
-  preambleStart({ line }) {
-    const m =
-      /(?:referência para|com base n[oa]s? textos?.*?responda)\s+as\s+questões\s+(\d{1,2})\s+(?:a|e)\s+(\d{1,2})\b/i.exec(
-        line.text,
-      ) ??
-      /(?:refers to questions|reference to questions|referencia para las preguntas)\s+(\d{1,2})\s+(?:to|and|a|y)\s+(\d{1,2})\b/i.exec(
-        line.text,
-      );
-    return m ? [Number(m[1]), Number(m[2])] : null;
   },
 };
 
@@ -139,8 +137,24 @@ export function extractUfpr(
       return true;
     });
     const answers = key.get(section)!;
+    const passages = new Map(
+      body.flatMap((flow, i) => {
+        const { line } = flow;
+        const next = body[i + 1]?.line;
+        const text =
+          /(?:referência para|referencia para las)\s*$/i.test(line.text) &&
+          next?.page === line.page &&
+          Math.abs(next.left - line.left) < 8 &&
+          next.top - line.top <= line.height * 1.5
+            ? `${line.text} ${next.text}`
+            : line.text;
+        const range = passageRange(text);
+        return range?.every((n) => answers.has(n)) ? [[flow, range] as const] : [];
+      }),
+    );
     const raws = assembleQuestions(pages, body, {
       ...spec,
+      preambleStart: (flow) => passages.get(flow) ?? null,
       accept: (number, previous) =>
         answers.has(number) && number === (previous || (section === 'common' ? 0 : 82)) + 1,
     });
