@@ -9,6 +9,7 @@ Comandos (via scripts do pacote):
   import:enem-ppl [--years 2022,2023] [--dry-run]   ENEM PPL (2ª aplicação): provas oficiais do INEP (PDF + gabarito)
   import:enem-inep [--years 2024,2025] [--application regular|ppl|digital|belem|segunda|terceira] [--dry-run]
                                                     Edições oficiais do INEP (PDF + gabarito)
+      --refresh-drafts                              Reimporta somente rascunhos com recortes antigos do INEP
   import:fuvest [--year 2024] [--pdf prova.pdf --gabarito gab.pdf] [--version V1]
                                                     Rascunhos da FUVEST 1ª fase (PDF oficial + gabarito)
   import:ufrgs  [--year 2025] [--pdf dia1.pdf --pdf2 dia2-ingles.pdf --gabarito pagina.html]
@@ -92,6 +93,7 @@ try {
         years: arg('years') ? parseYears() : undefined,
         application: application as InepApplication | undefined,
         dryRun: flag('dry-run'),
+        refreshDrafts: flag('refresh-drafts'),
       });
       break;
     }

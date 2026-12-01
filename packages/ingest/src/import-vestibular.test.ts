@@ -2,9 +2,10 @@ import { expect, it, vi } from 'vitest';
 import { importVestibular } from './import-vestibular.js';
 import type { Source } from './index.js';
 
-const { existing, applyUpdate } = vi.hoisted(() => ({
+const { existing, applyUpdate, put } = vi.hoisted(() => ({
   existing: { reviewedBy: null, status: 'published', imageUrls: ['storage://old.png'] },
-  applyUpdate: vi.fn(() => [{ id: 'question' }]),
+  applyUpdate: vi.fn<(update: { set: unknown }) => { id: string }[]>(() => [{ id: 'question' }]),
+  put: vi.fn(),
 }));
 
 vi.mock('./db.js', async () => {
@@ -26,17 +27,57 @@ vi.mock('./db.js', async () => {
   });
   const insert = (table: unknown) => ({
     values: () => ({
-      onConflictDoUpdate: () => ({
-        returning: table === schema.exams ? () => [{ id: 'exam' }] : applyUpdate,
+      onConflictDoUpdate: (update: { set: unknown }) => ({
+        returning: table === schema.exams ? () => [{ id: 'exam' }] : () => applyUpdate(update),
       }),
     }),
   });
   const tx = { select, insert, delete: () => ({ where: () => undefined }) };
   return {
     schema,
-    getStorage: () => ({}),
+    getStorage: () => ({ put, ref: (key: string) => `storage://${key}` }),
     db: { select, insert, transaction: (run: (value: typeof tx) => unknown) => run(tx) },
   };
+});
+
+it('substitui referências legadas mantendo os rascunhos e preservando as publicadas', async () => {
+  const old = { ...existing };
+  const legacy = 'storage://vestibulares/enem/2022/old.png';
+  const source: Source = {
+    listExams: async () => [
+      { institution: 'enem', year: 2022, label: 'ENEM PPL 2022', publishable: true },
+    ],
+    extract: async () => [
+      {
+        number: 1,
+        subject: 'História',
+        statement: 'Observe o gráfico a seguir e identifique o intervalo em que a taxa foi maior.',
+        correctLetter: 'A',
+        alternatives: ['A', 'B', 'C', 'D', 'E'].map((letter) => ({
+          letter: letter as 'A' | 'B' | 'C' | 'D' | 'E',
+          text: `Resposta ${letter}`,
+        })),
+        images: [Buffer.from('embedded')],
+      },
+    ],
+  };
+  try {
+    existing.imageUrls = [legacy];
+    await importVestibular(source, { refreshLegacyInepDrafts: true });
+    expect(applyUpdate).not.toHaveBeenCalled();
+    existing.status = 'draft';
+    const { stats } = await importVestibular(source, { refreshLegacyInepDrafts: true });
+    expect(stats[0]).toMatchObject({ imported: 1, published: 0 });
+    const key = put.mock.lastCall?.[0];
+    expect(key).toMatch(/^vestibulares\/enem\/2022\/embedded-v1\//);
+    expect(applyUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        set: expect.objectContaining({ status: 'draft', imageUrls: [`storage://${key}`] }),
+      }),
+    );
+  } finally {
+    Object.assign(existing, old);
+  }
 });
 
 it('preserva a questão publicada quando a reimportação não encontra a figura', async () => {
