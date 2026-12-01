@@ -3,6 +3,8 @@ import { col, pageXml, pdfXml } from './pdf/fixtures.js';
 import { parsePdfXml } from './pdf/layout.js';
 import { extractUerj, parseUerjGabarito } from './sources/uerj.js';
 import { extractUfmg, parseUfmgGabarito } from './sources/ufmg.js';
+import { recoverUfmg2025 } from './sources/ufmg-2025-transcriptions.js';
+import { checkQuality } from './quality.js';
 import { extractUfpr, parseUfprGabarito } from './sources/ufpr.js';
 import { extractUnesp, parseUnespGabarito } from './sources/unesp.js';
 
@@ -155,6 +157,40 @@ describe('UERJ', () => {
 });
 
 describe('UFMG', () => {
+  it('restaura as fórmulas transcritas apenas para o PDF conferido', () => {
+    const booklet = '2ff337dddb9ceec9b84acd8e1ab2354ad3da585e16f2a85a39ebb86c7261ec5c';
+    const parsed = {
+      number: 20,
+      statement: 'A posição é dada por ( ) = 3.',
+      alternatives: [],
+      correctLetter: 'C' as const,
+      warnings: ['fórmula/símbolos: equação com termos ausentes', 'outro aviso'],
+    };
+    expect(recoverUfmg2025('outro PDF', parsed)).toBe(parsed);
+    const recovered = recoverUfmg2025(booklet, parsed);
+    expect(recovered.statement).toContain(String.raw`-t^2+10t,&3<t\le 6`);
+    expect(recovered.alternatives[2]).toEqual({ letter: 'C', text: '$3<t<4$' });
+    expect(recovered.correctLetter).toBe('C');
+    expect(recovered.warnings).toEqual(['outro aviso']);
+    const first = recoverUfmg2025(booklet, { ...parsed, number: 19 });
+    expect(first.statement).toContain(String.raw`\frac{17}{30}`);
+    for (const question of [first, recovered]) {
+      expect(
+        checkQuality(
+          {
+            statement: question.statement,
+            imageUrls: [],
+            alternatives: question.alternatives.map((choice) => ({
+              ...choice,
+              isCorrect: choice.letter === question.correctLetter,
+              imageUrl: null,
+            })),
+          },
+          { expectedAlternatives: 4 },
+        ),
+      ).toEqual([]);
+    }
+  });
   it('valida o gabarito final e separa inglês, espanhol e a questão discursiva', () => {
     const numbers = Array.from({ length: 45 }, (_, i) => i + 1);
     const keyText = `GABARITO FINAL\n1\nLINGUAGENS\n${numbers.join(' ')}\n${numbers.map(() => 'B').join(' ')}`;
