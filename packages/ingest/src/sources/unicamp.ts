@@ -4,6 +4,7 @@ import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layou
 import { buildQuestion } from '../pdf/question.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
+import { unicampBookletSubject } from './unicamp-disciplines.js';
 
 /**
  * UNICAMP (Comvest) — 1ª fase: prova de Conhecimentos Gerais, 72 ou 90 questões de múltipla escolha com
@@ -222,6 +223,7 @@ export function unicampSource(
       const questions = extractUnicamp(file, key, undefined, ed);
       if (pdfUrl === ed?.prova) {
         for (const question of questions) {
+          question.bookletSubject = unicampBookletSubject(year, question.number);
           if (UNVERIFIED_FIGURES[year]?.has(question.number)) {
             question.warnings = [
               ...(question.warnings ?? []),

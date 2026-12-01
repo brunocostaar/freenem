@@ -157,6 +157,13 @@ const expectedQuestions = (year: number) =>
   60 + languageNumbers(year).length * (includeFrench(year) ? 2 : 1);
 const SECTION =
   /^(texto base|linguagens(?:\s+(inglês|espanhol|francês))?|língua portuguesa e literatura|espanhol|francês|inglês|matemática|biologia|física|química|geografia|história|ciências da natureza|ciências humanas)$/i;
+const DISCIPLINE_HEADERS = new Map([
+  ['biologia', 'Biologia'],
+  ['física', 'Física'],
+  ['química', 'Química'],
+  ['geografia', 'Geografia'],
+  ['história', 'História'],
+]);
 const spec: FlowSpec = {
   questionStart({ line }) {
     return line.headText && /^QUESTÃO \d{2}$/.test(line.headText)
@@ -329,6 +336,7 @@ export function extractUerj(
         annulled: answer === 'ANULADA',
         language,
         subject: french ? 'Francês' : section === 'matemática' ? 'Matemática' : undefined,
+        bookletSubject: DISCIPLINE_HEADERS.get(section),
       });
     }
   }

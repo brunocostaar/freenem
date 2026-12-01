@@ -118,9 +118,14 @@ describe('UERJ', () => {
     const language = [23, 24, 25, 26, 27];
     const pages = parsePdfXml(
       pdfXml([
-        section(1, 'CIÊNCIAS HUMANAS', common),
+        section(
+          1,
+          'CIÊNCIAS HUMANAS',
+          common.filter((number) => number !== 60),
+        ),
         section(2, 'LINGUAGENS INGLÊS', language),
         section(3, 'LINGUAGENS ESPANHOL', language),
+        section(4, 'BIOLOGIA', [60]),
       ]),
     ).map((page) => ({
       ...page,
@@ -139,6 +144,8 @@ describe('UERJ', () => {
       pages,
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
+    expect(questions[0]?.bookletSubject).toBeUndefined();
+    expect(questions.find(({ number }) => number === 60)?.bookletSubject).toBe('Biologia');
     expect(questions[0]?.alternatives).toHaveLength(4);
     expect(questions[0]?.alternatives.at(-1)).toMatchObject({ letter: 'D', text: 'Quarta' });
     expect(questions.find(({ number }) => number === 60)?.alternatives.at(-1)).toMatchObject({

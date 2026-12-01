@@ -10,6 +10,7 @@ import { checkQuality, expectedAlternativesOf } from './quality.js';
 import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
 import { extractUnicamp, parseUnicampGabarito, unicampSource } from './sources/unicamp.js';
+import { unicampBookletSubject } from './sources/unicamp-disciplines.js';
 
 const L = (letter: string, text: string) => `(${letter}) ${text}`;
 const ucol = (left: number, top: number, texts: string[]) => col(left, top, texts, 12, 200);
@@ -361,6 +362,16 @@ CORRESPONDÊNCIA`;
 });
 
 describe('UNICAMP', () => {
+  it('aplica os limites de cada caderno Q e não supõe a disciplina de questões interdisciplinares', () => {
+    expect([27, 28, 38, 39].map((n) => unicampBookletSubject(2017, n))).toEqual([
+      'Matemática',
+      undefined,
+      undefined,
+      'Biologia',
+    ]);
+    expect([41, 42].map((n) => unicampBookletSubject(2026, n))).toEqual(['Biologia', 'Matemática']);
+    expect(unicampBookletSubject(2021, 42)).toBeUndefined();
+  });
   it('cadastra o caderno Q/Y de 2017 com 90 questões', async () => {
     const [exam] = await unicampSource({ year: 2017 }).listExams();
     expect(exam).toMatchObject({
