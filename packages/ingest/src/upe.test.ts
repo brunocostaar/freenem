@@ -66,7 +66,11 @@ describe('UPE SSA3', () => {
       [
         '41. A energia é E = (− 13,6 Z 2 /n 2 ) eV.',
         ...question(41).slice(1),
-        ...lines(42, 45),
+        '42. Observe os dados no quadro a seguir.',
+        'Elemento Características Descoberto em 1940.',
+        'Neptúnio Sua obtenção original consta no quadro.',
+        ...question(42).slice(1),
+        ...lines(43, 45),
         'RASCUNHO',
       ],
     ];
@@ -95,6 +99,9 @@ describe('UPE SSA3', () => {
     );
     expect(rows.find((row) => row.number === 41)?.warnings).toContain(
       'fórmula/símbolos: posição de índices ou expoentes não verificada',
+    );
+    expect(rows.find((row) => row.number === 42)?.warnings).toContain(
+      'quadro/tabela: estrutura não preservada',
     );
     for (const row of rows) expect(row.statement).not.toContain('3ª FASE');
     expect(rows.at(-1)?.alternatives.at(-1)?.text).toBe('Última');

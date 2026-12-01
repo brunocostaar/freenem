@@ -129,6 +129,8 @@ const NUMBERED_CONTEXT =
 const TEXT_MIXED_IN_CHOICE =
   /\b(?:Disponível em:|Acesso em:|Source:|Accessed on:|Fuente:|Acceso en:|Vol\s+\d+\..*\bEd\.|(?:Vamos|Conti\w+|Leia, então|Sobre esse aspecto).{0,70}\bTexto\s+\d+|Text(?:o)?\s+\d+\s*\(for question|RASCUNHO\b|Dados:\s*(?:Considere|valor da))/i;
 const FLATTENED_FORMULA = /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=/i;
+const TABLE_REFERENCE =
+  /\b(?:(?:quadros?|tabelas?)\s+(?:a seguir|abaixo|acima|anteriores?)|(?:n[oa]s?|pel[oa]s?)\s+(?:quadros?|tabelas?))\b/i;
 
 export function extractUpe(
   file: string,
@@ -264,6 +266,9 @@ export function extractUpe(
         externalId: language ? `${language}-${raw.number}` : undefined,
         warnings: [
           ...built.warnings,
+          ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
+            ? ['quadro/tabela: estrutura não preservada']
+            : []),
           ...(missingContext ? ['texto de referência não verificado'] : []),
           ...(EMPHASIS_REFERENCE.test(built.statement)
             ? ['destaque tipográfico necessário não preservado']
