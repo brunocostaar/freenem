@@ -18,6 +18,8 @@
     "db:generate": "pnpm --filter @freenem/api db:generate",
     "db:migrate": "pnpm --filter @freenem/api db:migrate",
     "db:seed": "pnpm --filter @freenem/api db:seed",
+    "eval:essays": "pnpm --filter @freenem/api eval:essays",
+    "eval:essays:fetch": "pnpm --filter @freenem/api eval:essays:fetch",
     "ingest:enem": "pnpm --filter @freenem/ingest run import:enem",
     "ingest:ppl": "pnpm --filter @freenem/ingest run import:enem-ppl",
     "ingest:tri": "pnpm --filter @freenem/ingest run import:tri",

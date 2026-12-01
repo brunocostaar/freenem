@@ -15,7 +15,9 @@
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
     "db:seed:fixtures": "tsx --env-file-if-exists=.env src/db/seed-fixtures.ts",
     "db:reset:e2e": "tsx --env-file-if-exists=.env src/db/reset-e2e.ts",
-    "storage:sync": "tsx --env-file-if-exists=.env src/db/sync-storage.ts"
+    "storage:sync": "tsx --env-file-if-exists=.env src/db/sync-storage.ts",
+    "eval:essays": "tsx --env-file-if-exists=.env src/eval/run.ts",
+    "eval:essays:fetch": "tsx --env-file-if-exists=.env src/eval/fetch.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

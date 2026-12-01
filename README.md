@@ -39,18 +39,20 @@ Sem chaves externas tudo funciona: e-mails são impressos no console da API, o l
 
 ## Comandos
 
-| Comando            | O que faz                                                                         |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `pnpm dev`         | API + web em paralelo                                                             |
-| `pnpm build`       | build de todos os pacotes                                                         |
-| `pnpm typecheck`   | checagem de tipos                                                                 |
-| `pnpm lint`        | ESLint                                                                            |
-| `pnpm test`        | Vitest (os testes da API usam o banco `freenem_test`, criado pelo docker compose) |
-| `pnpm db:generate` | gera migration a partir do schema Drizzle                                         |
-| `pnpm db:migrate`  | aplica migrations                                                                 |
-| `pnpm db:seed`     | popula dados iniciais (idempotente)                                               |
-| `pnpm ingest:enem` | importa as questões do ENEM 2009–2023 (veja `packages/ingest/README.md`)          |
-| `pnpm ingest:tri`  | importa os parâmetros TRI (a, b, c) dos microdados do INEP                        |
+| Comando                  | O que faz                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `pnpm dev`               | API + web em paralelo                                                             |
+| `pnpm build`             | build de todos os pacotes                                                         |
+| `pnpm typecheck`         | checagem de tipos                                                                 |
+| `pnpm lint`              | ESLint                                                                            |
+| `pnpm test`              | Vitest (os testes da API usam o banco `freenem_test`, criado pelo docker compose) |
+| `pnpm db:generate`       | gera migration a partir do schema Drizzle                                         |
+| `pnpm db:migrate`        | aplica migrations                                                                 |
+| `pnpm db:seed`           | popula dados iniciais (idempotente)                                               |
+| `pnpm ingest:enem`       | importa as questões do ENEM 2009–2023 (veja `packages/ingest/README.md`)          |
+| `pnpm ingest:tri`        | importa os parâmetros TRI (a, b, c) dos microdados do INEP                        |
+| `pnpm eval:essays:fetch` | baixa o [conjunto de avaliação de redações](apps/api/eval/essays/README.md)       |
+| `pnpm eval:essays`       | mede a concordância entre o corretor de redação e as notas humanas                |
 
 ## Contribuindo
 
