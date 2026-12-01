@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { CACHE_DIR, db, schema } from './db.js';
 import {
   checkQuality,
@@ -13,6 +13,7 @@ import { localImageMissing } from './quality-report.js';
 export interface ReviewInput extends QualityInput {
   subjectId: string | null;
   institution: string | null;
+  importWarnings?: string[];
 }
 
 export interface ReviewDecision {
@@ -43,7 +44,7 @@ export function decideReview(
   q: ReviewInput,
   opts: { imageMissing?: (ref: string) => boolean } = {},
 ): ReviewDecision {
-  const reasons: string[] = [];
+  const reasons = [...(q.importWarnings ?? [])];
   if (!q.statement.trim()) reasons.push('statement_empty');
   if (!q.subjectId) reasons.push('no_subject');
   for (const issue of checkQuality(q, {
@@ -78,6 +79,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
       statement: schema.questions.statement,
       imageUrls: schema.questions.imageUrls,
       subjectId: schema.questions.subjectId,
+      importWarnings: schema.questions.importWarnings,
       institution: schema.institutions.slug,
     })
     .from(schema.questions)
@@ -122,6 +124,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
         alternatives: byQ.get(r.id) ?? [],
         subjectId: r.subjectId,
         institution: inst,
+        importWarnings: r.importWarnings,
       },
       { imageMissing },
     );
@@ -161,6 +164,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
             inArray(schema.questions.id, toPublish.slice(i, i + 500)),
             eq(schema.questions.status, 'draft'),
             isNull(schema.questions.reviewedBy),
+            sql`cardinality(${schema.questions.importWarnings}) = 0`,
           ),
         );
     }

@@ -20,6 +20,16 @@ const ok = (over: Partial<ReviewInput> = {}, n = 5): ReviewInput => ({
 });
 
 describe('decideReview', () => {
+  it('mantém em rascunho questões com avisos do importador, mesmo com texto e gabarito íntegros', () => {
+    const warnings = [
+      'figura sem recorte confiável',
+      'fórmula/símbolos: representação pode estar incompleta',
+    ];
+    expect(decideReview({ ...ok(), importWarnings: warnings })).toEqual({
+      publish: false,
+      reasons: warnings,
+    });
+  });
   it('publica questão íntegra (ENEM 5 alternativas)', () => {
     expect(decideReview(ok())).toEqual({ publish: true, reasons: [] });
   });
