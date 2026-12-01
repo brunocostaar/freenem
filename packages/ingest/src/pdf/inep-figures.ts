@@ -101,6 +101,7 @@ export function renderInepFigures(
   tiled = false,
 ): { images: Buffer[]; warnings: string[] } {
   const images: Buffer[] = [];
+  const accepted: { page: number; bounds: Box }[] = [];
   const seen = new Set<string>();
   let rejected = false;
   const byPage = new Map<PdfPage, Box[]>();
@@ -142,14 +143,28 @@ export function renderInepFigures(
       const box = tiled ? padFigure(page, bounds) : bounds;
       try {
         const png = cropPng(file, page.number, box);
-        if (hasVisibleContent(png)) images.push(png);
-        else rejected = true;
+        if (hasVisibleContent(png)) {
+          images.push(png);
+          accepted.push({ page: page.number, bounds });
+        } else rejected = true;
       } catch {
         rejected = true;
       }
     }
   }
-  if (images.length > 3) {
+  const fragmented =
+    accepted.length > 3 &&
+    accepted.some(({ page, bounds: a }, i) =>
+      accepted
+        .slice(i + 1)
+        .some(
+          ({ page: other, bounds: b }) =>
+            page === other &&
+            Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) >= -2 &&
+            Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) >= -2,
+        ),
+    );
+  if (fragmented) {
     return { images: [], warnings: ['figura fragmentada: recorte requer revisão'] };
   }
   const warnings =

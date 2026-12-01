@@ -141,4 +141,33 @@ describe('recortes de figuras do INEP', () => {
       crop.mockRestore();
     }
   });
+
+  it('mantém cinco fotografias separadas e verificadas', () => {
+    const [page] = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [],
+          [100, 220, 340, 460, 580].map((top) => [top, 70, 106, 91]),
+        ),
+      ]),
+    );
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    try {
+      const result = renderInepFigures(
+        'unused.pdf',
+        page!.images,
+        new Map([[1, page!]]),
+        true,
+        true,
+      );
+      expect(result.images).toHaveLength(5);
+      expect(result.warnings).toEqual([]);
+    } finally {
+      crop.mockRestore();
+    }
+  });
 });
