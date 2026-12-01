@@ -9,7 +9,12 @@ import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
 import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
-import { extractUnicamp, parseUnicampGabarito, unicampSource } from './sources/unicamp.js';
+import {
+  extractUnicamp,
+  parseUnicampGabarito,
+  unicampLiteratureWarning,
+  unicampSource,
+} from './sources/unicamp.js';
 import { unicampBookletSubject } from './sources/unicamp-disciplines.js';
 
 const L = (letter: string, text: string) => `(${letter}) ${text}`;
@@ -362,6 +367,17 @@ CORRESPONDÊNCIA`;
 });
 
 describe('UNICAMP', () => {
+  it('bloqueia referências à obra completa, mas não uma leitura autocontida do excerto', () => {
+    expect(
+      unicampLiteratureWarning(
+        'Literatura',
+        'Com base no excerto e no conjunto do romance, responda.',
+      ),
+    ).toBe('obra de referência fora do caderno');
+    expect(
+      unicampLiteratureWarning('Literatura', 'Com base no excerto acima, responda.'),
+    ).toBeUndefined();
+  });
   it('aplica os limites de cada caderno Q e não supõe a disciplina de questões interdisciplinares', () => {
     expect([27, 28, 38, 39].map((n) => unicampBookletSubject(2017, n))).toEqual([
       'Matemática',

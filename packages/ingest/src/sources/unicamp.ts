@@ -88,6 +88,13 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
 const UNVERIFIED_FIGURES: Record<number, ReadonlySet<number>> = { 2017: new Set([44]) };
+const EXTERNAL_LITERATURE =
+  /(?:^No (?:conto|romance|livro) [“"‘]|\bconjunto d[ao] (?:romance|livro|obra|peça)\b|\b(?:primeiro|segundo|terceiro|quarto|quinto) ato da peça\b|\bperipécias vividas por\b)/i;
+
+export function unicampLiteratureWarning(subject: string | undefined, statement: string) {
+  if (subject === 'Literatura' && EXTERNAL_LITERATURE.test(statement.trim()))
+    return 'obra de referência fora do caderno';
+}
 
 function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
   if (!line.bold || !/^QUEST[ÃA]O\s+\d{1,2}$/i.test(line.text) || line.left >= page.width / 2)
@@ -224,6 +231,12 @@ export function unicampSource(
       if (pdfUrl === ed?.prova) {
         for (const question of questions) {
           question.bookletSubject = unicampBookletSubject(year, question.number);
+          const literatureWarning = unicampLiteratureWarning(
+            question.bookletSubject,
+            question.statement,
+          );
+          if (literatureWarning)
+            question.warnings = [...(question.warnings ?? []), literatureWarning];
           if (UNVERIFIED_FIGURES[year]?.has(question.number)) {
             question.warnings = [
               ...(question.warnings ?? []),
