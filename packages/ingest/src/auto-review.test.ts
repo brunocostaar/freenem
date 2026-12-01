@@ -68,6 +68,16 @@ describe('decideReview', () => {
   it('publica questão íntegra (ENEM 5 alternativas)', () => {
     expect(decideReview(ok())).toEqual({ publish: true, reasons: [] });
   });
+  it('bloqueia um recorte legado do INEP mesmo quando o arquivo existe', () => {
+    const legacy = 'storage://vestibulares/enem/2022/2ac2ccc53024ea8b.png';
+    const embedded = 'storage://vestibulares/enem/2022/embedded-v1/2ac2ccc53024ea8b.png';
+    const opts = { imageMissing: () => false };
+    expect(decideReview(ok({ imageUrls: [legacy] }), opts)).toEqual({
+      publish: false,
+      reasons: ['legacy_inep_image'],
+    });
+    expect(decideReview(ok({ imageUrls: [embedded] }), opts).publish).toBe(true);
+  });
   it('UNICAMP com 4 alternativas é íntegra; ENEM com 4 não', () => {
     expect(decideReview(ok({ institution: 'unicamp' }, 4)).publish).toBe(true);
     expect(decideReview(ok({}, 4)).reasons).toContain('alternatives_count');

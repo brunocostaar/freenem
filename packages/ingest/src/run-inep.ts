@@ -5,6 +5,7 @@ import { CACHE_DIR, db, schema } from './db.js';
 import { importVestibular, REPORT_HEADER } from './import-vestibular.js';
 import { matchItemCodes, statementHash, type InepAnswer } from './inep-duplicates.js';
 import type { ExtractedQuestion } from './index.js';
+import { isLegacyInepImage } from './inep-image-refs.js';
 import { areaOf } from './sources/enem-api.js';
 import { inepSource } from './sources/enem-ppl.js';
 import { editionKey, INEP_EDITIONS, type InepApplication } from './sources/inep-editions.js';
@@ -14,6 +15,7 @@ interface Options {
   years?: number[];
   application?: InepApplication;
   dryRun?: boolean;
+  refreshDrafts?: boolean;
 }
 
 export function validateInepQuestions(questions: ExtractedQuestion[], expected: number) {
@@ -31,6 +33,9 @@ async function databaseIndex(items: Map<number, ItemRow[]>) {
     .select({
       id: questions.id,
       externalId: questions.externalId,
+      status: questions.status,
+      reviewedBy: questions.reviewedBy,
+      imageUrls: questions.imageUrls,
       examId: exams.id,
       year: exams.year,
       color: exams.color,
@@ -48,10 +53,18 @@ async function databaseIndex(items: Map<number, ItemRow[]>) {
     { row: (typeof rows)[number]; options: string[]; answer: string }
   >();
   const externalIds = new Set<string>();
+  const legacyDraftIds = new Set<string>();
   for (const row of rows) {
     const q = questionsById.get(row.id) ?? { row, options: [], answer: '' };
     questionsById.set(row.id, q);
     if (row.externalId) externalIds.add(row.externalId);
+    if (
+      row.externalId &&
+      row.status === 'draft' &&
+      !row.reviewedBy &&
+      row.imageUrls.some(isLegacyInepImage)
+    )
+      legacyDraftIds.add(row.externalId);
     if (row.letter) q.options.push(row.text ?? '');
     if (row.isCorrect && row.letter) q.answer = row.letter;
   }
@@ -84,7 +97,7 @@ async function databaseIndex(items: Map<number, ItemRow[]>) {
       codes.add(code);
     }
   }
-  return { externalIds, hashes, codes };
+  return { externalIds, legacyDraftIds, hashes, codes };
 }
 
 export async function runInep(options: Options): Promise<void> {
@@ -126,6 +139,7 @@ export async function runInep(options: Options): Promise<void> {
       'duplicadas no banco': 0,
       'duplicadas no lote': 0,
       novas: 0,
+      'rascunhos para atualizar': 0,
       publicáveis: 0,
       gravadas: 0,
     };
@@ -158,6 +172,10 @@ export async function runInep(options: Options): Promise<void> {
       for (const q of parsed) {
         if (q.annulled) continue;
         const id = `${exam!.externalPrefix}-${q.externalId}`;
+        if (options.refreshDrafts) {
+          if (existing.legacyDraftIds.has(id)) admitted.push(q);
+          continue;
+        }
         const hash = statementHash(
           q.statement,
           q.alternatives.map((a) => a.text),
@@ -190,13 +208,14 @@ export async function runInep(options: Options): Promise<void> {
               return admitted;
             },
           },
-          { dryRun: options.dryRun },
+          { dryRun: options.dryRun, refreshLegacyInepDrafts: options.refreshDrafts },
         );
         csv.push(...detail);
         count.publicáveis = stats[0]!.published;
         count.gravadas = stats[0]!.imported;
       }
-      count.novas = admitted.length;
+      if (options.refreshDrafts) count['rascunhos para atualizar'] = admitted.length;
+      else count.novas = admitted.length;
       for (const hash of hashes) newHashes.add(hash);
       for (const code of admittedCodes) newCodes.add(code);
     } catch (error) {

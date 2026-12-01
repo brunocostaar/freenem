@@ -6,6 +6,7 @@ import { classify } from './classify.js';
 import { classifyVestibular } from './classify-vestibular.js';
 import { CACHE_DIR, db, getStorage, schema } from './db.js';
 import type { ExamRef, ExtractedQuestion, Source } from './index.js';
+import { inepFigureKey, isLegacyInepImage } from './inep-image-refs.js';
 import { checkQuality } from './quality.js';
 
 /** Aviso de direitos: provas são das instituições; entram só como rascunho, com fonte e remoção a pedido. */
@@ -30,6 +31,7 @@ export interface VestibularStats {
 export interface ImportOptions {
   /** só extrai e relata (não grava no banco nem no storage) */
   dryRun?: boolean;
+  refreshLegacyInepDrafts?: boolean;
 }
 
 function csvCell(v: string | number | null): string {
@@ -127,7 +129,10 @@ export async function importVestibular(
       const imageUrls: string[] = [];
       for (const png of q.images ?? []) {
         const hash = createHash('sha1').update(png).digest('hex').slice(0, 16);
-        const key = `vestibulares/${ex.institution}/${ex.year}/${hash}.png`;
+        const key =
+          ex.institution === 'enem' && ex.publishable
+            ? inepFigureKey(ex.year, hash)
+            : `vestibulares/${ex.institution}/${ex.year}/${hash}.png`;
         if (storage) {
           await storage.put(key, png, 'image/png');
           imageUrls.push(storage.ref(key));
@@ -166,7 +171,9 @@ export async function importVestibular(
       if (!c.subject) reasons.push('matéria não identificada');
       if (c.how === 'palavras-chave' && c.confidence < 0.5) reasons.push('classificação incerta');
       const status: 'draft' | 'published' =
-        ex.publishable && reasons.length === 0 && q.correctLetter ? 'published' : 'draft';
+        ex.publishable && !opts.refreshLegacyInepDrafts && reasons.length === 0 && q.correctLetter
+          ? 'published'
+          : 'draft';
       const flagged = reasons.length > 0;
       if (flagged) stats.flagged++;
       if (q.correctLetter) stats.withGabarito++;
@@ -218,6 +225,12 @@ export async function importVestibular(
           .for('update');
         if (existing?.reviewedBy) {
           stats.skippedReviewed++;
+          return false;
+        }
+        if (
+          opts.refreshLegacyInepDrafts &&
+          (existing?.status !== 'draft' || !existing.imageUrls.some(isLegacyInepImage))
+        ) {
           return false;
         }
         if (

@@ -58,7 +58,11 @@ pnpm --filter @freenem/ingest run import:enem-inep --application regular --years
   duplicadas por hash do enunciado e alternativas ou código do item (quando os microdados identificam o caderno), e novas.
   O relatório por questão nova fica em `.cache/enem-inep-report.csv`.
 - Cadernos incompletos, questões anuladas ou sem as cinco alternativas identificadas não entram. Questões com avisos de qualidade
-  que impedem publicação ficam em `draft`. Questões já existentes não são alteradas. A importação não grava parâmetros TRI.
+  que impedem publicação ficam em `draft`. Por padrão, questões já existentes não são alteradas. A importação não grava parâmetros TRI.
+- Para substituir recortes legados, execute `pnpm ingest:ppl --years 2020,2022,2023,2024 --refresh-drafts`
+  (adicione `--dry-run` para simular). Esse modo não insere questões novas nem altera as publicadas ou revisadas;
+  os registros atualizados continuam em rascunho. O auto-review bloqueia referências a recortes antigos
+  (`legacy_inep_image`), mesmo quando o arquivo existe no storage.
 - Figuras do INEP são recortadas pelas coordenadas das imagens no PDF, sem usar páginas, colunas ou enunciados como substitutos.
   Figuras sem limites confiáveis (incluindo vetores não identificados) e fórmulas possivelmente incompletas exigem revisão manual.
 - Fora do manifesto: PPL 2010 e 2021 (extração incompleta ou texto ilegível), terceira aplicação de 2014 (texto corrompido),

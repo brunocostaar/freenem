@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { CACHE_DIR, db, schema } from './db.js';
+import { isLegacyInepImage } from './inep-image-refs.js';
 import {
   checkQuality,
   expectedAlternativesOf,
@@ -47,6 +48,8 @@ export function decideReview(
   const reasons = [...(q.importWarnings ?? [])];
   if (!q.statement.trim()) reasons.push('statement_empty');
   if (!q.subjectId) reasons.push('no_subject');
+  const refs = [...q.imageUrls, ...q.alternatives.flatMap((a) => a.imageUrl ?? [])];
+  if (refs.some(isLegacyInepImage)) reasons.push('legacy_inep_image');
   for (const issue of checkQuality(q, {
     imageMissing: opts.imageMissing,
     expectedAlternatives: expectedAlternativesOf(q.institution),
