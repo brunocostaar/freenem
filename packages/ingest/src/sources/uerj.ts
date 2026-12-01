@@ -7,6 +7,37 @@ import { fetchPdf, pdfToText } from './pdf.js';
 
 const BASE = 'https://www.vestibular.uerj.br';
 const editions = [
+  [
+    2019,
+    1,
+    'wp-content/uploads/2019/02/2019_1eq_prova.pdf',
+    'wp-content/uploads/2018/09/2019_1eq_gabarito-1.pdf',
+  ],
+  [
+    2019,
+    2,
+    'wp-content/uploads/2019/02/2019_2eq_prova.pdf',
+    'wp-content/uploads/2019/02/2019_2eq_gabarito.pdf',
+  ],
+  [
+    2020,
+    1,
+    'wp-content/uploads/2019/06/1_Exame_Qualificacao.pdf',
+    'wp-content/uploads/2019/06/Gabarito.pdf',
+  ],
+  [
+    2020,
+    2,
+    'wp-content/uploads/2019/09/2EQ_2020-p.pdf',
+    'wp-content/uploads/2019/09/Gabarito_2EQ_2020.pdf',
+  ],
+  [2022, 0, 'anexos/223/prova_2022.pdf', 'anexos/223/gabarito_2022.pdf'],
+  [
+    2023,
+    0,
+    'anexos/233/prova_vetibular_2023.pdf',
+    'anexos/233/gabarito_vestibular_2023_retificado.pdf',
+  ],
   [2024, 1, 'anexos/241/prova.pdf', 'anexos/241/Gabarito_VESTIBULAR_ANULADA.pdf'],
   [2024, 2, 'anexos/242/2o_EQ_prova.pdf', 'anexos/242/2o_EQ_gabarito_retificado.pdf'],
   [2025, 1, 'anexos/251/01_Exame_Qualificacao.pdf', 'anexos/251/Gabarito_VESTIBULAR.pdf'],
@@ -23,49 +54,94 @@ const editions = [
 ] as const;
 export const UERJ_YEARS = [...new Set<number>(editions.map(([year]) => year))];
 
-export function parseUerjGabarito(text: string): {
-  common: Gabarito;
-  spanish: Gabarito;
-  english: Gabarito;
-} {
+const ANSWER = /^(?:[A-D]|ANULAD[AO]|LADA|\*)$/;
+const languageNumbers = (year: number) => {
+  const start = year === 2022 || year === 2023 ? 12 : year === 2019 ? 24 : 23;
+  return Array.from({ length: start === 12 ? 7 : 5 }, (_, i) => start + i);
+};
+
+type UerjKey = { common: Gabarito; spanish: Gabarito; english: Gabarito };
+
+export function parseUerjGabarito(text: string, year = 2024): UerjKey {
   const common: Gabarito = new Map();
   const spanish: Gabarito = new Map();
   const english: Gabarito = new Map();
+  const french: Gabarito = new Map();
+  const language = languageNumbers(year);
+  const languages = [spanish, french, english];
+  const add = (key: Gabarito, number: number, answer: string) => {
+    if (key.has(number)) throw new Error(`UERJ: questão ${number} repetida no gabarito`);
+    key.set(number, /^[A-D]$/.test(answer) ? (answer as Letter) : 'ANULADA');
+  };
   const lines = text
     .trim()
     .toUpperCase()
     .split(/\r?\n/)
     .map((line) => line.trim());
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (!/^\d{1,2}(?:\s+\d{1,2})+$/.test(line)) continue;
-    const numbers = line.split(/\s+/).map(Number);
-    const isLanguages =
-      numbers.join(',') === Array.from({ length: 15 }, (_, j) => 23 + (j % 5)).join(',');
-    if (isLanguages && !/^ESPANHOL\s+FRANCÊS\s+INGLÊS$/.test(lines[i - 1] ?? '')) continue;
-    const answerIndex = i + (lines[i + 1] === 'ANU' ? 2 : 1);
-    const answers = lines[answerIndex]?.split(/\s+/) ?? [];
-    if (
-      numbers.length !== answers.length ||
-      !answers.every((answer) => /^(?:[A-D]|ANULAD[AO]|LADA|\*)$/.test(answer))
-    )
-      continue;
-    numbers.forEach((number, index) => {
-      if (isLanguages && index >= 5 && index < 10) return;
-      const key = isLanguages ? (index < 5 ? spanish : english) : common;
-      if (key.has(number)) throw new Error(`UERJ: questão ${number} repetida no gabarito`);
-      const answer = answers[index]!;
-      key.set(number, /^[A-D]$/.test(answer) ? (answer as Letter) : 'ANULADA');
-    });
-  }
+  if (year === 2019 || year === 2020 || year === 2022) {
+    let languageIndex = -1;
+    const table = text.toUpperCase().split(/\r?\n/);
+    if (year === 2022 && !table.some((line) => /\bESPANHOL\s+FRANCÊS\s+INGLÊS\b/.test(line))) {
+      throw new Error('UERJ: ordem de idiomas incompatível');
+    }
+    for (const line of table) {
+      const names = [...line.matchAll(/\b(?:ESPANHOL|FRANCÊS|INGLÊS)\b/g)].map(([name]) => name);
+      if (year !== 2022 && names.length === 1) {
+        const index = ['ESPANHOL', 'FRANCÊS', 'INGLÊS'].indexOf(names[0]!);
+        if (index !== ++languageIndex) throw new Error('UERJ: ordem de idiomas incompatível');
+      }
+      let column = 0;
+      for (const [, raw, answer] of line.matchAll(
+        /(?<!\S)(\d{1,2})\s+([A-D]|ANULAD[AO]|\*)(?!\S)/g,
+      )) {
+        const number = Number(raw);
+        const key = language.includes(number)
+          ? languages[year === 2022 ? column++ : languageIndex]
+          : common;
+        if (!key) throw new Error('UERJ: coluna de idioma incompatível');
+        add(key, number, answer!);
+      }
+      if (year === 2022 && column !== 0 && column !== 3) {
+        throw new Error('UERJ: linha de idiomas incompleta');
+      }
+    }
+  } else
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      if (!/^\d{1,2}(?:\s+\d{1,2})+$/.test(line)) continue;
+      const numbers = line.split(/\s+/).map(Number);
+      const header = lines.slice(0, i).findLast((line) => line.length) ?? '';
+      const names = header.split(/\s+/);
+      const isLanguages = numbers.some((number) => language.includes(number));
+      if (
+        isLanguages &&
+        (numbers.join(',') !==
+          Array.from({ length: names.length }, () => language)
+            .flat()
+            .join(',') ||
+          !(year === 2023 ? /^(ESPANHOL\s+FRANCÊS|INGLÊS)$/ : /^ESPANHOL\s+FRANCÊS\s+INGLÊS$/).test(
+            header,
+          ))
+      )
+        continue;
+      const answerIndex = i + (lines[i + 1] === 'ANU' ? 2 : 1);
+      const answers = lines[answerIndex]?.split(/\s+/) ?? [];
+      if (numbers.length !== answers.length || !answers.every((answer) => ANSWER.test(answer)))
+        continue;
+      numbers.forEach((number, index) => {
+        const key = !isLanguages
+          ? common
+          : header === 'INGLÊS'
+            ? english
+            : languages[Math.floor(index / language.length)]!;
+        add(key, number, answers[index]!);
+      });
+    }
   if (
-    common.size !== 55 ||
-    spanish.size !== 5 ||
-    english.size !== 5 ||
+    common.size !== 60 - language.length ||
+    languages.some((key) => key.size !== language.length) ||
     Array.from({ length: 60 }, (_, i) => i + 1).some((number) =>
-      number >= 23 && number <= 27
-        ? !spanish.has(number) || !english.has(number)
-        : !common.has(number),
+      language.includes(number) ? languages.some((key) => !key.has(number)) : !common.has(number),
     )
   ) {
     throw new Error('UERJ: gabarito incompleto ou incompatível');
@@ -76,7 +152,7 @@ export function parseUerjGabarito(text: string): {
 const ALT = /^\(([A-D])\)(?:\s+|$)/;
 const NUMBER = /^\d{2}$/;
 const SECTION =
-  /^(texto base|linguagens(?:\s+(inglês|espanhol|francês))?|matemática|ciências da natureza|ciências humanas)$/i;
+  /^(texto base|linguagens(?:\s+(inglês|espanhol|francês))?|língua portuguesa e literatura|espanhol|francês|inglês|matemática|biologia|física|química|geografia|história|ciências da natureza|ciências humanas)$/i;
 const spec: FlowSpec = {
   questionStart({ line }) {
     return line.headText && /^QUESTÃO \d{2}$/.test(line.headText)
@@ -100,6 +176,7 @@ export function extractUerj(
   file: string,
   key: ReturnType<typeof parseUerjGabarito>,
   pages: PdfPage[] = readPdf(file),
+  year = 2024,
 ): ExtractedQuestion[] {
   const sections = new Map<string, PdfPage[]>();
   for (const page of pages) {
@@ -163,7 +240,13 @@ export function extractUerj(
           : undefined;
     const answers =
       language === 'ingles' ? key.english : language === 'espanhol' ? key.spanish : key.common;
-    const passage = section === 'texto base' ? [1, 8] : language ? [23, 27] : undefined;
+    const languageRange = languageNumbers(year);
+    const passage =
+      section === 'texto base'
+        ? [1, year === 2022 || year === 2023 ? 4 : 8]
+        : language
+          ? [languageRange[0]!, languageRange.at(-1)!]
+          : undefined;
     const flows = flowLines(content, {
       singleColumn: true,
       topMargin: 0,
@@ -171,7 +254,9 @@ export function extractUerj(
       splitBefore: ALT,
       altMarker: ALT,
       isJunk: (line, page) =>
-        line.top < page.height * 0.06 || line.top + line.height > page.height * 0.94,
+        line.top < page.height * 0.06 ||
+        line.top + line.height > page.height * 0.94 ||
+        (line.top < page.height * 0.08 && SECTION.test(line.text)),
     });
     if (passage && flows[0] && !spec.questionStart(flows[0])) {
       const first = flows[0];
@@ -193,19 +278,22 @@ export function extractUerj(
         softHyphen: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       });
-      const sharedWork =
-        section === 'linguagens' &&
-        raw.context.some(({ line }) => /\b(?:conto|romance|livro|obra)\b/i.test(line.text));
+      const literatureWarning =
+        section === 'língua portuguesa e literatura'
+          ? year === 2022
+            ? 'texto de referência: poemas ainda não vinculados às questões'
+            : 'obra de referência fora do caderno'
+          : section === 'linguagens' &&
+              raw.context.some(({ line }) => /\b(?:conto|romance|livro|obra)\b/i.test(line.text))
+            ? 'obra de referência fora do caderno'
+            : undefined;
       found.set(id, {
         number: raw.number,
         externalId: language === 'espanhol' ? id : undefined,
         statement: built.statement,
         alternatives: built.alternatives,
         images: built.images,
-        warnings: [
-          ...built.warnings,
-          ...(sharedWork ? ['obra de referência fora do caderno'] : []),
-        ],
+        warnings: [...built.warnings, ...(literatureWarning ? [literatureWarning] : [])],
         correctLetter: answer !== 'ANULADA' ? answer : undefined,
         annulled: answer === 'ANULADA',
         language,
@@ -213,34 +301,49 @@ export function extractUerj(
       });
     }
   }
-  if (found.size !== 65) throw new Error(`UERJ: extraídas ${found.size}/65 questões`);
+  const expected = 60 + languageNumbers(year).length;
+  if (found.size !== expected)
+    throw new Error(`UERJ: extraídas ${found.size}/${expected} questões`);
   return [...found.values()];
 }
 
 export function uerjSource(year: number): Source {
   const exams = editions
     .filter(([edition]) => edition === year)
-    .map(([edition, session, pdf, key]): ExamRef => ({
-      institution: 'uerj',
-      year: edition,
-      label: `UERJ ${edition} · ${session}º Exame de Qualificação`,
-      phase: 'Exame de Qualificação',
-      key: String(session),
-      externalPrefix: `uerj-${edition}-eq${session}`,
-      sourceUrl: `${BASE}/${pdf}`,
-      gabaritoUrl: `${BASE}/${key}`,
-      attribution: `UERJ ${edition} · ${session}º Exame de Qualificação — prova oficial (vestibular.uerj.br)`,
-      expectedAlternatives: 4,
-      expectedQuestions: 65,
-    }));
+    .map(([edition, session, pdf, key]): ExamRef => {
+      const phase = session ? `${session}º Exame de Qualificação` : 'Exame Único';
+      return {
+        institution: 'uerj',
+        year: edition,
+        label: `UERJ ${edition} · ${phase}`,
+        phase: session ? 'Exame de Qualificação' : 'Exame Único',
+        key: String(session),
+        externalPrefix: session ? `uerj-${edition}-eq${session}` : `uerj-${edition}-unico`,
+        sourceUrl: `${BASE}/${pdf}`,
+        gabaritoUrl: `${BASE}/${key}`,
+        attribution: `UERJ ${edition} · ${phase} — prova oficial (vestibular.uerj.br)`,
+        expectedAlternatives: 4,
+        expectedQuestions: 60 + languageNumbers(edition).length,
+      };
+    });
   if (!exams.length) throw new Error(`UERJ ${year}: edição não cadastrada`);
   return {
     listExams: async () => exams,
     async extract(exam) {
       const key = await fetchPdf(exam.gabaritoUrl!, `${exam.externalPrefix}-gabarito.pdf`);
-      const answers = parseUerjGabarito(pdfToText(key));
+      const answers = parseUerjGabarito(pdfToText(key), year);
       const pdf = await fetchPdf(exam.sourceUrl!, `${exam.externalPrefix}-prova.pdf`);
-      return extractUerj(pdf, answers);
+      const questions = extractUerj(pdf, answers, undefined, year);
+      const incompleteFigure = year === 2019 && exam.key === '2' ? 44 : year === 2022 ? 52 : 0;
+      for (const question of questions) {
+        if (question.number === incompleteFigure && !question.language) {
+          question.warnings = [
+            ...(question.warnings ?? []),
+            'figura sem recorte confiável: rótulos fora da imagem embutida',
+          ];
+        }
+      }
+      return questions;
     },
   };
 }

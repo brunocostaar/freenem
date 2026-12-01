@@ -25,6 +25,61 @@ describe('UERJ', () => {
     expect(() => parseUerjGabarito('1 2\nA B')).toThrow(/incompleto/);
   });
 
+  it('valida os idiomas 12–18 em gabaritos verticais e horizontais', () => {
+    const lang = Array.from({ length: 7 }, (_, i) => i + 12);
+    const nums = Array.from({ length: 60 }, (_, i) => i + 1).filter((n) => !lang.includes(n));
+    const lines = nums.map((n) => `${n} A`);
+    const vertical = [
+      'ESPANHOL FRANCÊS INGLÊS',
+      ...lines,
+      ...lang.map((n) => `${n} B  ${n} C  ${n} D`),
+    ].join('\n');
+    const row = (numbers: number[], answer: string) =>
+      [numbers.join(' '), numbers.map(() => answer).join(' ')].join('\n');
+    const horizontal = [
+      row(nums, 'A'),
+      'ESPANHOL FRANCÊS',
+      [...lang, ...lang].join(' '),
+      'B B B B B B B C C C C C C C',
+      'INGLÊS',
+      row(lang, 'D'),
+    ].join('\n');
+    for (const [year, key] of [
+      [2022, vertical],
+      [2023, horizontal],
+    ] as const) {
+      const result = parseUerjGabarito(key, year);
+      expect(result.common.size).toBe(53);
+      expect(result.spanish.get(18)).toBe('B');
+      expect(result.english.get(12)).toBe('D');
+    }
+    expect(() => parseUerjGabarito(vertical.replace('12 C', '13 C'), 2022)).toThrow();
+    expect(() =>
+      parseUerjGabarito(vertical.replace('FRANCÊS INGLÊS', 'INGLÊS FRANCÊS'), 2022),
+    ).toThrow();
+  });
+
+  it('valida os idiomas deslocados no gabarito de 2019', () => {
+    const lang = [24, 25, 26, 27, 28];
+    const numbers = Array.from({ length: 60 }, (_, i) => i + 1).filter((n) => !lang.includes(n));
+    const pairs = (ns: number[], answer: string) => ns.map((n) => `${n} ${answer}`).join('\n');
+    const key = parseUerjGabarito(
+      [
+        pairs(numbers, 'A'),
+        'ESPANHOL',
+        pairs(lang, 'B'),
+        'FRANCÊS',
+        pairs(lang, 'C'),
+        'INGLÊS',
+        pairs(lang, 'D'),
+      ].join('\n'),
+      2019,
+    );
+    expect(key.common.get(23)).toBe('A');
+    expect([...key.spanish.keys()]).toEqual(lang);
+    expect(key.english.get(28)).toBe('D');
+  });
+
   it('ignora marcadores que vazam da página vizinha sem perder o enunciado', () => {
     const options = ['(A) Primeira', '(B) Segunda', '(C) Terceira', '(D) Quarta'];
     const section = (n: number, heading: string, numbers: number[]) => {
