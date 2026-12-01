@@ -3,8 +3,6 @@ import path from 'node:path';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { CACHE_DIR, db, schema } from './db.js';
 import {
-  ADVISORY_IMPORT_WARNING_PREFIXES,
-  blockingImportWarnings,
   checkQuality,
   expectedAlternativesOf,
   type IssueCode,
@@ -46,7 +44,7 @@ export function decideReview(
   q: ReviewInput,
   opts: { imageMissing?: (ref: string) => boolean } = {},
 ): ReviewDecision {
-  const reasons = blockingImportWarnings(q.importWarnings);
+  const reasons = [...(q.importWarnings ?? [])];
   if (!q.statement.trim()) reasons.push('statement_empty');
   if (!q.subjectId) reasons.push('no_subject');
   for (const issue of checkQuality(q, {
@@ -166,15 +164,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
             inArray(schema.questions.id, toPublish.slice(i, i + 500)),
             eq(schema.questions.status, 'draft'),
             isNull(schema.questions.reviewedBy),
-            sql`not exists (
-              select 1 from unnest(${schema.questions.importWarnings}) as warning
-              where ${sql.join(
-                ADVISORY_IMPORT_WARNING_PREFIXES.map(
-                  (prefix) => sql`not starts_with(warning, ${prefix})`,
-                ),
-                sql` and `,
-              )}
-            )`,
+            sql`cardinality(${schema.questions.importWarnings}) = 0`,
           ),
         );
     }

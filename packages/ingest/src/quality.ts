@@ -32,13 +32,6 @@ export interface Issue {
  */
 export const EXPECTED_ALTERNATIVES: Record<string, number> = { unicamp: 4 };
 
-export const ADVISORY_IMPORT_WARNING_PREFIXES = ['possível figura', 'figura vetorial'] as const;
-
-export function blockingImportWarnings(warnings: readonly string[] = []): string[] {
-  return warnings.filter(
-    (warning) => !ADVISORY_IMPORT_WARNING_PREFIXES.some((prefix) => warning.startsWith(prefix)),
-  );
-}
 export const expectedAlternativesOf = (institutionSlug: string | null | undefined): number =>
   (institutionSlug && EXPECTED_ALTERNATIVES[institutionSlug]) || 5;
 

@@ -156,7 +156,7 @@ const area = (i: PdfImage) => i.width * i.height;
  *  2. gráficos vetoriais (muitos fragmentos de texto miúdo/isolado, como rótulos de eixos);
  *  3. fórmulas (glifos matemáticos/sobrescritos): recorta a questão inteira;
  *  4. alternativas vazias (provavelmente figuras): recorta a questão inteira;
- *  5. na dúvida (palavra de figura no enunciado, sem nada detectado): recorta o enunciado.
+ *  5. se a figura citada não for encontrada, sinaliza para revisão.
  */
 export function detectFigures(
   slices: Slice[],
@@ -237,23 +237,8 @@ export function detectFigures(
     return info;
   }
 
-  // 5) na dúvida
   if (info.boxes.length === 0 && needsFigure(stemText)) {
-    // recorta só a parte do enunciado (até a primeira alternativa), por trecho
-    const stemBoxes: { page: number; box: Box }[] = [];
-    for (const s of slices) {
-      const lines = s.lines.filter((l) => stemSet.has(l));
-      if (lines.length === 0) continue;
-      const u = unionBox(
-        lines.map((l) => ({ x0: l.left, y0: l.top, x1: l.left + l.width, y1: l.top + l.height })),
-      );
-      stemBoxes.push({
-        page: s.page,
-        box: { x0: s.box.x0, x1: s.box.x1, y0: Math.max(s.box.y0, u.y0 - 4), y1: u.y1 + 4 },
-      });
-    }
-    info.boxes = stemBoxes;
-    info.warnings.push('possível figura (recorte do enunciado, não detectada com certeza)');
+    info.warnings.push('figura sem recorte confiável');
   }
   return info;
 }

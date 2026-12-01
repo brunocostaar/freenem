@@ -6,7 +6,7 @@ import { classify } from './classify.js';
 import { classifyVestibular } from './classify-vestibular.js';
 import { CACHE_DIR, db, getStorage, schema } from './db.js';
 import type { ExamRef, ExtractedQuestion, Source } from './index.js';
-import { blockingImportWarnings, checkQuality } from './quality.js';
+import { checkQuality } from './quality.js';
 
 /** Aviso de direitos: provas são das instituições; entram só como rascunho, com fonte e remoção a pedido. */
 export const VESTIBULAR_LICENSE =
@@ -164,10 +164,8 @@ export async function importVestibular(
       }
       if (!c.subject) reasons.push('matéria não identificada');
       if (c.how === 'palavras-chave' && c.confidence < 0.5) reasons.push('classificação incerta');
-      // ENEM PPL: avisos de figura não impedem a publicação (a figura vai anexada)
-      const blocking = blockingImportWarnings(reasons);
       const status: 'draft' | 'published' =
-        ex.publishable && blocking.length === 0 && q.correctLetter ? 'published' : 'draft';
+        ex.publishable && reasons.length === 0 && q.correctLetter ? 'published' : 'draft';
       const flagged = reasons.length > 0;
       if (flagged) stats.flagged++;
       if (q.correctLetter) stats.withGabarito++;
@@ -213,7 +211,7 @@ export async function importVestibular(
         sourceUrl: q.sourceUrl ?? ex.sourceUrl ?? null,
         sourceLicense: ex.license ?? VESTIBULAR_LICENSE,
         externalId,
-        importWarnings: blockingImportWarnings(q.warnings),
+        importWarnings: q.warnings ?? [],
         updatedAt: new Date(),
       };
       await db.transaction(async (tx) => {

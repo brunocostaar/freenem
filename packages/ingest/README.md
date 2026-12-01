@@ -96,8 +96,8 @@ e `STORAGE_DIR=<.../apps/api/storage>`.
   `ANULADA`) e marca a alternativa correta. **Questões anuladas não são importadas.**
 - **Figuras**: imagens embutidas viram recortes PNG (`pdftoppm -x -y -W -H`); gráficos vetoriais (rótulos de
   eixo), fórmulas (glifos matemáticos/sobrescritos) e alternativas que são figuras geram o recorte da
-  questão inteira; na dúvida (palavra "figura/gráfico/tabela/mapa/charge…" no enunciado) anexa o recorte do
-  enunciado. Os PNG vão para o storage (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
+  questão inteira; quando uma figura citada não é encontrada, a questão fica sinalizada para revisão
+  sem anexar o enunciado como imagem. Os PNG vão para o storage (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
   `questions.image_urls`.
 - **Matéria/assunto** (`classify-vestibular.ts`): UFRGS usa a posição (banner de cada matéria no caderno);
   as demais usam palavras-chave entre todas as matérias (`classify.ts` aceita `subjects` no lugar das áreas
