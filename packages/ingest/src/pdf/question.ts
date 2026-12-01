@@ -310,7 +310,7 @@ export function buildQuestion(
       opts.figures.images,
       opts.figures.pages,
       needsFigure(stemPlain) ||
-        /\b(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)\b/i.test(
+        /\b(?:(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)|(?:nas?|pelas?) (?:imagem|imagens|fotografias?))\b/i.test(
           stemPlain,
         ),
       opts.figures.tiled,

@@ -52,7 +52,10 @@ describe('UPE SSA3', () => {
     const content = [
       lines(1, 8),
       [
-        ...lines(9, 15),
+        ...question(9),
+        '10. Considere o retângulo ABCD representado na imagem.',
+        ...question(10).slice(1),
+        ...lines(11, 15),
         'Utilize as informações a seguir para resolver as questões 16 e 17.',
         'As áreas dos desertos estão em milhares de quilômetros quadrados.',
         ...lines(16, 17),
@@ -103,6 +106,9 @@ describe('UPE SSA3', () => {
       'texto de referência misturado às alternativas',
     );
     expect(rows.find((row) => row.number === 15)?.alternatives.at(-1)?.text).toBe('Última');
+    expect(rows.find((row) => row.number === 10)?.warnings).toContain(
+      'figura sem recorte confiável',
+    );
     for (const number of [16, 17])
       expect(rows.find((row) => row.number === number)?.statement).toContain(
         'As áreas dos desertos estão em milhares de quilômetros quadrados.',
