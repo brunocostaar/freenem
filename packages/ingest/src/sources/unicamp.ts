@@ -14,6 +14,11 @@ export const UNICAMP_EDITIONS: Record<
   number,
   { prova: string; gabarito: string; questions?: number; columnBands?: boolean }
 > = {
+  2017: {
+    prova: 'https://www.comvest.unicamp.br/wp-content/uploads/2017/02/f12017QY.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2017/02/gabarito2017.pdf',
+    questions: 90,
+  },
   2020: {
     prova: 'https://www.comvest.unicamp.br/vest2020/F1/f12020Q_X.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2019/11/gabarito2020.pdf',
@@ -81,6 +86,8 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   /^UNICAMP VESTIBULAR/i.test(l.text) ||
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
+const UNVERIFIED_FIGURES: Record<number, ReadonlySet<number>> = { 2017: new Set([44]) };
+
 function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
   if (!line.bold || !/^QUEST[ÃA]O\s+\d{1,2}$/i.test(line.text) || line.left >= page.width / 2)
     return false;
@@ -100,7 +107,7 @@ function recurringMarginImages(pages: PdfPage[]): Set<PdfImage> {
     page.images.flatMap((image) => {
       const top = image.top;
       const bottom = page.height - top - image.height;
-      if (Math.min(top, bottom) + image.height > page.height * 0.085) return [];
+      if (Math.min(top, bottom) + image.height > page.height * 0.09) return [];
       return [
         {
           image,
@@ -213,8 +220,18 @@ export function unicampSource(
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
       const key = parseUnicampGabarito(pdfToText(gab), expected);
       const questions = extractUnicamp(file, key, undefined, ed);
+      if (pdfUrl === ed?.prova) {
+        for (const question of questions) {
+          if (UNVERIFIED_FIGURES[year]?.has(question.number)) {
+            question.warnings = [
+              ...(question.warnings ?? []),
+              'figura sem recorte confiável: texto do enunciado no recorte',
+            ];
+          }
+        }
+      }
       if (
-        (year === 2020 || year === 2021 || year === 2022 || year === 2026) &&
+        (year === 2017 || year === 2020 || year === 2021 || year === 2022 || year === 2026) &&
         (questions.length !== expected || key.size !== expected)
       ) {
         throw new Error(

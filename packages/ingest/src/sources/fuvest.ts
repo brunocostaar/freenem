@@ -272,6 +272,16 @@ export function extractFuvest(
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 90) continue;
+    const mixedColumns = raw.lines.some((flow, index) => {
+      const previous = raw.lines[index - 1];
+      return (
+        previous?.line.page === flow.line.page &&
+        previous.col === 0 &&
+        flow.col === 1 &&
+        flow.line.page === raw.page &&
+        flow.line.top < raw.lines[0]!.line.top - 3
+      );
+    });
     const choices = legacyIntegerChoices
       ? splitAlternatives(
           raw.lines.map(({ line }) => line),
@@ -317,7 +327,11 @@ export function extractFuvest(
       correctLetter: g && g !== 'ANULADA' ? g : undefined,
       annulled: g === 'ANULADA',
       images: built.images,
-      warnings: [...built.warnings, ...(g ? [] : ['sem gabarito'])],
+      warnings: [
+        ...built.warnings,
+        ...(mixedColumns ? ['ordem de leitura: trecho anterior ao enunciado'] : []),
+        ...(g ? [] : ['sem gabarito']),
+      ],
     });
   }
   return out;
