@@ -182,7 +182,12 @@ export async function importVestibular(
                 how: 'enem',
               };
             })()
-          : classifyVestibular({ text: fullText, subject: q.subject, language: q.language });
+          : classifyVestibular({
+              text: fullText,
+              subject: q.subject,
+              bookletSubject: q.bookletSubject,
+              language: q.language,
+            });
 
       const reasons: string[] = [...(q.warnings ?? [])];
       for (const issue of checkQuality(

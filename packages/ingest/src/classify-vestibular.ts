@@ -52,6 +52,7 @@ export function classifyVestibular(input: {
   text: string;
   /** matéria conhecida pela posição na prova */
   subject?: string;
+  bookletSubject?: string;
   language?: 'ingles' | 'espanhol' | null;
 }): VestibularClassification {
   if (input.language || input.subject === 'Inglês' || input.subject === 'Espanhol') {
@@ -70,6 +71,18 @@ export function classifyVestibular(input: {
     return { subject: c.subject, topics: c.topics, confidence: 0.8, how: 'idioma' };
   }
   const c = classify({ text: input.text, subjects: ALL_SUBJECTS });
+  const bookletSubject = input.bookletSubject;
+  if (
+    bookletSubject &&
+    ALL_SUBJECTS.includes(bookletSubject) &&
+    Object.entries(c.subjectScores).every(
+      ([subject, score]) =>
+        subject === bookletSubject || score <= 0 || score < (c.subjectScores[bookletSubject] ?? 0),
+    )
+  ) {
+    const scoped = classify({ text: input.text, subjects: [bookletSubject] });
+    return { subject: bookletSubject, topics: scoped.topics, confidence: 1, how: 'posicao' };
+  }
   if (c.subjectConfidence < PUBLISH_MIN_SUBJECT_CONFIDENCE) {
     return { subject: null, topics: [], confidence: c.subjectConfidence, how: 'indefinida' };
   }

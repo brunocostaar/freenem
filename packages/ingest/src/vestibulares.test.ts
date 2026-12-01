@@ -708,6 +708,20 @@ describe('qualidade por instituição', () => {
 });
 
 describe('classifyVestibular', () => {
+  it('usa a disciplina do caderno sem substituir evidência contrária no texto', () => {
+    expect(
+      classifyVestibular({ text: 'Assinale a alternativa correta.', bookletSubject: 'Física' }),
+    ).toMatchObject({ subject: 'Física', how: 'posicao' });
+    const text =
+      'A fotossíntese ocorre nos cloroplastos das células vegetais e produz glicose. A respiração celular ocorre nas mitocôndrias.';
+    expect(classifyVestibular({ text, bookletSubject: 'Física' })).toEqual(
+      classifyVestibular({ text }),
+    );
+    expect(classifyVestibular({ text, bookletSubject: 'Biologia' })).toMatchObject({
+      subject: 'Biologia',
+      how: 'posicao',
+    });
+  });
   it('classifica geometria pelo vocabulário matemático mesmo fora do ENEM', () => {
     const geometry = classifyVestibular({
       text: 'Um deltaedro é um poliedro cujas faces são triângulos equiláteros. Quantas faces tem um deltaedro convexo com 8 vértices?',

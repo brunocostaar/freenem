@@ -50,7 +50,7 @@ describe('UPE SSA3', () => {
     const lines = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, i) => question(from + i)).flat();
     const content = [
-      lines(1, 8),
+      ['LÍNGUA PORTUGUESA', ...lines(1, 8)],
       [
         ...question(9),
         '10. Considere o retângulo ABCD representado na imagem.',
@@ -69,7 +69,7 @@ describe('UPE SSA3', () => {
         'Source: example.org. Accessed on: May 7th, 2026.',
       ],
       ['Questões de 18 a 23 (Opção Espanhol)', ...lines(18, 23)],
-      lines(24, 31),
+      ['MATEMÁTICA', ...lines(24, 31)],
       lines(32, 40),
       [
         '41. A energia é E = (− 13,6 Z 2 /n 2 ) eV.',
@@ -99,6 +99,9 @@ describe('UPE SSA3', () => {
     );
     const rows = extractUpe('unused.pdf', parseUpeKey(key2027, 2027, 1), 2027, 1, pages);
     expect(rows).toHaveLength(50);
+    expect(rows.find((row) => row.number === 1)?.bookletSubject).toBe('Português');
+    expect(rows.find((row) => row.number === 24)?.bookletSubject).toBe('Matemática');
+    expect(rows.find((row) => row.externalId === 'ingles-21')?.bookletSubject).toBeUndefined();
     expect(rows.find((row) => row.externalId === 'ingles-20')).toBeUndefined();
     expect(rows.find((row) => row.externalId === 'espanhol-20')?.correctLetter).toBe('D');
     expect(rows.find((row) => row.externalId === 'ingles-21')?.correctLetter).toBe('C');

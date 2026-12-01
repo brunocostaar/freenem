@@ -14,6 +14,20 @@ const MARK = /^QUESTÃO\s+(\d{2})\b/;
 const ALT = /^([A-D])\)\s*/;
 const HEAD =
   /^(?:LÍNGUA PORTUGUESA|LITERATURA|ESPANHOL|FRANCÊS|INGLÊS|MATEMÁTICA|BIOLOGIA|FÍSICA|QUÍMICA|HISTÓRIA|GEOGRAFIA|FILOSOFIA|SOCIOLOGIA|.* E SUAS TECNOLOGIAS)$/;
+// Divisões impressas no caderno oficial 2026-2 Tipo 1 (PROOF).
+const DISCIPLINES = [
+  [10, 'Português'],
+  [15, 'Literatura'],
+  [20, undefined],
+  [30, 'Matemática'],
+  [35, 'Biologia'],
+  [40, 'Física'],
+  [45, 'Química'],
+  [50, 'Geografia'],
+  [55, 'História'],
+  [60, 'Filosofia'],
+  [65, 'Sociologia'],
+] as const;
 const positions = [
   ...Array.from({ length: 15 }, (_, i) => i + 1),
   ...Array.from({ length: 15 }, (_, i) => (i % 5) + 16),
@@ -104,6 +118,7 @@ export function extractUfu(
         ...(language === 'frances' ? { sourceUrl: FRENCH } : {}),
         correctLetter: answer === 'ANULADA' ? undefined : answer,
         annulled: answer === 'ANULADA',
+        bookletSubject: DISCIPLINES.find(([end]) => raw.number <= end)?.[1],
         ...(language
           ? {
               language: language === 'frances' ? undefined : language,
