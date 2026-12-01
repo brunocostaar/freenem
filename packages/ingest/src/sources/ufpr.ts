@@ -1,0 +1,200 @@
+import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
+import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
+import { readPdf, type PdfPage } from '../pdf/layout.js';
+import { buildQuestion } from '../pdf/question.js';
+import { fetchPdf, pdfToText } from './pdf.js';
+
+export const UFPR_YEARS = [2024, 2025, 2026];
+const Q = /^(\*{1,2})?\s*(\d{2})\s*[-–](?:\s+|$)/;
+const ALT = /^(?:►\s*)?([A-E])\)(?:\s+|$)/;
+const LANGUAGES = /^(ALEMÃO|ESPANHOL|FRANCÊS|INGLÊS|ITALIANO|JAPONÊS)$/;
+const SUBJECTS = new Map([
+  ['MATEMÁTICA', 'Matemática'],
+  ['FÍSICA', 'Física'],
+  ['QUÍMICA', 'Química'],
+  ['BIOLOGIA', 'Biologia'],
+  ['GEOGRAFIA', 'Geografia'],
+  ['HISTÓRIA', 'História'],
+  ['LÍNGUA PORTUGUESA', 'Português'],
+  ['LITERATURA BRASILEIRA', 'Literatura'],
+  ['FILOSOFIA', 'Filosofia'],
+  ['SOCIOLOGIA', 'Sociologia'],
+]);
+type Section = 'common' | 'ingles' | 'espanhol';
+const sectionOf = (heading: string): Section | null =>
+  heading === 'INGLÊS' ? 'ingles' : heading === 'ESPANHOL' ? 'espanhol' : null;
+type Key = Map<Section, Map<number, Letter | 'ANULADA'>>;
+
+export function parseUfprGabarito(text: string): Key {
+  const key: Key = new Map([
+    ['common', new Map()],
+    ['ingles', new Map()],
+    ['espanhol', new Map()],
+  ]);
+  let section: Section | null = 'common';
+  let number: number | undefined;
+  for (const raw of text.split(/[\r\n\f]+/)) {
+    const line = raw.trim();
+    if (LANGUAGES.test(line)) {
+      section = sectionOf(line);
+      number = undefined;
+    }
+    if (!section) continue;
+    const bucket = key.get(section)!;
+    const marker = Q.exec(line);
+    if (marker) {
+      number = Number(marker[2]);
+      if (marker[1] === '*' && /\* Questão anulada/i.test(text)) bucket.set(number, 'ANULADA');
+    }
+    const answer = /(?:^|\s)►\s*([A-E])\)/.exec(line);
+    if (number === undefined || !answer) continue;
+    if (bucket.has(number)) throw new Error(`UFPR: resposta repetida para ${section}/${number}`);
+    bucket.set(number, answer[1] as Letter);
+  }
+  for (const [section, bucket] of key) {
+    const first = section === 'common' ? 1 : 83;
+    const last = section === 'common' ? 82 : 90;
+    if (
+      bucket.size !== last - first + 1 ||
+      Array.from({ length: last - first + 1 }, (_, i) => first + i).some((n) => !bucket.has(n))
+    )
+      throw new Error(`UFPR: gabarito definitivo incompleto (${section})`);
+  }
+  return key;
+}
+
+const spec: FlowSpec = {
+  questionStart({ line }) {
+    const marker = Q.exec(line.text);
+    return marker && (line.headBold ?? line.bold)
+      ? { number: Number(marker[2]), rest: line.text.slice(marker[0].length).trim() }
+      : null;
+  },
+  preambleStart({ line }) {
+    const m =
+      /(?:referência para|com base n[oa]s? textos?.*?responda)\s+as\s+questões\s+(\d{1,2})\s+(?:a|e)\s+(\d{1,2})\b/i.exec(
+        line.text,
+      ) ??
+      /(?:reference to questions|referencia para las preguntas)\s+(\d{1,2})\s+(?:to|and|a|y)\s+(\d{1,2})\b/i.exec(
+        line.text,
+      );
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  },
+};
+
+export function extractUfpr(
+  file: string,
+  key: Key,
+  pages: PdfPage[] = readPdf(file),
+): ExtractedQuestion[] {
+  const groups = new Map<Section, PdfPage[]>([
+    ['common', []],
+    ['ingles', []],
+    ['espanhol', []],
+  ]);
+  let current: Section | null = 'common';
+  for (const page of pages.slice(2)) {
+    const headings = page.lines
+      .filter((line) => line.bold && LANGUAGES.test(line.text))
+      .sort((a, b) => a.top - b.top);
+    let top = 0;
+    const add = (bottom: number) => {
+      if (!current || bottom <= top) return;
+      const lines = page.lines.filter((line) => line.top >= top && line.top < bottom);
+      const images = page.images.filter((image) => image.top >= top && image.top < bottom);
+      if (lines.length || images.length) groups.get(current)!.push({ ...page, lines, images });
+    };
+    for (const heading of headings) {
+      add(heading.top);
+      current = sectionOf(heading.text);
+      top = heading.top;
+    }
+    add(page.height);
+  }
+  const out: ExtractedQuestion[] = [];
+  for (const [section, pages] of groups) {
+    const flows = flowLines(pages, {
+      singleColumn: true,
+      topMargin: 25,
+      bottomMargin: 16,
+      splitBefore: ALT,
+      altMarker: ALT,
+      isJunk: (line) =>
+        /^\*+ Questão (?:anulada|com resposta alterada)\b/i.test(line.text) ||
+        LANGUAGES.test(line.text) ||
+        /^\d+\s*\/\s*\d+$/.test(line.text),
+    });
+    let subject: string | undefined;
+    const subjects = new Map<number, string>();
+    const body = flows.filter((flow) => {
+      const heading = SUBJECTS.get(flow.line.text);
+      if (heading) {
+        subject = heading;
+        return false;
+      }
+      const marker = spec.questionStart(flow);
+      if (marker && subject) subjects.set(marker.number, subject);
+      return true;
+    });
+    const answers = key.get(section)!;
+    const raws = assembleQuestions(pages, body, {
+      ...spec,
+      accept: (number, previous) =>
+        answers.has(number) && number === (previous || (section === 'common' ? 0 : 82)) + 1,
+    });
+    if (raws.length !== answers.size || raws.some(({ number }) => !answers.has(number))) {
+      throw new Error(`UFPR: extraídas ${raws.length}/${answers.size} questões (${section})`);
+    }
+    const figurePages = new Map(pages.map((page) => [page.number, page]));
+    for (const raw of raws) {
+      const built = buildQuestion(file, raw, {
+        altRe: ALT,
+        expectedAlternatives: 5,
+        softHyphen: true,
+        figures: { images: raw.images, pages: figurePages, tiled: true },
+      });
+      const answer = answers.get(raw.number);
+      const text = [built.statement, ...built.alternatives.map((a) => a.text)].join('\n');
+      const unverifiedGlyph = /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text);
+      out.push({
+        number: raw.number,
+        externalId: section === 'espanhol' ? `es-${raw.number}` : undefined,
+        correctLetter: answer !== 'ANULADA' ? answer : undefined,
+        annulled: answer === 'ANULADA',
+        language: section === 'common' ? undefined : section,
+        subject: subjects.get(raw.number),
+        statement: built.statement,
+        alternatives: built.alternatives,
+        images: built.images,
+        warnings: [
+          ...built.warnings,
+          ...(unverifiedGlyph ? ['fórmula/símbolos: glifos não verificados'] : []),
+        ],
+      });
+    }
+  }
+  return out;
+}
+
+export function ufprSource(year: number): Source {
+  if (!UFPR_YEARS.includes(year)) throw new Error(`UFPR ${year}: edição não cadastrada`);
+  const url = `https://servicos.nc.ufpr.br/documentos/ps${year}/provas/${year === 2024 ? '' : 'definitivo/'}Geral.pdf`;
+  const exam: ExamRef = {
+    institution: 'ufpr',
+    year,
+    label: `UFPR ${year} · 1ª fase`,
+    phase: '1ª fase',
+    externalPrefix: `ufpr-${year}-1f`,
+    sourceUrl: url,
+    gabaritoUrl: url,
+    attribution: `UFPR ${year} · 1ª fase — prova oficial com gabarito definitivo (nc.ufpr.br)`,
+    expectedQuestions: 98,
+  };
+  return {
+    listExams: async () => [exam],
+    async extract() {
+      const pdf = await fetchPdf(url, `ufpr-${year}-definitivo.pdf`);
+      return extractUfpr(pdf, parseUfprGabarito(pdfToText(pdf)));
+    },
+  };
+}

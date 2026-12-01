@@ -68,15 +68,17 @@ pnpm --filter @freenem/ingest run import:enem-inep --application regular --years
 - Fora do manifesto: PPL 2010 e 2021 (extração incompleta ou texto ilegível), terceira aplicação de 2014 (texto corrompido),
   segunda aplicação de 2016, dia 1 (questão não extraída) e digital 2020 (extração incompleta).
 
-## Vestibulares (FUVEST, UFRGS, UNICAMP) — sempre rascunho
+## Vestibulares (FUVEST, UERJ, UFPR, UFRGS, UNICAMP) — sempre rascunho
 
 ```bash
-pnpm ingest:vestibulares                                        # todos os anos conhecidos das 3 instituições
+pnpm ingest:vestibulares                                        # todos os anos cadastrados
 pnpm ingest:vestibulares --archive --dry-run                    # edições novas, sem recontar as já publicadas
 pnpm ingest:vestibulares --archive                              # grava somente questões inéditas como rascunho
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2025 # 1ª fase, 90 questões (A–E)
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2025 # dias 1 e 2 (A–E)
 pnpm --filter @freenem/ingest run import:unicamp -- --year 2025 # 1ª fase, 72 questões (a–d)
+pnpm --filter @freenem/ingest run import:uerj --archive        # exames objetivos de qualificação (A–D)
+pnpm --filter @freenem/ingest run import:ufpr --archive        # etapa objetiva, caderno com gabarito definitivo (A–E)
 # arquivos manuais (site bloqueou o download etc.):
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2026 --pdf prova.pdf --gabarito gab.pdf --version V1
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2027 --pdf dia1.pdf --pdf2 dia2-ingles.pdf --gabarito gabaritos.html

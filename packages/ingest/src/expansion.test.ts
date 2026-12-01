@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import { col, pageXml, pdfXml } from './pdf/fixtures.js';
+import { parsePdfXml } from './pdf/layout.js';
+import { extractUerj, parseUerjGabarito } from './sources/uerj.js';
+import { extractUfpr, parseUfprGabarito } from './sources/ufpr.js';
+
+describe('UERJ', () => {
+  const common = Array.from({ length: 60 }, (_, i) => i + 1).filter((n) => n < 23 || n > 27);
+  const languageNumbers = '23 24 25 26 27';
+  it('separa os gabaritos de idiomas e lê anulação quebrada em duas linhas', () => {
+    const result = parseUerjGabarito(
+      `${common.join(' ')}\nANU\nLADA ${common
+        .slice(1)
+        .map(() => 'A')
+        .join(' ')}\n` +
+        `ESPANHOL FRANCÊS INGLÊS\n${[languageNumbers, languageNumbers, languageNumbers].join(' ')}\n` +
+        'B B B B B C C C C C D D D D D',
+    );
+    expect(result.common.get(1)).toBe('ANULADA');
+    expect(result.common.has(23)).toBe(false);
+    expect(result.spanish.get(23)).toBe('B');
+    expect(result.english.get(23)).toBe('D');
+    expect(() => parseUerjGabarito('1 2\nA B')).toThrow(/incompleto/);
+  });
+
+  it('ignora marcadores que vazam da página vizinha sem perder o enunciado', () => {
+    const options = ['(A) Primeira', '(B) Segunda', '(C) Terceira', '(D) Quarta'];
+    const section = (n: number, heading: string, numbers: number[]) => {
+      const questions = numbers.flatMap((number, i) => {
+        const top = 750 + i * 180;
+        return [
+          { top, left: 30, text: 'QUESTÃO' },
+          { top, left: 20, bold: true, text: String(number).padStart(2, '0') },
+          ...col(85, top, ['Enunciado da questão deste caderno.', ...options]),
+        ];
+      });
+      const overflow =
+        n === 1
+          ? [
+              { top: 750, left: 610, text: 'QUESTÃO' },
+              { top: 750, left: 600, bold: true, text: '33' },
+            ]
+          : [];
+      return pageXml(n, [{ top: 20, left: 300, text: heading }, ...questions, ...overflow]);
+    };
+    const language = [23, 24, 25, 26, 27];
+    const pages = parsePdfXml(
+      pdfXml([
+        section(1, 'CIÊNCIAS HUMANAS', common),
+        section(2, 'LINGUAGENS INGLÊS', language),
+        section(3, 'LINGUAGENS ESPANHOL', language),
+      ]),
+    ).map((page) => ({
+      ...page,
+      height: 12_000,
+      lines: page.lines.map((line) => (line.bold ? { ...line, height: 30 } : line)),
+    }));
+    const key = (numbers: number[]) => new Map(numbers.map((number) => [number, 'A'] as const));
+    const questions = extractUerj(
+      'unused.pdf',
+      { common: key(common), english: key(language), spanish: key(language) },
+      pages,
+    );
+    expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
+    expect(questions[0]?.alternatives).toHaveLength(4);
+  });
+});
+
+describe('UFPR', () => {
+  it('separa idiomas e distingue anulação de resposta alterada', () => {
+    const make = (from: number, through: number) =>
+      Array.from({ length: through - from + 1 }, (_, i) => {
+        const n = from + i;
+        const number = String(n).padStart(2, '0');
+        return n === 15
+          ? '*15 - Enunciado'
+          : n === 90
+            ? '**90 -\n►D) Alternativa'
+            : `${number} - Enunciado\n►B) Alternativa`;
+      }).join('\n');
+    const result = parseUfprGabarito(
+      `${make(1, 82)}\n* Questão anulada\fESPANHOL\n${make(83, 90)}\fINGLÊS\n${make(83, 90)}`,
+    );
+    expect(result.get('common')?.get(15)).toBe('ANULADA');
+    expect(result.get('common')?.get(82)).toBe('B');
+    expect(result.get('ingles')?.get(90)).toBe('D');
+    expect(result.get('espanhol')?.get(90)).toBe('D');
+  });
+
+  it('preserva a questão anterior e o texto-base quando o idioma muda na mesma página', () => {
+    const options = ['A) Primeira', 'B) Segunda', '►C) Terceira', 'D) Quarta', 'E) Quinta'];
+    const marker = (n: string, top: number) => ({
+      top,
+      left: 35,
+      bold: true,
+      text: `${n} - Enunciado da questão.`,
+    });
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, []),
+        pageXml(3, [
+          marker('01', 50),
+          ...col(35, 70, options),
+          { top: 200, left: 265, bold: true, text: 'INGLÊS' },
+          ...col(35, 225, [
+            'The following text is reference to questions 83 and 84.',
+            'A shared passage for two questions.',
+          ]),
+          marker('83', 265),
+          ...col(35, 290, options),
+          marker('84', 370),
+          ...col(35, 395, options),
+        ]),
+      ]),
+    );
+    const [common, english, next] = extractUfpr(
+      'unused.pdf',
+      new Map([
+        ['common', new Map([[1, 'C']])],
+        [
+          'ingles',
+          new Map([
+            [83, 'C'],
+            [84, 'C'],
+          ]),
+        ],
+        ['espanhol', new Map()],
+      ]),
+      pages,
+    );
+    expect(common?.alternatives.at(-1)?.text).toBe('Quinta');
+    expect(english?.statement).toContain('A shared passage for two questions.');
+    expect(next?.statement).toContain('A shared passage for two questions.');
+    expect(english?.alternatives[2]?.text).toBe('Terceira');
+  });
+});

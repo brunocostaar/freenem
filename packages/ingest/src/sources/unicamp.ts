@@ -11,6 +11,10 @@ import { fetchPdf, pdfToText } from './pdf.js';
  * (ou Q e Y). Questões anuladas (marcadas com "*") não são importadas.
  */
 export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string }> = {
+  2021: {
+    prova: 'https://www.comvest.unicamp.br/vest2021/F1/f12021Q_Z.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2021/01/DIA2_gabarito_2020.pdf',
+  },
   2022: {
     prova: 'https://www.comvest.unicamp.br/vest2022/F1/f12022Q_X.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2021/11/gabarito_2022_DIVULGA.pdf',
@@ -197,7 +201,10 @@ export function unicampSource(
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
       const key = parseUnicampGabarito(pdfToText(gab));
       const questions = extractUnicamp(file, key);
-      if ((year === 2022 || year === 2026) && (questions.length !== 72 || key.size !== 72)) {
+      if (
+        (year === 2021 || year === 2022 || year === 2026) &&
+        (questions.length !== 72 || key.size !== 72)
+      ) {
         throw new Error(
           `UNICAMP ${year}: ${questions.length}/72 questões, ${key.size}/72 respostas`,
         );

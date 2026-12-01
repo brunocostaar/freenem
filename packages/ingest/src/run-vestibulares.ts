@@ -3,6 +3,8 @@ import { db, schema } from './db.js';
 import { importVestibular, writeReport, type VestibularStats } from './import-vestibular.js';
 import type { Source } from './index.js';
 import { fuvestSource, FUVEST_YEARS } from './sources/fuvest.js';
+import { uerjSource, UERJ_YEARS } from './sources/uerj.js';
+import { ufprSource, UFPR_YEARS } from './sources/ufpr.js';
 import { ufrgsSource, UFRGS_YEARS } from './sources/ufrgs.js';
 import { unicampSource, UNICAMP_YEARS } from './sources/unicamp.js';
 import { vestibularHash } from './vestibular-duplicates.js';
@@ -19,12 +21,14 @@ export interface RunOptions {
   archive?: boolean;
 }
 
-type Kind = 'fuvest' | 'ufrgs' | 'unicamp' | 'vestibulares';
+type Kind = 'fuvest' | 'uerj' | 'ufpr' | 'ufrgs' | 'unicamp' | 'vestibulares';
 
 const ARCHIVE_YEARS = {
   fuvest: FUVEST_YEARS.filter((year) => year < 2023 || year > 2025),
+  uerj: UERJ_YEARS,
+  ufpr: UFPR_YEARS,
   ufrgs: [2022, 2023],
-  unicamp: [2022, 2026],
+  unicamp: [2021, 2022, 2026],
 };
 
 async function existingQuestions() {
@@ -59,6 +63,10 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
   const custom = o.pdf !== undefined;
   const years = o.years ?? (custom ? [new Date().getFullYear()] : undefined);
   switch (kind) {
+    case 'uerj':
+      return (years ?? UERJ_YEARS).map(uerjSource);
+    case 'ufpr':
+      return (years ?? UFPR_YEARS).map(ufprSource);
     case 'fuvest':
       return (years ?? FUVEST_YEARS).map((year) =>
         fuvestSource({ year, pdf: o.pdf, gabarito: o.gabarito, version: o.version }),
@@ -92,7 +100,7 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
     );
   }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
-    kind === 'vestibulares' ? ['fuvest', 'ufrgs', 'unicamp'] : [kind];
+    kind === 'vestibulares' ? ['fuvest', 'uerj', 'ufpr', 'ufrgs', 'unicamp'] : [kind];
   const csv: string[] = [];
   const all: VestibularStats[] = [];
   const dedup = o.archive ? await existingQuestions() : undefined;
