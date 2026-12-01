@@ -53,6 +53,7 @@ export default defineConfig({
             RESEND_API_KEY: '',
             ANTHROPIC_API_KEY: '',
             DEEPSEEK_API_KEY: '',
+            ESSAY_DEMO_MODE: 'true',
           },
         },
         {

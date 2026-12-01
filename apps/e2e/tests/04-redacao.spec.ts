@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, expect, signUp, setTheme, shot, expectNoHorizontalOverflow } from './fixtures';
 
 const PARAGRAPH =
@@ -10,7 +11,7 @@ test('redação: tema, rascunho com autosave, correção mock e limite diário',
   await signUp(page);
   await page.goto('/redacao');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Redação');
-  await expect(page.getByText('Sua correção de hoje está disponível')).toBeVisible();
+  await expect(page.getByText('1 correção gratuita disponível hoje')).toBeVisible();
   await expect(page.getByText('Nenhuma redação ainda')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await shot(page, info.project.name, 'redacao-temas-light');
@@ -56,11 +57,59 @@ test('redação: tema, rascunho com autosave, correção mock e limite diário',
 
   // segunda correção no mesmo dia: mensagem de limite, envio bloqueado
   await page.goto('/redacao');
-  await expect(page.getByText('Você já usou a correção de hoje')).toBeVisible();
+  await expect(page.getByText('Você já usou a correção gratuita de hoje')).toBeVisible();
   await expect(page.getByText(/Próxima disponível em/)).toBeVisible();
   await page.getByRole('link', { name: 'Escrever' }).nth(1).click();
   await page.getByRole('textbox').fill(ESSAY);
-  await expect(page.getByText(/Você já usou sua correção de hoje/)).toBeVisible();
+  await expect(page.getByText(/Você já usou sua correção gratuita de hoje/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Enviar para correção' })).toBeDisabled();
   await shot(page, info.project.name, 'redacao-limite');
+});
+
+test('redação: conecta e desconecta o OpenRouter sem digitar uma chave', async ({ page }) => {
+  let connected = false;
+  let returnWrongState = true;
+  let exchanges = 0;
+  let challenge: string | null = null;
+  await page.route('https://openrouter.ai/auth?**', async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    challenge = params.get('code_challenge');
+    expect(params.get('code_challenge_method')).toBe('S256');
+    expect(params.get('code_verifier')).toBeNull();
+    const callback = new URL(params.get('callback_url')!);
+    expect(callback.searchParams.get('state')).toMatch(/^[\w-]{43}$/);
+    if (returnWrongState) callback.searchParams.set('state', 'wrong-state');
+    callback.searchParams.set('code', 'test-oauth-code');
+    await route.fulfill({ status: 302, headers: { location: callback.href } });
+  });
+  await page.route('**/api/v1/essays/openrouter', async (route) => {
+    if (route.request().method() === 'POST') {
+      exchanges++;
+      const body = route.request().postDataJSON() as { code: string; verifier: string };
+      expect(body.code).toBe('test-oauth-code');
+      expect(createHash('sha256').update(body.verifier).digest('base64url')).toBe(challenge);
+      connected = true;
+    } else if (route.request().method() === 'DELETE') {
+      connected = false;
+    }
+    await route.fulfill({ json: { enabled: true, connected } });
+  });
+
+  await signUp(page);
+  await page.goto('/redacao');
+  await page.getByRole('button', { name: 'Conectar OpenRouter', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText(/expirou ou é inválida/);
+  await expect(page).toHaveURL(/\/redacao-openrouter$/);
+  expect(exchanges).toBe(0);
+  await page.getByRole('link', { name: 'Voltar para redações' }).click();
+  returnWrongState = false;
+  await page.getByRole('button', { name: 'Conectar OpenRouter', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'OpenRouter conectado' })).toBeVisible();
+  expect(exchanges).toBe(1);
+  await expect(page).toHaveURL(/\/redacao\/?$/);
+  await page.getByRole('button', { name: 'Desconectar OpenRouter' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Conectar OpenRouter', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('1 correção gratuita disponível hoje')).toBeVisible();
 });

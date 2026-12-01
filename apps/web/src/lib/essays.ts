@@ -5,6 +5,7 @@ import {
   essayQuotaSchema,
   essayResultSchema,
   essayThemeListSchema,
+  type EssayCorrectionProvider,
 } from '@freenem/shared';
 import { api } from './api';
 
@@ -36,8 +37,12 @@ export const createEssayDraft = (themeId: string, text: string) =>
 export const saveEssayDraft = (id: string, text: string) =>
   api(`/api/v1/essays/${id}`, { method: 'PUT', body: { text }, schema: essayResultSchema });
 
-export const correctEssay = (id: string) =>
-  api(`/api/v1/essays/${id}/correct`, { method: 'POST', schema: essayResultSchema });
+export const correctEssay = (id: string, provider: EssayCorrectionProvider) =>
+  api(`/api/v1/essays/${id}/correct`, {
+    method: 'POST',
+    query: { provider },
+    schema: essayResultSchema,
+  });
 
 /** Estimativa de linhas da folha: cada linha de texto ocupa ceil(len / 90) linhas manuscritas. */
 export function estimateLines(text: string): number {

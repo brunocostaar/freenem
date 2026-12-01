@@ -1,5 +1,5 @@
 {
-  "id": "71745f88-8931-4c9d-9ca9-82d6975134c2",
+  "id": "e4212cbc-5370-4ad5-925f-4b44a9f2e602",
   "prevId": "c2173fac-6d93-45b3-bc04-b68a57712bfb",
   "version": "7",
   "dialect": "postgresql",
@@ -815,13 +815,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "import_warnings": {
-          "name": "import_warnings",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
         },
         "reviewed_by": {
           "name": "reviewed_by",
@@ -1884,6 +1877,45 @@
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.essay_openrouter_connections": {
+      "name": "essay_openrouter_connections",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "encrypted_key": {
+          "name": "encrypted_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "essay_openrouter_connections_user_id_user_id_fk": {
+          "name": "essay_openrouter_connections_user_id_user_id_fk",
+          "tableFrom": "essay_openrouter_connections",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

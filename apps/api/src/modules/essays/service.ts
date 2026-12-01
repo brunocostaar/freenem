@@ -1,14 +1,26 @@
 import { and, desc, eq, isNull, lt, sql } from 'drizzle-orm';
 import {
   essayCorrectionSchema,
+  type EssayCorrectionProvider,
   type EssayListItem,
   type EssayQuota,
   type EssayResult,
   type EssayTheme,
 } from '@freenem/shared';
 import { db, schema } from '../../db/index.js';
+import { env } from '../../env.js';
 import { AppError } from '../../lib/app-error.js';
 import { getCorrector } from './active.js';
+import {
+  decryptOpenRouterKey,
+  disconnectOpenRouter,
+  getOpenRouterConnection,
+} from './openrouter-connection.js';
+import {
+  OpenRouterCorrector,
+  OpenRouterCreditRequired,
+  OpenRouterKeyRejected,
+} from './openrouter-corrector.js';
 import {
   CorrectionInvalidOutputError,
   HeuristicFlaggedError,
@@ -179,17 +191,8 @@ export async function updateDraft(userId: string, id: string, text: string): Pro
   return getEssay(userId, id);
 }
 
-/** Admins corrigem sem limite diário (para testar a correção). */
-export interface EssayUser {
-  id: string;
-  role: string;
-}
-const isUnlimited = (u: EssayUser) => u.role === 'admin';
-
-export async function getQuota(user: EssayUser): Promise<EssayQuota> {
+export async function getQuota(userId: string): Promise<EssayQuota> {
   const aiEnabled = !getCorrector().isDemo;
-  if (isUnlimited(user)) return { availableToday: true, nextAvailableAt: null, aiEnabled };
-  const userId = user.id;
   const date = saoPauloDate();
   const [used] = await db
     .select({ id: schema.essayCorrections.id })
@@ -214,12 +217,14 @@ export async function getQuota(user: EssayUser): Promise<EssayQuota> {
  * 1 correção/dia/usuário. O slot é reservado ANTES de chamar o modelo, inserindo a linha em
  * essay_corrections: o índice único (user_id, correction_date) garante exclusão mútua mesmo
  * com requisições concorrentes (o perdedor recebe 429). Se a chamada falhar, a linha é
- * apagada (o aluno não perde o slot), com no máximo 3 falhas por dia. Admins não têm limite
+ * apagada (o aluno não perde o slot), com no máximo 3 falhas por dia. OpenRouter não usa o slot
  * (correction_date null não conflita no índice).
  */
-export async function correctEssay(user: EssayUser, id: string): Promise<EssayResult> {
-  const userId = user.id;
-  const unlimited = isUnlimited(user);
+export async function correctEssay(
+  userId: string,
+  id: string,
+  provider?: EssayCorrectionProvider,
+): Promise<EssayResult> {
   const row = await loadEssay(userId, id);
   if (row.correction) {
     throw new AppError(
@@ -239,7 +244,34 @@ export async function correctEssay(user: EssayUser, id: string): Promise<EssayRe
     throw e;
   }
 
-  if (!unlimited && failedToday(userId) >= MAX_FAILED_ATTEMPTS_PER_DAY) {
+  const encryptedKey = await getOpenRouterConnection(userId);
+  if (provider && provider !== (encryptedKey ? 'openrouter' : 'free')) {
+    throw new AppError(
+      409,
+      'CORRECTION_PROVIDER_CHANGED',
+      'Sua conexão com o OpenRouter mudou. Confira a forma de correção e tente novamente.',
+    );
+  }
+  const reconnectError = () =>
+    new AppError(
+      409,
+      'OPENROUTER_RECONNECT',
+      'O OpenRouter não aceitou sua chave. Reconecte sua conta para corrigir pelo OpenRouter.',
+    );
+  let corrector = getCorrector();
+  if (encryptedKey) {
+    try {
+      corrector = new OpenRouterCorrector(
+        decryptOpenRouterKey(userId, encryptedKey),
+        env.OPENROUTER_MODEL,
+      );
+    } catch {
+      await disconnectOpenRouter(userId, encryptedKey);
+      throw reconnectError();
+    }
+  }
+
+  if (!encryptedKey && failedToday(userId) >= MAX_FAILED_ATTEMPTS_PER_DAY) {
     throw new AppError(
       429,
       'TOO_MANY_FAILURES',
@@ -262,18 +294,22 @@ export async function correctEssay(user: EssayUser, id: string): Promise<EssayRe
 
   const [claim] = await db
     .insert(schema.essayCorrections)
-    .values({ essayId: id, userId, correctionDate: unlimited ? null : date })
+    .values({ essayId: id, userId, correctionDate: encryptedKey ? null : date })
     .onConflictDoNothing()
     .returning({ id: schema.essayCorrections.id });
   if (!claim) {
+    if (encryptedKey) {
+      throw new AppError(409, 'LOCKED', 'Esta redação já foi enviada para correção.');
+    }
     throw new AppError(429, 'DAILY_LIMIT', 'Você já usou sua correção de hoje. Volte amanhã!', {
       nextAvailableAt: nextMidnightSaoPaulo(),
     });
   }
 
   try {
-    const result = await runCorrectionPipeline(getCorrector(), {
+    const result = await runCorrectionPipeline(corrector, {
       theme: row.theme.title,
+      supportingTexts: row.theme.supportingTexts,
       text: row.essay.text,
     });
     const { correction } = result;
@@ -300,7 +336,18 @@ export async function correctEssay(user: EssayUser, id: string): Promise<EssayRe
     // Libera o slot: o aluno não é cobrado por falha nossa.
     await db.delete(schema.essayCorrections).where(eq(schema.essayCorrections.id, claim.id));
     if (e instanceof SanitizeError) throw new AppError(422, e.code, e.message);
-    registerFailure(userId);
+    if (!encryptedKey) registerFailure(userId);
+    if (e instanceof OpenRouterKeyRejected && encryptedKey) {
+      await disconnectOpenRouter(userId, encryptedKey);
+      throw reconnectError();
+    }
+    if (e instanceof OpenRouterCreditRequired) {
+      throw new AppError(
+        402,
+        'OPENROUTER_CREDIT_REQUIRED',
+        'Você atingiu o limite de gastos ou ficou sem créditos no OpenRouter. Confira o saldo na sua conta.',
+      );
+    }
     if (e instanceof HeuristicFlaggedError) {
       throw new AppError(
         422,
@@ -310,6 +357,13 @@ export async function correctEssay(user: EssayUser, id: string): Promise<EssayRe
     }
     const detail =
       e instanceof CorrectionInvalidOutputError ? 'resposta inválida' : 'erro no serviço';
+    if (encryptedKey) {
+      throw new AppError(
+        502,
+        'CORRECTION_FAILED',
+        `Não foi possível corrigir pelo OpenRouter (${detail}). Tente novamente em instantes.`,
+      );
+    }
     throw new AppError(
       502,
       'CORRECTION_FAILED',
