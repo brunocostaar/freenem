@@ -276,7 +276,7 @@ export function buildQuestion(
     altRe: RegExp;
     expectedAlternatives: number;
     softHyphen?: boolean;
-    inepFigures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage> };
+    figures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage> };
   },
 ): BuiltQuestion {
   const qLines = normalizeGrid(
@@ -299,11 +299,11 @@ export function buildQuestion(
     );
   }
   const stemPlain = stemLines.map((l) => l.text).join(' ');
-  if (opts.inepFigures) {
+  if (opts.figures) {
     const { images, warnings: imageWarnings } = renderInepFigures(
       file,
-      opts.inepFigures.images,
-      opts.inepFigures.pages,
+      opts.figures.images,
+      opts.figures.pages,
       needsFigure(stemPlain) ||
         /\b(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)\b/i.test(
           stemPlain,

@@ -20,6 +20,10 @@ export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string 
     gabarito:
       'https://www.comvest.unicamp.br/wp-content/uploads/2024/10/QZ_gabarito_2025_FINAL_site.pdf',
   },
+  2026: {
+    prova: 'https://www.comvest.unicamp.br/vest2026/F1/f12026Q_X.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2025/10/Q_X-gabarito.pdf',
+  },
 };
 
 export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
@@ -67,6 +71,7 @@ export function extractUnicamp(
     altMarker: /^([a-d])\)(?:\s|$)/,
   });
   const raws = assembleQuestions(pages, flows, unicampSpec);
+  const figurePages = new Map(pages.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 72) continue;
@@ -74,6 +79,7 @@ export function extractUnicamp(
       altRe: /^([a-d])\)(?:\s+|$)/,
       expectedAlternatives: 4,
       softHyphen: true,
+      figures: { images: raw.slices.flatMap((slice) => slice.images), pages: figurePages },
     });
     const g = gabarito.get(raw.number);
     out.push({
@@ -120,7 +126,14 @@ export function unicampSource(
     async extract() {
       const file = await fetchPdf(pdfUrl, `unicamp-${year}-prova.pdf`);
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
-      return extractUnicamp(file, parseUnicampGabarito(pdfToText(gab)));
+      const key = parseUnicampGabarito(pdfToText(gab));
+      const questions = extractUnicamp(file, key);
+      if (year === 2026 && (questions.length !== 72 || key.size !== 72)) {
+        throw new Error(
+          `UNICAMP ${year}: ${questions.length}/72 questões, ${key.size}/72 respostas`,
+        );
+      }
+      return questions;
     },
   };
 }

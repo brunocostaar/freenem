@@ -15,7 +15,7 @@ Comandos (via scripts do pacote):
                                                     Rascunhos do Vestibular UFRGS (dias 1 e 2)
   import:unicamp [--year 2025] [--pdf prova.pdf --gabarito gab.pdf]
                                                     Rascunhos da UNICAMP 1ª fase (72 questões, a–d)
-  import:vestibulares [--dry-run]                   Todos os vestibulares/anos conhecidos (sem --year = todos os anos)
+  import:vestibulares [--archive] [--dry-run]       --archive: somente edições novas, com deduplicação
                                                     Opções comuns: --dry-run (não grava no banco)
   classify:llm  [--limit 200] [--status draft]      Classifica matéria/assunto com a API da Anthropic
   quality:report [--dry-run]                        Checa qualidade das questões; rebaixa suspeitas publicadas para draft
@@ -69,6 +69,7 @@ try {
         gabarito: arg('gabarito'),
         version: arg('version'),
         languages: arg('langs')?.split(',') as ('ingles' | 'espanhol')[] | undefined,
+        archive: flag('archive'),
         dryRun: flag('dry-run'),
       });
       break;

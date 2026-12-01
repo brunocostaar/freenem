@@ -245,7 +245,7 @@ export function extractPplDay(
       built: buildQuestion(file, raw, {
         altRe: /^\(([A-E])\)\s*/,
         expectedAlternatives: 5,
-        inepFigures: { images: raw.images, pages: figurePages },
+        figures: { images: raw.images, pages: figurePages },
       }),
     }));
   };

@@ -122,6 +122,19 @@ GABARITO DE CORRESPONDÊNCIA
     expect(() => parseFuvestGabarito(gabText, 'V9')).toThrow(/Vers/);
   });
 
+  it('lê gabaritos do acervo com prefixo, hífen e anulação por asterisco', () => {
+    const archived = `Prova V       Prova K
+V 01‐C V 46-B      K 01-A K 46-D
+V 02‐* V 47 - E    K 02-E K 47-A
+CORRESPONDÊNCIA`;
+    expect([...parseFuvestGabarito(archived, 'V')]).toEqual([
+      [1, 'C'],
+      [46, 'B'],
+      [2, 'ANULADA'],
+      [47, 'E'],
+    ]);
+  });
+
   const page1: T[] = [
     { top: 40, left: 34, text: '01', bold: true, font: 1, width: 15 },
     ...col(34, 70, [
