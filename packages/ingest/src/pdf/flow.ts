@@ -20,6 +20,8 @@ export interface FlowOptions {
   bottomMargin: number;
   singleColumn?: boolean;
   columnBands?: boolean;
+  /** Marcador de seção de largura total que deve fechar as duas colunas anteriores. */
+  startsFullWidthBand?: (l: PdfLine, page: PdfPage) => boolean;
   /** descarta cabeçalhos, rodapés, números de página e marcadores invisíveis */
   isJunk?: (l: PdfLine, page: PdfPage) => boolean;
   keepWhite?: (l: PdfLine) => boolean;
@@ -95,6 +97,7 @@ export function flowLines(pages: PdfPage[], opts: FlowOptions): FlowLine[] {
     const crossing = new Set<PdfLine>();
     if (twoCols && opts.columnBands !== false) {
       for (const l of els) {
+        if (opts.startsFullWidthBand?.(l, page)) crossing.add(l);
         if (l.left < half - 10 && l.left + l.width > rts! + 4) {
           rowOf(l).forEach((o) => crossing.add(o));
           continue;

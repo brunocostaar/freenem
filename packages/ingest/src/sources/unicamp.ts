@@ -68,6 +68,20 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   /^UNICAMP VESTIBULAR/i.test(l.text) ||
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
+function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
+  if (!line.bold || !/^QUEST[ÃA]O\s+\d{1,2}$/i.test(line.text) || line.left >= page.width / 2)
+    return false;
+  const firstBodyLine = page.lines
+    .filter(
+      (candidate) =>
+        candidate.top >= line.top + line.height - 2 &&
+        candidate.top <= line.top + line.height + 14 &&
+        Math.abs(candidate.left - line.left) <= 12,
+    )
+    .sort((a, b) => a.top - b.top)[0];
+  return !!firstBodyLine && firstBodyLine.left + firstBodyLine.width > page.width * 0.72;
+}
+
 export function extractUnicamp(
   file: string,
   gabarito: Gabarito,
@@ -82,6 +96,7 @@ export function extractUnicamp(
     topMargin,
     bottomMargin: 10,
     isJunk,
+    startsFullWidthBand: startsFullWidthQuestion,
     splitBefore: /^([a-d])\)(?:\s|$)/,
     altMarker: /^([a-d])\)(?:\s|$)/,
   });

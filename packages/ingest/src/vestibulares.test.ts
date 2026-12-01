@@ -286,6 +286,44 @@ describe('UNICAMP', () => {
   });
 
   const lower = (p: string) => ['a', 'b', 'c', 'd'].map((l) => `${l})  ${p} ${l}`);
+  it('lê as duas colunas de alternativas antes do marcador de largura total', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [{ top: 50, left: 34, text: 'QUESTÃO 1', bold: true }]),
+        pageXml(2, [
+          { top: 80, left: 34, text: 'Enunciado que continua na página seguinte.', width: 505 },
+          ...col(34, 120, ['a) Esquerda A', 'b) Esquerda B']),
+          ...col(309, 120, ['c) Direita C', 'd) Direita D', 'Fim da direita D.']),
+          { top: 160, left: 34, text: 'QUESTÃO 2', bold: true },
+          { top: 175, left: 34, text: 'Enunciado que ocupa toda a página.', width: 505 },
+          ...col(34, 210, ['a) Segunda A', 'b) Segunda B']),
+          ...col(309, 210, [
+            'c) Segunda C',
+            'd) Segunda D',
+            'Continuação da segunda D.',
+            'Mais texto da segunda D.',
+            'Último trecho da segunda D.',
+          ]),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp(
+      'x.pdf',
+      new Map([
+        [1, 'C'],
+        [2, 'B'],
+      ]),
+      pages,
+    );
+    expect(questions[0]?.alternatives.map((a) => a.text)).toEqual([
+      'Esquerda A',
+      'Esquerda B',
+      'Direita C',
+      'Direita D Fim da direita D.',
+    ]);
+    expect(questions[1]?.statement).toBe('Enunciado que ocupa toda a página.');
+    expect(questions[1]?.alternatives[2]?.text).toBe('Segunda C');
+  });
   const page: T[] = [
     { top: 48, left: 31, text: 'QUESTÃO 1', bold: true, font: 1, width: 66 },
     ...col(31, 70, [
