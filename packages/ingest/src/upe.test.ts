@@ -51,7 +51,12 @@ describe('UPE SSA3', () => {
       Array.from({ length: to - from + 1 }, (_, i) => question(from + i)).flat();
     const content = [
       lines(1, 8),
-      lines(9, 17),
+      [
+        ...lines(9, 15),
+        'Utilize as informações a seguir para resolver as questões 16 e 17.',
+        'As áreas dos desertos estão em milhares de quilômetros quadrados.',
+        ...lines(16, 17),
+      ],
       [
         'Questões de 18 a 23 (Opção Inglês)',
         'Text for questions 18 and 19.',
@@ -97,6 +102,11 @@ describe('UPE SSA3', () => {
     expect(rows.find((row) => row.externalId === 'ingles-23')?.warnings).toContain(
       'texto de referência misturado às alternativas',
     );
+    expect(rows.find((row) => row.number === 15)?.alternatives.at(-1)?.text).toBe('Última');
+    for (const number of [16, 17])
+      expect(rows.find((row) => row.number === number)?.statement).toContain(
+        'As áreas dos desertos estão em milhares de quilômetros quadrados.',
+      );
     expect(rows.find((row) => row.number === 41)?.warnings).toContain(
       'fórmula/símbolos: posição de índices ou expoentes não verificada',
     );

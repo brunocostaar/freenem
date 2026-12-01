@@ -122,7 +122,7 @@ const SPANISH = /^(?:ESPANHOL|Questões de \d+ a \d+ \(Opção Espanhol\))$/i;
 const ENGLISH =
   /^(?:(?:INGLÊS|Questões de \d+ a \d+ \(Opção Inglês\))$|As questões de 18 a 23 avaliam o conhecimento de língua estrangeira)/i;
 const CONTEXT =
-  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
+  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
 const NUMBERED_TEXT = /^(?:Textos?|Texts?|Texto-base|Texto verbal)\s+(\d+)\s*[:.–-]?\s*$/i;
 const NUMBERED_CONTEXT =
   /^(?:Textos?|Texts?)\s+(\d+)\s*\((?:for question|para [ao]s? quest(?:ão|ões))\s+(\d+[^)]*)\)$/i;
