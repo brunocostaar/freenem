@@ -165,3 +165,21 @@ export const essayQuotaSchema = z.object({
   aiEnabled: z.boolean(),
 });
 export type EssayQuota = z.infer<typeof essayQuotaSchema>;
+
+export const essayOpenRouterStatusSchema = z.object({
+  enabled: z.boolean(),
+  connected: z.boolean(),
+});
+
+export const essayOpenRouterExchangeSchema = z.object({
+  code: z.string().min(1).max(2048),
+  verifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/),
+  userId: z.string().min(1).max(128),
+});
+
+export const essayCorrectionQuerySchema = z.object({
+  provider: z.enum(['free', 'openrouter']).optional(),
+});
+export type EssayCorrectionProvider = NonNullable<
+  z.infer<typeof essayCorrectionQuerySchema>['provider']
+>;

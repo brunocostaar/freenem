@@ -1,10 +1,23 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CalendarCheck, Dices, PenLine } from 'lucide-react';
 import type { EssayListItem } from '@freenem/shared';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Badge, Button, Card, EmptyState, Skeleton, buttonClasses } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Skeleton,
+  buttonClasses,
+  useToast,
+} from '@/components/ui';
 import { essayListQuery, essayQuotaQuery, essayThemesQuery, formatDateTime } from '@/lib/essays';
+import {
+  disconnectOpenRouter,
+  essayOpenRouterStatusQuery,
+  startOpenRouterConnection,
+} from '@/lib/essay-openrouter';
 
 export const Route = createFileRoute('/_app/_auth/redacao/')({
   head: () => ({ meta: [{ title: 'Redação · freenem' }] }),
@@ -24,6 +37,22 @@ function RedacaoPage() {
   const themes = useQuery(essayThemesQuery);
   const quota = useQuery(essayQuotaQuery);
   const essays = useQuery(essayListQuery);
+  const openRouter = useQuery(essayOpenRouterStatusQuery);
+  const qc = useQueryClient();
+  const toast = useToast();
+  const connect = useMutation({
+    mutationFn: startOpenRouterConnection,
+    onError: () =>
+      toast.error('Não foi possível abrir a conexão com o OpenRouter. Tente novamente.'),
+  });
+  const disconnect = useMutation({
+    mutationFn: disconnectOpenRouter,
+    onSuccess: (status) => {
+      qc.setQueryData(essayOpenRouterStatusQuery.queryKey, status);
+      toast.success('OpenRouter desconectado.');
+    },
+    onError: () => toast.error('Não foi possível desconectar do OpenRouter. Tente novamente.'),
+  });
 
   function randomTheme() {
     const items = themes.data?.items ?? [];
@@ -50,18 +79,48 @@ function RedacaoPage() {
           <Skeleton className="h-6 w-64" />
         ) : quota.data?.availableToday ? (
           <p>
-            <strong>Sua correção de hoje está disponível.</strong> Você tem 1 correção por dia.
+            <strong>1 correção gratuita disponível hoje.</strong> A cota é renovada diariamente.
           </p>
         ) : quota.data?.nextAvailableAt ? (
           <p>
-            <strong>Você já usou a correção de hoje.</strong> Próxima disponível em{' '}
+            <strong>Você já usou a correção gratuita de hoje.</strong> Próxima disponível em{' '}
             {formatDateTime(quota.data.nextAvailableAt)}. Dá para continuar escrevendo rascunhos.
           </p>
         ) : (
           <p>Não foi possível carregar sua cota de correções.</p>
         )}
-        {quota.data && !quota.data.aiEnabled && <Badge tone="highlight">Modo demonstração</Badge>}
+        {quota.data && !quota.data.aiEnabled && (
+          <Badge tone="highlight">Correção gratuita em modo demonstração</Badge>
+        )}
       </Card>
+
+      {openRouter.data?.enabled && (
+        <Card className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl">
+              {openRouter.data.connected ? 'OpenRouter conectado' : 'Quer corrigir mais redações?'}
+            </h2>
+            <p className="text-sm text-muted">
+              {openRouter.data.connected
+                ? 'As próximas correções usarão os créditos da sua conta OpenRouter, sem gastar a cota gratuita. Desconecte para voltar a usar a cota gratuita.'
+                : 'Conecte sua conta OpenRouter para fazer mais correções, sem copiar chaves. O custo das correções conectadas sai dos seus créditos no OpenRouter.'}
+            </p>
+          </div>
+          {openRouter.data.connected ? (
+            <Button
+              variant="secondary"
+              loading={disconnect.isPending}
+              onClick={() => disconnect.mutate()}
+            >
+              Desconectar OpenRouter
+            </Button>
+          ) : (
+            <Button loading={connect.isPending} onClick={() => connect.mutate()}>
+              Conectar OpenRouter
+            </Button>
+          )}
+        </Card>
+      )}
 
       <section aria-labelledby="temas-titulo" className="mb-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
