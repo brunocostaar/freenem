@@ -43,6 +43,7 @@ vi.mock('./db.js', async () => {
 it('substitui referências legadas mantendo os rascunhos e preservando as publicadas', async () => {
   const old = { ...existing };
   const legacy = 'storage://vestibulares/enem/2022/old.png';
+  let images: Buffer[] = [];
   const source: Source = {
     listExams: async () => [
       { institution: 'enem', year: 2022, label: 'ENEM PPL 2022', publishable: true },
@@ -57,7 +58,7 @@ it('substitui referências legadas mantendo os rascunhos e preservando as public
           letter: letter as 'A' | 'B' | 'C' | 'D' | 'E',
           text: `Resposta ${letter}`,
         })),
-        images: [Buffer.from('embedded')],
+        images,
       },
     ],
   };
@@ -66,6 +67,11 @@ it('substitui referências legadas mantendo os rascunhos e preservando as public
     await importVestibular(source, { refreshLegacyInepDrafts: true });
     expect(applyUpdate).not.toHaveBeenCalled();
     existing.status = 'draft';
+    const withoutFigure = await importVestibular(source, { refreshLegacyInepDrafts: true });
+    expect(withoutFigure.stats[0]?.imported).toBe(0);
+    expect(applyUpdate).not.toHaveBeenCalled();
+
+    images = [Buffer.from('embedded')];
     const { stats } = await importVestibular(source, { refreshLegacyInepDrafts: true });
     expect(stats[0]).toMatchObject({ imported: 1, published: 0 });
     const key = put.mock.lastCall?.[0];
