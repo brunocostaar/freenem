@@ -30,7 +30,7 @@ export interface Issue {
  * Nº de alternativas esperado por instituição (padrão 5; UNICAMP usa 4: a–d). O schema aceita A–E,
  * então 4 alternativas são válidas, só não são o padrão do ENEM.
  */
-export const EXPECTED_ALTERNATIVES: Record<string, number> = { unicamp: 4, uerj: 4 };
+export const EXPECTED_ALTERNATIVES: Record<string, number> = { unicamp: 4, uerj: 4, ufmg: 4 };
 
 export const expectedAlternativesOf = (institutionSlug: string | null | undefined): number =>
   (institutionSlug && EXPECTED_ALTERNATIVES[institutionSlug]) || 5;

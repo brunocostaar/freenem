@@ -4,6 +4,7 @@ import { importVestibular, writeReport, type VestibularStats } from './import-ve
 import type { Source } from './index.js';
 import { fuvestSource, FUVEST_YEARS } from './sources/fuvest.js';
 import { uerjSource, UERJ_YEARS } from './sources/uerj.js';
+import { ufmgSource, UFMG_YEARS } from './sources/ufmg.js';
 import { ufprSource, UFPR_YEARS } from './sources/ufpr.js';
 import { ufrgsSource, UFRGS_YEARS } from './sources/ufrgs.js';
 import { unicampSource, UNICAMP_YEARS } from './sources/unicamp.js';
@@ -21,11 +22,12 @@ export interface RunOptions {
   archive?: boolean;
 }
 
-type Kind = 'fuvest' | 'uerj' | 'ufpr' | 'ufrgs' | 'unicamp' | 'vestibulares';
+type Kind = 'fuvest' | 'uerj' | 'ufmg' | 'ufpr' | 'ufrgs' | 'unicamp' | 'vestibulares';
 
 const ARCHIVE_YEARS = {
   fuvest: FUVEST_YEARS.filter((year) => year < 2023 || year > 2025),
   uerj: UERJ_YEARS,
+  ufmg: UFMG_YEARS,
   ufpr: UFPR_YEARS,
   ufrgs: [2022, 2023],
   unicamp: [2021, 2022, 2026],
@@ -65,6 +67,8 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
   switch (kind) {
     case 'uerj':
       return (years ?? UERJ_YEARS).map(uerjSource);
+    case 'ufmg':
+      return (years ?? UFMG_YEARS).map(ufmgSource);
     case 'ufpr':
       return (years ?? UFPR_YEARS).map(ufprSource);
     case 'fuvest':
@@ -100,7 +104,7 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
     );
   }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
-    kind === 'vestibulares' ? ['fuvest', 'uerj', 'ufpr', 'ufrgs', 'unicamp'] : [kind];
+    kind === 'vestibulares' ? ['fuvest', 'uerj', 'ufmg', 'ufpr', 'ufrgs', 'unicamp'] : [kind];
   const csv: string[] = [];
   const all: VestibularStats[] = [];
   const dedup = o.archive ? await existingQuestions() : undefined;

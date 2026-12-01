@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { col, pageXml, pdfXml } from './pdf/fixtures.js';
 import { parsePdfXml } from './pdf/layout.js';
 import { extractUerj, parseUerjGabarito } from './sources/uerj.js';
+import { extractUfmg, parseUfmgGabarito } from './sources/ufmg.js';
 import { extractUfpr, parseUfprGabarito } from './sources/ufpr.js';
 
 describe('UERJ', () => {
@@ -63,6 +64,57 @@ describe('UERJ', () => {
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
     expect(questions[0]?.alternatives).toHaveLength(4);
+  });
+});
+
+describe('UFMG', () => {
+  it('valida o gabarito final e separa inglês, espanhol e a questão discursiva', () => {
+    const numbers = Array.from({ length: 45 }, (_, i) => i + 1);
+    const keyText = `GABARITO FINAL\n1\nLINGUAGENS\n${numbers.join(' ')}\n${numbers.map(() => 'B').join(' ')}`;
+    const key = parseUfmgGabarito(keyText);
+    expect(() => parseUfmgGabarito(keyText.replace('FINAL\n1', 'FINAL\n2'))).toThrow(/caderno 1/);
+    const question = (number: number, lang?: string) => [
+      {
+        top: 80,
+        left: 45,
+        bold: true,
+        text: `QUESTÃO ${String(number).padStart(2, '0')}${lang ? ` LÍNGUA ${lang}` : ''}`,
+      },
+      ...col(45, 105, [
+        `Enunciado em ${lang ?? 'português'}.`,
+        'A) Um',
+        'B) Dois',
+        'C) Três',
+        'D) Quatro',
+      ]),
+    ];
+    const questions = [
+      ...numbers.slice(0, 11).map((n) => question(n)),
+      ...[12, 13, 14].map((n) => question(n, 'ESPANHOLA')),
+      ...[12, 13, 14].map((n) => question(n, 'INGLESA')),
+      ...numbers.slice(14).map((n) => question(n)),
+      [{ top: 80, left: 45, bold: true, text: 'QUESTÃO DISCURSIVA' }],
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, []),
+        pageXml(3, []),
+        ...questions.map((q, i) => pageXml(i + 4, q)),
+      ]),
+    );
+    const out = extractUfmg('unused.pdf', key, pages);
+    expect(out).toHaveLength(48);
+    expect(out.find((q) => q.number === 12)).toMatchObject({
+      language: 'ingles',
+      correctLetter: 'B',
+      statement: 'Enunciado em INGLESA.',
+    });
+    expect(out.find((q) => q.externalId === 'es-12')).toMatchObject({
+      language: 'espanhol',
+      correctLetter: 'B',
+      statement: 'Enunciado em ESPANHOLA.',
+    });
   });
 });
 

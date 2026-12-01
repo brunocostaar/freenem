@@ -7,22 +7,31 @@ import { CACHE_DIR } from '../paths.js';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) freenem-ingest (+https://github.com/freenem)';
 
 /** Baixa um arquivo para `.cache/pdf` (ou usa um arquivo local) e devolve o caminho. */
-export async function fetchPdf(urlOrPath: string, name: string): Promise<string> {
+export async function fetchPdf(
+  urlOrPath: string,
+  name: string,
+  download = downloadPdf,
+): Promise<string> {
   if (!/^https?:\/\//.test(urlOrPath)) {
     if (!existsSync(urlOrPath)) throw new Error(`Arquivo não encontrado: ${urlOrPath}`);
     return urlOrPath;
   }
   const dest = path.join(CACHE_DIR, 'pdf', name);
   if (existsSync(dest)) return dest;
-  const res = await fetch(urlOrPath, { redirect: 'follow', headers: { 'user-agent': UA } });
+  const body = await download(urlOrPath);
+  await mkdir(path.dirname(dest), { recursive: true });
+  await writeFile(dest, body);
+  return dest;
+}
+
+async function downloadPdf(url: string): Promise<Buffer> {
+  const res = await fetch(url, { redirect: 'follow', headers: { 'user-agent': UA } });
   if (!res.ok) {
     throw new Error(
-      `Falha ao baixar ${urlOrPath}: HTTP ${res.status}. Baixe o arquivo manualmente e use --pdf <arquivo> (veja HUMAN_TODO.md).`,
+      `Falha ao baixar ${url}: HTTP ${res.status}. Baixe o arquivo manualmente e use --pdf <arquivo> (veja HUMAN_TODO.md).`,
     );
   }
-  await mkdir(path.dirname(dest), { recursive: true });
-  await writeFile(dest, Buffer.from(await res.arrayBuffer()));
-  return dest;
+  return Buffer.from(await res.arrayBuffer());
 }
 
 /** Baixa uma página HTML (gabaritos do UFRGS) ou lê um arquivo local. */
