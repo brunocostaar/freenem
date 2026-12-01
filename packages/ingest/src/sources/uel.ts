@@ -29,6 +29,7 @@ const TABLE_REFERENCE =
   /\b(?:tabelas?|quadros?|gráficos?)\s+(?:a seguir|abaixo|acima|anteriores?)\b/i;
 const FORMULA = /[√∈±₀-₉]|\b(?:[A-Z][a-z]?\s+){3,}\([slg]\)|\b\d\s*[×x]\s*10\b/;
 const HEADER = /^(?:Vestibular UEL \d{4}|O tema d[ae] |Parte [23]:)/i;
+const SOLUTION = /^(?:Alternativa correta|Conteúdo programático)\s*:/i;
 const PASSAGE = /\bresponda\s+[àa]s\s+questões\s+(?:de\s+)?(\d{1,2})\s+(?:a|e)\s+(\d{1,2})\b/i;
 
 export function parseUelKey(text: string, year: number, language: Language): Map<number, Answer> {
@@ -55,6 +56,8 @@ export function extractUel(
   pages: PdfPage[] = readPdf(file),
   render = true,
 ): ExtractedQuestion[] {
+  if (pages.some((page) => page.lines.some(({ text }) => SOLUTION.test(text))))
+    throw new Error('UEL: caderno comentado não pode ser importado');
   const content = pages.filter((page) => page.lines.some((line) => PAGE.test(line.text)));
   const flow = flowLines(content, {
     topMargin: 25,
@@ -203,6 +206,12 @@ export function joinUelBooklets(
   return [...common, ...variants(english, 'ingles'), ...variants(spanish, 'espanhol')];
 }
 
+export function uelOriginalPair(links: string[], language: Language) {
+  if (links.length !== 8) throw new Error('UEL: links oficiais do tipo 1 não encontrados');
+  const offset = language === 'ingles' ? 0 : 4;
+  return { proof: links[offset]!, key: links[offset + 3]! };
+}
+
 export function uelSource(year: number): Source {
   const edition = EDITIONS[year as keyof typeof EDITIONS];
   if (!edition) throw new Error(`UEL ${year}: edição não cadastrada`);
@@ -228,16 +237,16 @@ export function uelSource(year: number): Source {
           /<a\b[^>]*href="(https:\/\/www\.cops\.uel\.br\/v2\/download\.php\?Acesso=[^"]+)"[^>]*>\s*(?:Prova Tipo 1|Gab\. Tipo 1)\s*<\/a>/gi,
         ),
       ].map((match) => match[1]!);
-      if (links.length !== 8) throw new Error('UEL: links oficiais do tipo 1 não encontrados');
-      const read = async (language: Language, offset: number) => {
+      const read = async (language: Language) => {
         const prefix = `uel-${year}-${language}`;
+        const original = uelOriginalPair(links, language);
         const [proof, key] = await Promise.all([
-          fetchPdf(links[offset + 2]!, `${prefix}-prova.pdf`),
-          fetchPdf(links[offset + 3]!, `${prefix}-gabarito.pdf`),
+          fetchPdf(original.proof, `${prefix}-prova-original.pdf`),
+          fetchPdf(original.key, `${prefix}-gabarito.pdf`),
         ]);
         return extractUel(proof, parseUelKey(pdfToText(key), year, language));
       };
-      const [english, spanish] = await Promise.all([read('ingles', 0), read('espanhol', 4)]);
+      const [english, spanish] = await Promise.all([read('ingles'), read('espanhol')]);
       return joinUelBooklets(english, spanish, edition);
     },
   };

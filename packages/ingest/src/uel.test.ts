@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExtractedQuestion } from './index.js';
-import { joinUelBooklets, parseUelKey } from './sources/uel.js';
+import { extractUel, joinUelBooklets, parseUelKey, uelOriginalPair } from './sources/uel.js';
 
 const q = (number: number, statement: string, correctLetter: 'A' | 'B'): ExtractedQuestion => ({
   number,
@@ -24,6 +24,50 @@ const spanish = [
 ];
 
 describe('UEL', () => {
+  it('usa a prova sem comentários e o gabarito definitivo de cada idioma', () => {
+    const links = [
+      'en prova',
+      'en provisório',
+      'en comentada',
+      'en definitivo',
+      'es prova',
+      'es provisório',
+      'es comentada',
+      'es definitivo',
+    ];
+    expect(uelOriginalPair(links, 'ingles')).toEqual({ proof: 'en prova', key: 'en definitivo' });
+    expect(uelOriginalPair(links, 'espanhol')).toEqual({ proof: 'es prova', key: 'es definitivo' });
+  });
+  it('rejeita o caderno se contiver soluções da banca', () => {
+    expect(() =>
+      extractUel(
+        '',
+        new Map(),
+        [
+          {
+            number: 1,
+            width: 595,
+            height: 841,
+            images: [],
+            lines: [
+              {
+                text: 'Alternativa correta: a',
+                page: 1,
+                top: 100,
+                left: 50,
+                width: 200,
+                height: 12,
+                size: 10,
+                bold: true,
+                color: '#000000',
+              },
+            ],
+          },
+        ],
+        false,
+      ),
+    ).toThrow('caderno comentado');
+  });
   it('combina questões comuns pelo conteúdo e mantém as duas variantes de idioma', () => {
     expect(
       joinUelBooklets(english, spanish, languages).map((row) => [row.statement, row.externalId]),
