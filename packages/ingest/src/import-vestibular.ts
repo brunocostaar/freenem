@@ -149,8 +149,7 @@ export async function importVestibular(
         stats.netNew++;
       }
 
-      const imageUrls: string[] = [];
-      for (const png of q.images ?? []) {
+      const storeImage = async (png: Buffer): Promise<string> => {
         const hash = createHash('sha1').update(png).digest('hex').slice(0, 16);
         const key =
           ex.institution === 'enem' && ex.publishable
@@ -158,18 +157,24 @@ export async function importVestibular(
             : `vestibulares/${ex.institution}/${ex.year}/${hash}.png`;
         if (storage) {
           await storage.put(key, png, 'image/png');
-          imageUrls.push(storage.ref(key));
-        } else {
-          imageUrls.push(`storage://${key}`);
+          return storage.ref(key);
         }
-      }
+        return `storage://${key}`;
+      };
+      const imageUrls: string[] = [];
+      for (const png of q.images ?? []) imageUrls.push(await storeImage(png));
 
-      const altRows = q.alternatives.map((a) => ({
-        letter: a.letter,
-        text: a.text,
-        imageUrl: null as string | null,
-        isCorrect: q.correctLetter === a.letter,
-      }));
+      const altRows: Required<
+        Pick<typeof schema.alternatives.$inferInsert, 'letter' | 'text' | 'imageUrl' | 'isCorrect'>
+      >[] = [];
+      for (const choice of q.alternatives) {
+        altRows.push({
+          letter: choice.letter,
+          text: choice.text,
+          imageUrl: choice.image ? await storeImage(choice.image) : null,
+          isCorrect: q.correctLetter === choice.letter,
+        });
+      }
       const fullText = `${q.statement}\n${q.alternatives.map((a) => a.text).join('\n')}`;
       const c =
         ex.publishable && q.area

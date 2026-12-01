@@ -38,7 +38,7 @@ export interface ExtractedQuestion {
   number: number;
   sourceUrl?: string;
   statement: string;
-  alternatives: { letter: Letter; text: string }[];
+  alternatives: { letter: Letter; text: string; image?: Buffer }[];
   correctLetter?: Letter;
   /** matéria conhecida pela posição na prova (nome da taxonomia), quando houver */
   subject?: string;

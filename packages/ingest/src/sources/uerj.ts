@@ -301,6 +301,7 @@ export function extractUerj(
       const built = buildQuestion(file, raw, {
         altRe: ALT,
         expectedAlternatives: 4,
+        recoverRenderedFigures: true,
         softHyphen: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       });
