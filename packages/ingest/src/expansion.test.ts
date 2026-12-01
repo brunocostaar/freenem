@@ -90,6 +90,12 @@ describe('UERJ', () => {
           { top, left: 30, text: 'QUESTÃO' },
           { top, left: 20, bold: true, text: String(number).padStart(2, '0') },
           ...col(85, top, ['Enunciado da questão deste caderno.', ...options]),
+          ...(heading === 'CIÊNCIAS HUMANAS' && number === 6
+            ? col(85, top + 120, [
+                'COM BASE NO TEXTO A SEGUIR, RESPONDA ÀS QUESTÕES 07 E 08.',
+                'O texto compartilhado descreve a catalase.',
+              ])
+            : []),
         ];
       });
       const overflow =
@@ -126,6 +132,12 @@ describe('UERJ', () => {
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
     expect(questions[0]?.alternatives).toHaveLength(4);
+    expect(questions.find(({ number }) => number === 6)?.alternatives.at(-1)?.text).toBe('Quarta');
+    for (const number of [7, 8]) {
+      expect(questions.find((q) => q.number === number)?.statement).toContain(
+        'O texto compartilhado descreve a catalase.',
+      );
+    }
   });
 });
 

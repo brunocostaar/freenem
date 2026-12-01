@@ -168,7 +168,7 @@ const spec: FlowSpec = {
   accept: () => true,
   preambleStart({ line }) {
     const m =
-      /^(?:TEXTO(?:S)? PARA AS? QUEST[ÕO]ES?\s+|AS QUEST[ÕO]ES?\s+)(\d{1,2})\s+(?:A|E)\s+(\d{1,2})\b/i.exec(
+      /^(?:TEXTOS? PARA AS? QUESTÕES\s+|AS QUESTÕES\s+|COM BASE [^.!?]+?,\s*RESPONDA [ÀA]S QUESTÕES\s+)(\d{1,2})\s+(?:A|E)\s+(\d{1,2})\b/i.exec(
         line.text,
       );
     return m ? [Number(m[1]), Number(m[2])] : null;
