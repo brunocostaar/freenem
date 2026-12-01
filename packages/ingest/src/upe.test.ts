@@ -85,8 +85,13 @@ describe('UPE SSA3', () => {
         'Elemento Características Descoberto em 1940.',
         'Neptúnio Sua obtenção original consta no quadro.',
         ...question(42).slice(1),
-        ...lines(43, 45),
         'RASCUNHO',
+      ],
+      [
+        'O relatório descreve as medidas da área.',
+        'Use a malha quadriculada ao lado.',
+        'Com base nesses dados, responda aos itens 43, 44 e 45.',
+        ...lines(43, 45),
       ],
     ];
     const pages = parsePdfXml(
@@ -101,7 +106,7 @@ describe('UPE SSA3', () => {
             ...col(40, 55, rows, 11),
           ]),
         ),
-        pageXml(12, col(40, 45, ['INSTRUÇÕES FORA DA PROVA'])),
+        pageXml(13, col(40, 45, ['INSTRUÇÕES FORA DA PROVA'])),
       ]),
     );
     const rows = extractUpe('unused.pdf', parseUpeKey(key2027, 2027, 1), 2027, 1, pages);
@@ -135,6 +140,13 @@ describe('UPE SSA3', () => {
     expect(rows.find((row) => row.number === 42)?.warnings).toContain(
       'quadro/tabela: estrutura não preservada',
     );
+    expect(rows.find((row) => row.number === 42)?.alternatives.at(-1)?.text).toBe('Última');
+    for (const number of [43, 44, 45]) {
+      const row = rows.find((row) => row.number === number)!;
+      expect(row.statement).toContain('O relatório descreve as medidas da área.');
+      expect(row.warnings).not.toContain('texto de referência não verificado');
+      expect(row.warnings).toContain('malha quadriculada de referência não preservada');
+    }
     for (const row of rows) expect(row.statement).not.toContain('3ª FASE');
     expect(rows.at(-1)?.alternatives.at(-1)?.text).toBe('Última');
   });

@@ -134,7 +134,7 @@ const SPANISH = /^(?:ESPANHOL|Questões de \d+ a \d+ \(Opção Espanhol\))$/i;
 const ENGLISH =
   /^(?:(?:INGLÊS|Questões de \d+ a \d+ \(Opção Inglês\))$|As questões de 18 a 23 avaliam o conhecimento de língua estrangeira)/i;
 const CONTEXT =
-  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
+  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir|O enunciado a seguir refere-se às).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
 const NUMBERED_TEXT = /^(?:Textos?|Texts?|Texto-base|Texto verbal)\s+(\d+)\s*[:.–-]?\s*$/i;
 const NUMBERED_CONTEXT =
   /^(?:Textos?|Texts?)\s+(\d+)\s*\((?:for question|para [ao]s? quest(?:ão|ões))\s+(\d+[^)]*)\)$/i;
@@ -230,7 +230,9 @@ export function extractUpe(
     const displacedContext = new Set<number>();
     const numberedPreambles = new Set<number>();
     let next = from;
-    for (const f of lines) {
+    let pageStart = 0;
+    for (const [i, f] of lines.entries()) {
+      if (lines[pageStart]?.line.page !== f.line.page) pageStart = i;
       const hit = marker(f);
       if (hit?.number === next && next <= to) {
         const heading = subjects.get(f);
@@ -242,8 +244,21 @@ export function extractUpe(
       const displaced = DISPLACED_CONTEXT.exec(f.line.text)?.[1];
       if (displaced) {
         const numbers = displaced.match(/\d+/g)!.map(Number);
-        if (numbers[0] === next && numbers.every((n) => n <= to))
-          numbers.forEach((n) => displacedContext.add(n));
+        if (numbers[0] === next && numbers.every((n) => n <= to)) {
+          const subsequent = lines[i + 1];
+          const opening = lines.slice(pageStart, i);
+          if (
+            !context &&
+            opening.length > 0 &&
+            opening.length <= 12 &&
+            opening.every((entry) => !marker(entry) && !ALT.test(entry.line.text)) &&
+            marker(subsequent ?? f)?.number === next
+          ) {
+            starts.set(opening[0]!, numbers);
+          } else if (!context) {
+            numbers.forEach((n) => displacedContext.add(n));
+          }
+        }
       }
       if (context) {
         const numbers = context.match(/\d+/g)!.map(Number);
@@ -304,6 +319,10 @@ export function extractUpe(
           ...built.warnings,
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
+            : []),
+          ...(/\bmalha quadriculada\s+(?:ao lado|a seguir|abaixo|acima)\b/i.test(built.statement) &&
+          !built.images.length
+            ? ['malha quadriculada de referência não preservada']
             : []),
           ...(missingContext || displacedContext.has(raw.number)
             ? ['texto de referência não verificado']
