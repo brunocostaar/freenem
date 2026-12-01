@@ -43,7 +43,8 @@ export const REPORT_HEADER =
 /**
  * Importa uma `Source` de vestibular. Regras:
  *  - TUDO entra como `draft` (decisão de direitos autorais pendente); reimportar não mexe no status
- *    nem em questões já revisadas por humanos (`reviewed_by`);
+ *    nem em questões já revisadas por humanos (`reviewed_by`). Preserva questões publicadas
+ *    com imagens se o novo parse tiver avisos ou perder imagens e a questão continuar publicada;
  *  - atribuição completa (`source_name`, `source_url`, `source_license`);
  *  - problemas de qualidade (checkQuality com o nº de alternativas da instituição) e avisos do
  *    parser vão para `.cache/vestibulares-report.csv`;
@@ -190,16 +191,6 @@ export async function importVestibular(
       if (status === 'published') stats.published++;
       if (opts.dryRun) return;
 
-      const [existing] = await db
-        .select({ reviewedBy: schema.questions.reviewedBy })
-        .from(schema.questions)
-        .where(eq(schema.questions.externalId, externalId))
-        .limit(1);
-      if (existing?.reviewedBy) {
-        stats.skippedReviewed++;
-        return;
-      }
-
       const sid = c.subject ? (subjectId.get(c.subject) ?? null) : null;
       const base = {
         examId,
@@ -214,7 +205,29 @@ export async function importVestibular(
         importWarnings: q.warnings ?? [],
         updatedAt: new Date(),
       };
-      await db.transaction(async (tx) => {
+      const imported = await db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select({
+            reviewedBy: schema.questions.reviewedBy,
+            status: schema.questions.status,
+            imageUrls: schema.questions.imageUrls,
+          })
+          .from(schema.questions)
+          .where(eq(schema.questions.externalId, externalId))
+          .limit(1)
+          .for('update');
+        if (existing?.reviewedBy) {
+          stats.skippedReviewed++;
+          return false;
+        }
+        if (
+          existing?.status === 'published' &&
+          existing.imageUrls.length > 0 &&
+          (!ex.publishable || status === 'published') &&
+          (flagged || imageUrls.length < existing.imageUrls.length)
+        ) {
+          return false;
+        }
         // vestibulares: `status` só entra no INSERT (draft): reimportar nunca rebaixa/promove nada.
         // ENEM PPL (`publishable`): o status acompanha a validação, exceto questões revisadas (puladas acima).
         const [row] = await tx
@@ -250,8 +263,9 @@ export async function importVestibular(
             .insert(schema.questionTopics)
             .values([...ids].map((topicIdValue) => ({ questionId: qid, topicId: topicIdValue })));
         }
+        return true;
       });
-      stats.imported++;
+      if (imported) stats.imported++;
     }
 
     allStats.push(stats);
