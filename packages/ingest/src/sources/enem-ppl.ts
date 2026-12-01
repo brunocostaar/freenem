@@ -91,8 +91,12 @@ export function parsePplGabarito(text: string, day: InepDay): PplGabarito {
 /** `QUESTÃO 05` / `Questão 5`, em negrito, sozinho na linha. */
 export const pplSpec: FlowSpec = {
   questionStart(f) {
-    const m = /^questao(\d{1,3})\.?$/.exec(compactLabel(f.line.headText ?? f.line.text));
-    return m && (f.line.headBold ?? f.line.bold) ? { number: Number(m[1]), rest: '' } : null;
+    const { text, headText, headBold, bold } = f.line;
+    const marker = /^questao(\d{1,3})\.?$/;
+    const m =
+      ((headBold ?? bold) && marker.exec(compactLabel(headText ?? text))) ||
+      (bold && marker.exec(compactLabel(text)));
+    return m ? { number: Number(m[1]), rest: '' } : null;
   },
 };
 

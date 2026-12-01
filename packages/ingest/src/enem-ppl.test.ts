@@ -9,6 +9,7 @@ import {
   inepSource,
   looksGarbled,
   parsePplGabarito,
+  pplSpec,
   pplFiles,
 } from './sources/enem-ppl.js';
 import { editionKey, INEP_EDITIONS } from './sources/inep-editions.js';
@@ -37,6 +38,19 @@ const noise: T[] = [
 ];
 
 describe('ENEM PPL', () => {
+  it('reconhece QUESTÃO e o número em dois fragmentos em negrito na mesma linha', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 60, left: 34, width: 50, text: 'QUESTÃO', bold: true },
+          { top: 60, left: 86, width: 12, text: '06', bold: true },
+        ]),
+      ]),
+    );
+    const [marker] = flowLines(pages, { topMargin: 0, bottomMargin: 0 });
+    expect(pplSpec.questionStart(marker!)).toEqual({ number: 6, rest: '' });
+  });
+
   it('mantém figuras à direita em uma página de coluna única', () => {
     const pages = parsePdfXml(
       pdfXml([
