@@ -4,10 +4,11 @@ import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
-export const UFPR_YEARS = [2024, 2025, 2026];
+export const UFPR_YEARS = [2023, 2024, 2025, 2026];
 const Q = /^(\*{1,2})?\s*(\d{2})\s*[-–](?:\s+|$)/;
-const ALT = /^(?:►\s*)?([A-E])\)(?:\s+|$)/;
-const LANGUAGES = /^(ALEMÃO|ESPANHOL|FRANCÊS|INGLÊS|ITALIANO|JAPONÊS)$/;
+const ALT = /^(?:►\s*)?([A-E])\)(?:\s+|$)/i;
+const LANGUAGES = /^(ALEMÃO|ESPANHOL|FRANCÊS|INGLÊS|ITALIANO|JAPONÊS|POLONÊS)$/;
+const ANNULMENT = /^(\*{1,2})\s*Questão anulada\b/i;
 const SUBJECTS = new Map([
   ['MATEMÁTICA', 'Matemática'],
   ['FÍSICA', 'Física'],
@@ -33,8 +34,9 @@ export function parseUfprGabarito(text: string): Key {
   ]);
   let section: Section | null = 'common';
   let number: number | undefined;
-  for (const raw of text.split(/[\r\n\f]+/)) {
-    const line = raw.trim();
+  const lines = text.split(/[\r\n\f]+/).map((line) => line.trim());
+  const annulmentMarks = new Set(lines.flatMap((line) => ANNULMENT.exec(line)?.[1] ?? []));
+  for (const line of lines) {
     if (LANGUAGES.test(line)) {
       section = sectionOf(line);
       number = undefined;
@@ -44,12 +46,12 @@ export function parseUfprGabarito(text: string): Key {
     const marker = Q.exec(line);
     if (marker) {
       number = Number(marker[2]);
-      if (marker[1] === '*' && /\* Questão anulada/i.test(text)) bucket.set(number, 'ANULADA');
+      if (marker[1] && annulmentMarks.has(marker[1])) bucket.set(number, 'ANULADA');
     }
-    const answer = /(?:^|\s)►\s*([A-E])\)/.exec(line);
+    const answer = /(?:^|\s)►\s*([A-E])\)/i.exec(line);
     if (number === undefined || !answer) continue;
     if (bucket.has(number)) throw new Error(`UFPR: resposta repetida para ${section}/${number}`);
-    bucket.set(number, answer[1] as Letter);
+    bucket.set(number, answer[1]!.toUpperCase() as Letter);
   }
   for (const [section, bucket] of key) {
     const first = section === 'common' ? 1 : 83;
@@ -75,7 +77,7 @@ const spec: FlowSpec = {
       /(?:referência para|com base n[oa]s? textos?.*?responda)\s+as\s+questões\s+(\d{1,2})\s+(?:a|e)\s+(\d{1,2})\b/i.exec(
         line.text,
       ) ??
-      /(?:reference to questions|referencia para las preguntas)\s+(\d{1,2})\s+(?:to|and|a|y)\s+(\d{1,2})\b/i.exec(
+      /(?:refers to questions|reference to questions|referencia para las preguntas)\s+(\d{1,2})\s+(?:to|and|a|y)\s+(\d{1,2})\b/i.exec(
         line.text,
       );
     return m ? [Number(m[1]), Number(m[2])] : null;
@@ -120,7 +122,7 @@ export function extractUfpr(
       splitBefore: ALT,
       altMarker: ALT,
       isJunk: (line) =>
-        /^\*+ Questão (?:anulada|com resposta alterada)\b/i.test(line.text) ||
+        /^\*+\s*Questão (?:anulada|com resposta alterada)\b/i.test(line.text) ||
         LANGUAGES.test(line.text) ||
         /^\d+\s*\/\s*\d+$/.test(line.text),
     });
@@ -178,7 +180,7 @@ export function extractUfpr(
 
 export function ufprSource(year: number): Source {
   if (!UFPR_YEARS.includes(year)) throw new Error(`UFPR ${year}: edição não cadastrada`);
-  const url = `https://servicos.nc.ufpr.br/documentos/ps${year}/provas/${year === 2024 ? '' : 'definitivo/'}Geral.pdf`;
+  const url = `https://servicos.nc.ufpr.br/documentos/ps${year}/provas/${year <= 2024 ? '' : 'definitivo/'}Geral.pdf`;
   const exam: ExamRef = {
     institution: 'ufpr',
     year,

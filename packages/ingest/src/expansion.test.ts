@@ -87,6 +87,24 @@ describe('UFPR', () => {
     expect(result.get('espanhol')?.get(90)).toBe('D');
   });
 
+  it('lê as alternativas minúsculas e a anulação com dois asteriscos de 2023', () => {
+    const block = (from: number, through: number) =>
+      Array.from({ length: through - from + 1 }, (_, i) => {
+        const n = from + i;
+        return n === 84
+          ? '**84 - Enunciado'
+          : `${String(n).padStart(2, '0')} - Enunciado\n►c) Alternativa`;
+      }).join('\n');
+    const result = parseUfprGabarito(
+      `${block(1, 82)}\fESPANHOL\n${block(83, 90)}\fINGLÊS\n${block(83, 90)}\n` +
+        '**Questão anulada.\fPOLONÊS\n83 - Outro enunciado\n►b) Alternativa',
+    );
+    expect(result.get('common')?.get(1)).toBe('C');
+    expect(result.get('ingles')?.get(84)).toBe('ANULADA');
+    expect(result.get('espanhol')?.get(84)).toBe('ANULADA');
+    expect(result.get('ingles')?.get(90)).toBe('C');
+  });
+
   it('preserva a questão anterior e o texto-base quando o idioma muda na mesma página', () => {
     const options = ['A) Primeira', 'B) Segunda', '►C) Terceira', 'D) Quarta', 'E) Quinta'];
     const marker = (n: string, top: number) => ({
@@ -104,7 +122,7 @@ describe('UFPR', () => {
           ...col(35, 70, options),
           { top: 200, left: 265, bold: true, text: 'INGLÊS' },
           ...col(35, 225, [
-            'The following text is reference to questions 83 and 84.',
+            'The following text refers to questions 83 and 84.',
             'A shared passage for two questions.',
           ]),
           marker('83', 265),
