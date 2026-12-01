@@ -70,7 +70,7 @@ const passageRange = (text: string): number[] | null => {
     /(?:referência para as questões|com base n[oa]s? textos?.*?responda as questões|refers to questions|reference to questions|referencia para las (?:preguntas|cuestiones))\s+(\d{1,2}(?:(?:\s*,\s*|\s+(?:a|e|to|and|y)\s+)\d{1,2})+)\b/i.exec(
       text,
     );
-  return match?.[1].match(/\d+/g)?.map(Number) ?? null;
+  return match?.[1]?.match(/\d+/g)?.map(Number) ?? null;
 };
 
 const spec: FlowSpec = {

@@ -1,5 +1,5 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
-import { assembleQuestions, flowLines } from '../pdf/flow.js';
+import { assembleQuestions, flowLines, type FlowLine } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
@@ -56,7 +56,7 @@ export function extractUnesp(
     splitBefore: ALT,
     altMarker: ALT,
   });
-  const flows = [];
+  const flows: FlowLine[] = [];
   for (let i = 0; i < rawFlows.length; i++) {
     const f = rawFlows[i]!;
     const next = rawFlows[i + 1];

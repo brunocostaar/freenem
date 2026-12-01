@@ -38,6 +38,13 @@ const ARCHIVE_YEARS = {
   unesp: UNESP_YEARS,
 };
 
+const KNOWN_YEARS = {
+  ...ARCHIVE_YEARS,
+  fuvest: FUVEST_YEARS,
+  ufrgs: UFRGS_YEARS,
+  unicamp: UNICAMP_YEARS,
+};
+
 async function existingQuestions() {
   const { questions, alternatives } = schema;
   const rows = await db
@@ -120,9 +127,13 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
   const all: VestibularStats[] = [];
   const dedup = o.archive ? await existingQuestions() : undefined;
   for (const k of kinds) {
+    const custom = kind !== 'vestibulares' && (o.pdf || o.pdf2 || o.gabarito || o.version);
+    const archiveYears = o.years
+      ? o.years.filter((year) => custom || KNOWN_YEARS[k].some((known) => known === year))
+      : ARCHIVE_YEARS[k];
     // com --pdf/--gabarito personalizados só faz sentido um ano por vez
     const opts = o.archive
-      ? { ...(kind === 'vestibulares' ? {} : o), years: o.years ?? ARCHIVE_YEARS[k] }
+      ? { ...(kind === 'vestibulares' ? {} : o), years: archiveYears }
       : kind === 'vestibulares'
         ? { dryRun: o.dryRun }
         : o;
