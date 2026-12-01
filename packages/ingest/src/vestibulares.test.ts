@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { PNG } from 'pngjs';
+import { describe, expect, it, vi } from 'vitest';
 import { classifyVestibular, detectLanguage } from './classify-vestibular.js';
 import { assembleQuestions, flowLines } from './pdf/flow.js';
 import { col, pageXml, pdfXml, type T } from './pdf/fixtures.js';
+import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
 import { splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
@@ -408,6 +410,67 @@ describe('UNICAMP', () => {
     );
     expect(questions).toHaveLength(2);
     expect(questions.flatMap((q) => q.warnings)).not.toContain('figura sem recorte confiável');
+  });
+
+  it('remove cabeçalhos espelhados, mas preserva quatro fotos e outra figura perto do topo', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [
+            ...page.filter((line) => line.left === 31),
+            { top: 650, left: 309, bold: true, text: 'QUESTÃO 2' },
+            ...col(309, 680, ['As fotos mostram opções de resposta.']),
+          ],
+          [[28, 449, 118, 36]],
+        ),
+        pageXml(
+          2,
+          [
+            ...col(31, 100, lower('R2')),
+            { top: 650, left: 309, bold: true, text: 'QUESTÃO 3' },
+            ...col(309, 680, ['O enunciado continua na próxima página.']),
+          ],
+          [
+            [28, 28, 118, 36],
+            [110, 38, 110, 55],
+            [190, 38, 110, 55],
+            [270, 38, 110, 55],
+            [350, 38, 110, 55],
+          ],
+        ),
+        pageXml(
+          3,
+          [
+            ...col(31, 300, lower('R3')),
+            ...col(309, 500, ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']),
+          ],
+          [
+            [28, 449, 118, 36],
+            [41, 52, 152, 100],
+          ],
+        ),
+      ]),
+    );
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    try {
+      const questions = extractUnicamp(
+        'unused.pdf',
+        new Map([
+          [1, 'A'],
+          [2, 'B'],
+          [3, 'D'],
+        ]),
+        pages,
+      );
+      expect(questions.flatMap((q) => q.images)).toHaveLength(5);
+      expect(crop.mock.calls.map(([, , box]) => box.y0)).toEqual([110, 185, 265, 345, 36]);
+    } finally {
+      crop.mockRestore();
+    }
   });
 });
 

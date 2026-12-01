@@ -1,6 +1,6 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
-import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
+import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
@@ -82,15 +82,54 @@ function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
   return !!firstBodyLine && firstBodyLine.left + firstBodyLine.width > page.width * 0.72;
 }
 
+function recurringMarginImages(pages: PdfPage[]): Set<PdfImage> {
+  const candidates = pages.flatMap((page) =>
+    page.images.flatMap((image) => {
+      const top = image.top;
+      const bottom = page.height - top - image.height;
+      if (Math.min(top, bottom) + image.height > page.height * 0.08) return [];
+      return [
+        {
+          image,
+          edge: top < bottom ? 'top' : 'bottom',
+          inset: Math.min(top, bottom),
+          side: Math.min(image.left, page.width - image.left - image.width),
+        },
+      ];
+    }),
+  );
+  const near = (a: number, b: number) => Math.abs(a - b) <= 3;
+  return new Set(
+    candidates
+      .filter(
+        (a) =>
+          new Set(
+            candidates
+              .filter(
+                (b) =>
+                  a.edge === b.edge &&
+                  near(a.inset, b.inset) &&
+                  near(a.side, b.side) &&
+                  near(a.image.width, b.image.width) &&
+                  near(a.image.height, b.image.height),
+              )
+              .map(({ image }) => image.page),
+          ).size >= 3,
+      )
+      .map(({ image }) => image),
+  );
+}
+
 export function extractUnicamp(
   file: string,
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
 ): ExtractedQuestion[] {
   const topMargin = 20;
+  const decoration = recurringMarginImages(pages);
   const content = pages.map((page) => ({
     ...page,
-    images: page.images.filter((image) => image.top >= topMargin),
+    images: page.images.filter((image) => image.top >= topMargin && !decoration.has(image)),
   }));
   const flows = flowLines(content, {
     topMargin,
