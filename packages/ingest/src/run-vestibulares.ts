@@ -4,6 +4,7 @@ import { importVestibular, writeReport, type VestibularStats } from './import-ve
 import type { Source } from './index.js';
 import { fuvestSource, FUVEST_YEARS } from './sources/fuvest.js';
 import { ueceSource, UECE_YEARS } from './sources/uece.js';
+import { uelSource, UEL_YEARS } from './sources/uel.js';
 import { uerjSource, UERJ_YEARS } from './sources/uerj.js';
 import { ufmgSource, UFMG_YEARS } from './sources/ufmg.js';
 import { ufprSource, UFPR_YEARS } from './sources/ufpr.js';
@@ -28,6 +29,7 @@ export interface RunOptions {
 type Kind =
   | 'fuvest'
   | 'uece'
+  | 'uel'
   | 'uerj'
   | 'ufmg'
   | 'ufpr'
@@ -40,6 +42,7 @@ type Kind =
 const ARCHIVE_YEARS = {
   fuvest: FUVEST_YEARS.filter((year) => year < 2023 || year > 2025),
   uece: UECE_YEARS,
+  uel: UEL_YEARS,
   uerj: UERJ_YEARS,
   ufmg: UFMG_YEARS,
   ufpr: UFPR_YEARS,
@@ -88,6 +91,8 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
   const custom = o.pdf !== undefined;
   const years = o.years ?? (custom ? [new Date().getFullYear()] : undefined);
   switch (kind) {
+    case 'uel':
+      return (years ?? UEL_YEARS).map(uelSource);
     case 'upe':
       return (years ?? UPE_YEARS).map(upeSource);
     case 'uece':
@@ -144,7 +149,7 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
   }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
     kind === 'vestibulares'
-      ? ['fuvest', 'uece', 'uerj', 'ufmg', 'ufpr', 'ufrgs', 'unicamp', 'unesp', 'upe']
+      ? ['fuvest', 'uece', 'uel', 'uerj', 'ufmg', 'ufpr', 'ufrgs', 'unicamp', 'unesp', 'upe']
       : [kind];
   const csv: string[] = [];
   const all: VestibularStats[] = [];

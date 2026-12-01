@@ -22,6 +22,7 @@ Comandos (via scripts do pacote):
   import:ufpr [--years 2024,2025]                    Rascunhos da UFPR 1ª fase
   import:unesp [--year 2022]                        Rascunhos da UNESP 1ª fase
   import:upe [--years 2023,2024,2025,2026,2027]     Rascunhos da UPE SSA3
+  import:uel [--years 2026,2027]                   Rascunhos da UEL (inglês e espanhol)
   import:vestibulares [--archive] [--dry-run]       --archive: somente edições novas, com deduplicação
                                                     Opções comuns: --dry-run (não grava no banco)
   classify:llm  [--limit 200] [--status draft]      Classifica matéria/assunto com a API da Anthropic
@@ -73,6 +74,7 @@ try {
     case 'unicamp':
     case 'unesp':
     case 'upe':
+    case 'uel':
     case 'vestibulares': {
       const { runVestibulares } = await import('./run-vestibulares.js');
       await runVestibulares(command, {

@@ -517,6 +517,12 @@ export const institutionsSeed = [
     websiteUrl: 'https://www.vestibular.uerj.br',
   },
   {
+    slug: 'uel',
+    name: 'UEL',
+    fullName: 'Universidade Estadual de Londrina',
+    websiteUrl: 'https://www.cops.uel.br',
+  },
+  {
     slug: 'upe',
     name: 'UPE',
     fullName: 'Universidade de Pernambuco',
