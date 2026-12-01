@@ -296,6 +296,50 @@ CORRESPONDÊNCIA`;
 });
 
 describe('UNICAMP', () => {
+  it('lê as questões 73–90 em cadernos antigos de duas colunas fixas', () => {
+    const key = parseUnicampGabarito('PROVAS Q e X\n89 A 90 D\n\fPROVAS R e W\n89 B 90 B', 90);
+    expect([...key]).toEqual([
+      [89, 'A'],
+      [90, 'D'],
+    ]);
+    const pages = parsePdfXml(
+      pdfXml([
+        ...Array.from({ length: 88 }, (_, i) =>
+          pageXml(i + 1, [{ top: 50, left: 34, bold: true, text: `QUESTÃO ${i + 1}` }]),
+        ),
+        pageXml(89, [
+          { top: 60, left: 309, bold: true, text: 'QUESTÃO 90' },
+          ...col(309, 78, [
+            'Enunciado direito.',
+            'Primeira linha.',
+            'Segunda linha.',
+            'a) A',
+            'b) B',
+            'c) C',
+            'd) D',
+            'Fim direito.',
+          ]),
+          { top: 170, left: 34, bold: true, text: 'QUESTÃO 89' },
+          { top: 188, left: 34, width: 290, text: 'Enunciado esquerdo que toca o vão.' },
+          ...col(34, 212, ['a) A', 'b) B', 'c) C', 'd) D']),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp('x.pdf', key, pages, { questions: 90, columnBands: false });
+    expect(
+      questions
+        .slice(-2)
+        .map(({ number, correctLetter, alternatives }) => [
+          number,
+          correctLetter,
+          alternatives.length,
+        ]),
+    ).toEqual([
+      [89, 'A', 4],
+      [90, 'D', 4],
+    ]);
+  });
+
   it('usa somente o caderno Q quando o PDF contém vários gabaritos', () => {
     expect([
       ...parseUnicampGabarito('PROVAS Q e X\n01 B\n02 *\n\fPROVAS R e W\n01 C\n02 D'),
@@ -422,7 +466,7 @@ describe('UNICAMP', () => {
             { top: 650, left: 309, bold: true, text: 'QUESTÃO 2' },
             ...col(309, 680, ['As fotos mostram opções de resposta.']),
           ],
-          [[28, 449, 118, 36]],
+          [[28, 449, 118, 42]],
         ),
         pageXml(
           2,
@@ -432,7 +476,7 @@ describe('UNICAMP', () => {
             ...col(309, 680, ['O enunciado continua na próxima página.']),
           ],
           [
-            [28, 28, 118, 36],
+            [28, 28, 118, 42],
             [110, 38, 110, 55],
             [190, 38, 110, 55],
             [270, 38, 110, 55],
@@ -446,7 +490,7 @@ describe('UNICAMP', () => {
             ...col(309, 500, ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']),
           ],
           [
-            [28, 449, 118, 36],
+            [28, 449, 118, 42],
             [41, 52, 152, 100],
           ],
         ),

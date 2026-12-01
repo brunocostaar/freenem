@@ -31,7 +31,7 @@ const ARCHIVE_YEARS = {
   ufmg: UFMG_YEARS,
   ufpr: UFPR_YEARS,
   ufrgs: [2022, 2023],
-  unicamp: [2021, 2022, 2026],
+  unicamp: [2020, 2021, 2022, 2026],
   unesp: UNESP_YEARS,
 };
 

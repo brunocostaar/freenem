@@ -6,11 +6,20 @@ import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 /**
- * UNICAMP (Comvest) — 1ª fase: prova de Conhecimentos Gerais, 72 questões de múltipla escolha com
+ * UNICAMP (Comvest) — 1ª fase: prova de Conhecimentos Gerais, 72 ou 90 questões de múltipla escolha com
  * 4 alternativas (a–d). O caderno "Q" é o importado; o gabarito oficial cobre os cadernos Q e Z
  * (ou Q e Y). Questões anuladas (marcadas com "*") não são importadas.
  */
-export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string }> = {
+export const UNICAMP_EDITIONS: Record<
+  number,
+  { prova: string; gabarito: string; questions?: number; columnBands?: boolean }
+> = {
+  2020: {
+    prova: 'https://www.comvest.unicamp.br/vest2020/F1/f12020Q_X.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2019/11/gabarito2020.pdf',
+    questions: 90,
+    columnBands: false,
+  },
   2021: {
     prova: 'https://www.comvest.unicamp.br/vest2021/F1/f12021Q_Z.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2021/01/DIA2_gabarito_2020.pdf',
@@ -37,7 +46,7 @@ export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string 
 export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
 
 /** Gabarito em tabela "01  B   19  A   37  D   55  B"; `*` marca questão anulada. */
-export function parseUnicampGabarito(text: string): Gabarito {
+export function parseUnicampGabarito(text: string, expected = 72): Gabarito {
   const out: Gabarito = new Map();
   const booklets = [...text.matchAll(/^\s*PROVAS?\s+([A-Z])\s+E\s+[A-Z]\s*$/gim)];
   if (booklets.length > 1) {
@@ -48,7 +57,7 @@ export function parseUnicampGabarito(text: string): Gabarito {
   for (const line of text.split('\n')) {
     for (const m of line.matchAll(/(?<![\d])(\d{1,2})\s+([A-D]|\*)(?![A-Za-z])/g)) {
       const n = Number(m[1]);
-      if (n < 1 || n > 72) continue;
+      if (n < 1 || n > expected) continue;
       out.set(n, m[2] === '*' ? 'ANULADA' : (m[2] as Letter));
     }
   }
@@ -91,7 +100,7 @@ function recurringMarginImages(pages: PdfPage[]): Set<PdfImage> {
     page.images.flatMap((image) => {
       const top = image.top;
       const bottom = page.height - top - image.height;
-      if (Math.min(top, bottom) + image.height > page.height * 0.08) return [];
+      if (Math.min(top, bottom) + image.height > page.height * 0.085) return [];
       return [
         {
           image,
@@ -128,6 +137,7 @@ export function extractUnicamp(
   file: string,
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
+  { questions = 72, columnBands }: { questions?: number; columnBands?: boolean } = {},
 ): ExtractedQuestion[] {
   const topMargin = 20;
   const decoration = recurringMarginImages(pages);
@@ -140,6 +150,7 @@ export function extractUnicamp(
     bottomMargin: 10,
     isJunk,
     startsFullWidthBand: startsFullWidthQuestion,
+    columnBands,
     splitBefore: /^([a-d])\)(?:\s|$)/,
     altMarker: /^([a-d])\)(?:\s|$)/,
   });
@@ -147,7 +158,7 @@ export function extractUnicamp(
   const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
-    if (raw.number < 1 || raw.number > 72) continue;
+    if (raw.number < 1 || raw.number > questions) continue;
     const built = buildQuestion(file, raw, {
       altRe: /^([a-d])\)(?:\s+|$)/,
       expectedAlternatives: 4,
@@ -173,6 +184,7 @@ export function unicampSource(
 ): Source {
   const year = opts.year ?? Math.max(...UNICAMP_YEARS);
   const ed = UNICAMP_EDITIONS[year];
+  const expected = ed?.questions ?? 72;
   const pdfUrl = opts.pdf ?? ed?.prova;
   const gabUrl = opts.gabarito ?? ed?.gabarito;
   if (!pdfUrl || !gabUrl) {
@@ -190,7 +202,7 @@ export function unicampSource(
     externalPrefix: `unicamp-${year}-1f`,
     attribution: `UNICAMP ${year} · 1ª fase — prova oficial (comvest.unicamp.br)`,
     expectedAlternatives: 4,
-    expectedQuestions: 72,
+    expectedQuestions: expected,
   };
   return {
     async listExams() {
@@ -199,14 +211,14 @@ export function unicampSource(
     async extract() {
       const file = await fetchPdf(pdfUrl, `unicamp-${year}-prova.pdf`);
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
-      const key = parseUnicampGabarito(pdfToText(gab));
-      const questions = extractUnicamp(file, key);
+      const key = parseUnicampGabarito(pdfToText(gab), expected);
+      const questions = extractUnicamp(file, key, undefined, ed);
       if (
-        (year === 2021 || year === 2022 || year === 2026) &&
-        (questions.length !== 72 || key.size !== 72)
+        (year === 2020 || year === 2021 || year === 2022 || year === 2026) &&
+        (questions.length !== expected || key.size !== expected)
       ) {
         throw new Error(
-          `UNICAMP ${year}: ${questions.length}/72 questões, ${key.size}/72 respostas`,
+          `UNICAMP ${year}: ${questions.length}/${expected} questões, ${key.size}/${expected} respostas`,
         );
       }
       return questions;
