@@ -88,6 +88,36 @@ describe('ENEM PPL', () => {
     expect(raw?.images.map((image) => image.top)).toEqual([104]);
   });
 
+  it('mantém com a questão anterior uma figura antes do texto de continuação', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [{ top: 730, left: 60, text: 'QUESTÃO 01' }]),
+        pageXml(
+          2,
+          [
+            { top: 220, left: 60, text: 'Continuação do enunciado' },
+            { top: 360, left: 60, text: 'QUESTÃO 02' },
+          ],
+          [[60, 60, 120, 100]],
+        ),
+      ]),
+    );
+    const flows = flowLines(pages, { topMargin: 0, bottomMargin: 0, singleColumn: true });
+    const [first, next] = assembleQuestions(
+      pages,
+      flows,
+      {
+        questionStart: ({ line }) => {
+          const marker = /^QUESTÃO (\d+)$/.exec(line.text);
+          return marker ? { number: Number(marker[1]), rest: '' } : null;
+        },
+      },
+      flows,
+    );
+    expect(first?.images.map((image) => image.page)).toEqual([2]);
+    expect(next?.images).toEqual([]);
+  });
+
   it('mantém identificadores e rótulos das provas PPL já importadas', async () => {
     expect(new Set(INEP_EDITIONS.map(editionKey)).size).toBe(INEP_EDITIONS.length);
     const existing = INEP_EDITIONS.filter((edition) => edition.existing);

@@ -268,8 +268,16 @@ function ownerOfImages(
         .filter((f) => (figureFlow ? f.line.top : f.line.top + f.line.height) <= cy + 2)
         .sort((a, b) => b.line.top - a.line.top)[0];
       const below = same.filter((f) => f.line.top > cy).sort((a, b) => a.line.top - b.line.top)[0];
-      const pick = figureFlow ? above : (above ?? below);
-      const block = pick ? blockOf.get(pick) : undefined;
+      let block = above ? blockOf.get(above) : undefined;
+      if (!above && below) {
+        const nextBlock = blockOf.get(below);
+        if (!figureFlow) block = nextBlock;
+        else if (nextBlock) {
+          const previous = figureFlow[below.seq - 1];
+          if (previous?.line.page === page.number - 1 && blockOf.get(previous) === nextBlock)
+            block = nextBlock;
+        }
+      }
       if (block) res.set(block, [...(res.get(block) ?? []), img]);
     }
   }
