@@ -20,14 +20,26 @@ const ok = (over: Partial<ReviewInput> = {}, n = 5): ReviewInput => ({
 });
 
 describe('decideReview', () => {
+  it('publica rascunho íntegro da FUVEST com imagem e apenas aviso informativo de recorte', () => {
+    const warnings = [
+      'possível figura (recorte do enunciado, não detectada com certeza)',
+      'figura vetorial recortada (rótulos removidos do texto)',
+    ];
+    const input = ok({ institution: 'fuvest', imageUrls: ['storage://figure.png'] });
+    expect(decideReview({ ...input, importWarnings: warnings })).toEqual({
+      publish: true,
+      reasons: [],
+    });
+  });
   it('mantém em rascunho questões com avisos do importador, mesmo com texto e gabarito íntegros', () => {
     const warnings = [
+      'possível figura (recorte do enunciado, não detectada com certeza)',
       'figura sem recorte confiável',
       'fórmula/símbolos: representação pode estar incompleta',
     ];
     expect(decideReview({ ...ok(), importWarnings: warnings })).toEqual({
       publish: false,
-      reasons: warnings,
+      reasons: warnings.slice(1),
     });
   });
   it('publica questão íntegra (ENEM 5 alternativas)', () => {
