@@ -366,6 +366,13 @@ describe('UNESP', () => {
           ]),
           ...question('01', 130, ['(A) log 0,12. 0,95', ...choices.slice(1)]),
           ...question('02', 320),
+          ...col(40, 410, [
+            'Examine os mapas que apresentam a média de anos de',
+            'escolaridade para a população de 25 anos ou mais, do ano',
+            '2000 e do ano 2017, para responder à questão 03.',
+            'Dados dos mapas.',
+          ]),
+          ...question('03', 480),
         ]),
       ]),
     );
@@ -374,13 +381,21 @@ describe('UNESP', () => {
       new Map([
         [1, 'A'],
         [2, 'B'],
+        [3, 'C'],
       ]),
       pages,
     );
-    expect(out.map((q) => q.statement.includes('Texto-base compartilhado.'))).toEqual([true, true]);
+    expect(out.map((q) => q.statement.includes('Texto-base compartilhado.'))).toEqual([
+      true,
+      true,
+      false,
+    ]);
     expect(out[0]?.warnings).toContain(
       'fórmula/símbolos: base do logaritmo sem posição verificada',
     );
     expect(out[1]?.alternatives).toHaveLength(5);
+    expect(out[1]?.alternatives.at(-1)?.text).toBe('Cinco');
+    expect(out[2]?.statement).toContain('Examine os mapas');
+    expect(out[2]?.statement).toContain('Dados dos mapas.');
   });
 });

@@ -9,6 +9,7 @@ const ALT = /^\(([A-E])\)(?:\s|$)/;
 const MARKER = /^QUEST[ÃA]O\s+(\d{2})$/i;
 const EXPECTED = 90;
 const INCOMPLETE_FIGURES = new Set([65]);
+const SINGLE_PASSAGE = /para responder à questão\s+(\d{2})\b/i;
 type Answer = Letter | 'ANULADA';
 
 export function parseUnespGabarito(text: string): Map<number, Answer> {
@@ -69,13 +70,42 @@ export function extractUnesp(
       i++;
     } else flows.push(f);
   }
+  const singular = new Map(
+    flows.flatMap((flow, i) => {
+      if (!/^(?:Examine|Observe|Analise|Leia|Considere)\b/i.test(flow.line.text)) return [];
+      let heading = flow.line.text;
+      let target = SINGLE_PASSAGE.exec(heading);
+      for (let j = i + 1; !target && j <= i + 2; j++) {
+        const next = flows[j];
+        const previous = flows[j - 1]!;
+        if (
+          !next ||
+          next.line.page !== flow.line.page ||
+          next.col !== flow.col ||
+          next.band !== flow.band ||
+          Math.abs(next.line.left - flow.line.left) > 5 ||
+          next.line.top - previous.line.top > previous.line.height * 1.5 ||
+          MARKER.test(next.line.text) ||
+          ALT.test(next.line.text)
+        )
+          break;
+        heading += ` ${next.line.text}`;
+        target = SINGLE_PASSAGE.exec(heading);
+      }
+      return target ? [[flow, Number(target[1])] as const] : [];
+    }),
+  );
   const raws = assembleQuestions(content, flows, {
     questionStart({ line }) {
       const marker = MARKER.exec(line.text);
       return marker && line.bold ? { number: Number(marker[1]), rest: '' } : null;
     },
-    preambleStart({ line }) {
-      const m = /para responder às questões(?: de)?\s+(\d{2})\s+(?:a|e)\s+(\d{2})/i.exec(line.text);
+    preambleStart(flow) {
+      const target = singular.get(flow);
+      if (target !== undefined) return [target];
+      const m = /para responder às questões(?: de)?\s+(\d{2})\s+(?:a|e)\s+(\d{2})/i.exec(
+        flow.line.text,
+      );
       return m ? [Number(m[1]), Number(m[2])] : null;
     },
     accept: (number, previous) => number === previous + 1 && key.has(number),
