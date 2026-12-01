@@ -321,6 +321,9 @@ export function extractUerj(
               raw.context.some(({ line }) => /\b(?:conto|romance|livro|obra)\b/i.test(line.text))
             ? 'obra de referência fora do caderno'
             : undefined;
+      const missingVisual =
+        !built.images.length &&
+        /\b(?:climograma|observe\s+(?:abaixo|a seguir)\s+a representação)\b/i.test(built.statement);
       found.set(id, {
         number: raw.number,
         externalId: french || language === 'espanhol' ? id : undefined,
@@ -330,6 +333,7 @@ export function extractUerj(
         warnings: [
           ...built.warnings,
           ...(literatureWarning ? [literatureWarning] : []),
+          ...(missingVisual ? ['figura sem recorte confiável'] : []),
           ...(french ? ['classificação de francês ainda indisponível'] : []),
         ],
         correctLetter: answer !== 'ANULADA' ? answer : undefined,

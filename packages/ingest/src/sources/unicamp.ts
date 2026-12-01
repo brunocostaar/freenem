@@ -87,7 +87,11 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   /^UNICAMP VESTIBULAR/i.test(l.text) ||
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
-const UNVERIFIED_FIGURES: Record<number, ReadonlySet<number>> = { 2017: new Set([44]) };
+const UNVERIFIED_FIGURES: Partial<Record<number, Record<number, string>>> = {
+  2017: { 44: 'texto do enunciado no recorte' },
+  2020: { 46: 'gráfico de pressão não preservado' },
+  2026: { 34: 'legenda do mapa não preservada', 66: 'ilustrações dos domínios incompletas' },
+};
 const EXTERNAL_LITERATURE =
   /(?:^No (?:conto|romance|livro) [“"‘]|\bconjunto d[ao] (?:romance|livro|obra|peça)\b|\b(?:primeiro|segundo|terceiro|quarto|quinto) ato da peça\b|\bperipécias vividas por\b)/i;
 
@@ -237,10 +241,11 @@ export function unicampSource(
           );
           if (literatureWarning)
             question.warnings = [...(question.warnings ?? []), literatureWarning];
-          if (UNVERIFIED_FIGURES[year]?.has(question.number)) {
+          const figureWarning = UNVERIFIED_FIGURES[year]?.[question.number];
+          if (figureWarning) {
             question.warnings = [
               ...(question.warnings ?? []),
-              'figura sem recorte confiável: texto do enunciado no recorte',
+              `figura sem recorte confiável: ${figureWarning}`,
             ];
           }
         }
