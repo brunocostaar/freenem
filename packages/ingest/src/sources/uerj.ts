@@ -149,7 +149,8 @@ export function parseUerjGabarito(text: string, year = 2024): UerjKey {
   return { common, spanish, french, english };
 }
 
-const ALT = /^\(([A-D])\)(?:\s+|$)/;
+const ALT = /^\(([A-D])\)(?:\s+|$)/i;
+const FOOTER = /^Vestibular Estadual \d{4}\b/i;
 const NUMBER = /^\d{2}$/;
 const includeFrench = (year: number) => year <= 2023;
 const expectedQuestions = (year: number) =>
@@ -256,16 +257,28 @@ export function extractUerj(
         : language || french
           ? [languageRange[0]!, languageRange.at(-1)!]
           : undefined;
+    const footers = new Map(
+      content.flatMap((page) => {
+        const footer = page.lines.find(
+          (line) => line.top >= page.height * 0.9 && FOOTER.test(line.text),
+        );
+        return footer ? [[page.number, footer.top] as const] : [];
+      }),
+    );
     const flows = flowLines(content, {
       singleColumn: true,
       topMargin: 0,
       bottomMargin: 0,
       splitBefore: ALT,
       altMarker: ALT,
-      isJunk: (line, page) =>
-        line.top < page.height * 0.06 ||
-        line.top + line.height > page.height * 0.94 ||
-        (line.top < page.height * 0.08 && SECTION.test(line.text)),
+      isJunk: (line, page) => {
+        const footer = footers.get(page.number) ?? page.height * 0.94;
+        return (
+          line.top < page.height * 0.06 ||
+          line.top + line.height > footer ||
+          (line.top < page.height * 0.08 && SECTION.test(line.text))
+        );
+      },
     });
     if (passage && flows[0] && !spec.questionStart(flows[0])) {
       const first = flows[0];

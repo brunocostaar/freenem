@@ -85,11 +85,14 @@ describe('UERJ', () => {
     const options = ['(A) Primeira', '(B) Segunda', '(C) Terceira', '(D) Quarta'];
     const section = (n: number, heading: string, numbers: number[]) => {
       const questions = numbers.flatMap((number, i) => {
-        const top = 750 + i * 180;
+        const top = n === 1 && i === numbers.length - 1 ? 11_230 : 750 + i * 180;
         return [
           { top, left: 30, text: 'QUESTÃO' },
           { top, left: 20, bold: true, text: String(number).padStart(2, '0') },
-          ...col(85, top, ['Enunciado da questão deste caderno.', ...options]),
+          ...col(85, top, [
+            'Enunciado da questão deste caderno.',
+            ...(number === 1 ? [...options.slice(0, 3), '(d) Quarta'] : options),
+          ]),
           ...(heading === 'CIÊNCIAS HUMANAS' && number === 6
             ? col(85, top + 120, [
                 'COM BASE NO TEXTO A SEGUIR, RESPONDA ÀS QUESTÕES 07 E 08.',
@@ -105,7 +108,12 @@ describe('UERJ', () => {
               { top: 750, left: 600, bold: true, text: '33' },
             ]
           : [];
-      return pageXml(n, [{ top: 20, left: 300, text: heading }, ...questions, ...overflow]);
+      return pageXml(n, [
+        { top: 20, left: 300, text: heading },
+        ...questions,
+        ...overflow,
+        ...(n === 1 ? [{ top: 11_600, left: 85, text: 'Vestibular Estadual 2024' }] : []),
+      ]);
     };
     const language = [23, 24, 25, 26, 27];
     const pages = parsePdfXml(
@@ -132,6 +140,11 @@ describe('UERJ', () => {
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
     expect(questions[0]?.alternatives).toHaveLength(4);
+    expect(questions[0]?.alternatives.at(-1)).toMatchObject({ letter: 'D', text: 'Quarta' });
+    expect(questions.find(({ number }) => number === 60)?.alternatives.at(-1)).toMatchObject({
+      letter: 'D',
+      text: 'Quarta',
+    });
     expect(questions.find(({ number }) => number === 6)?.alternatives.at(-1)?.text).toBe('Quarta');
     for (const number of [7, 8]) {
       expect(questions.find((q) => q.number === number)?.statement).toContain(
