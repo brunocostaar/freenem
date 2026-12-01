@@ -57,6 +57,55 @@ describe('rendered question region', () => {
     expect(audit('')).toBe(false);
   });
 
+  it('attaches a single audited figure between two stem paragraphs', () => {
+    const line = (text: string, top: number): PdfLine => ({
+      text,
+      top,
+      page: 1,
+      left: 30,
+      width: 180,
+      height: 12,
+      size: 12,
+      bold: false,
+      color: '#000000',
+    });
+    const lines = [
+      line('Considere a ilustração abaixo.', 70),
+      line('Qual processo está sendo representado?', 190),
+      line('A) Primeira', 210),
+      line('B) Segunda', 222),
+    ];
+    const page: PdfPage = { number: 1, width: 600, height: 800, images: [], lines };
+    const image = Buffer.from('png');
+    const crop = vi.spyOn(region, 'renderAuditedRegion').mockReturnValue(image);
+    try {
+      const question = buildQuestion(
+        'booklet.pdf',
+        {
+          context: [],
+          lines: lines.map((line) => ({ line })),
+          slices: [{ page: 1, box: { x0: 25, x1: 215, y0: 65, y1: 240 }, lines, images: [] }],
+        },
+        {
+          altRe: /^([AB])\)\s*/,
+          expectedAlternatives: 2,
+          figures: { images: [], pages: new Map([[1, page]]) },
+          recoverRenderedFigures: true,
+        },
+      );
+      expect(question.images).toEqual([image]);
+      expect(question.warnings).toEqual([]);
+      expect(crop).toHaveBeenCalledExactlyOnceWith('booklet.pdf', 1, {
+        x0: 25,
+        x1: 215,
+        y0: 85,
+        y1: 187,
+      });
+    } finally {
+      crop.mockRestore();
+    }
+  });
+
   it('associates a reviewed crop only with the empty choice bounded by the next marker', () => {
     const line = (text: string, top: number): PdfLine => ({
       text,

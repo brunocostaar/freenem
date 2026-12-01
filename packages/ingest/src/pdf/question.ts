@@ -126,6 +126,8 @@ export function bodySize(lines: PdfLine[]): number {
 
 const FIGURE_CUE =
   /\b(figura|figuras|gr[aá]fico|gr[aá]ficos|tabela|tabelas|mapa|mapas|charge|tirinha|tirinhas|ilustra[cç][aã]o|esquema|diagrama|infogr[aá]fico|cartum|histograma|fluxograma|organograma)\b/i;
+const FIGURE_BELOW =
+  /\b(?:figur[as]|gr[áa]fic[oa]|diagram[as]|imagem|mapa|ilustraç[ãa]o)\s+(?:a seguir|abaixo)\b/i;
 const MATH_GLYPHS = /[√∑∫∞≤≥≠≈±×÷∆Δπθλμωαβγ→⇌⇄]|⁄/;
 const MATH_ENCODING_ARTIFACTS =
   /[\u0372-\u0379\p{Script=Syriac}\p{Script=Oriya}\p{Script=Malayalam}\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u;
@@ -341,7 +343,6 @@ export function buildQuestion(
     );
     if (hasFormula(raw.slices, [stemPlain, ...alts.map((a) => a.text)].join('\n')))
       warnings.push('fórmula/símbolos: representação pode estar incompleta');
-    const before = split.stem.at(-1);
     const after = split.alts[0]?.lines[0];
     if (
       opts.recoverRenderedFigures &&
@@ -350,21 +351,44 @@ export function buildQuestion(
       !warnings.length &&
       imageWarnings.length === 1 &&
       imageWarnings[0] === 'figura sem recorte confiável' &&
-      before &&
-      after &&
-      /\b(?:figur[as]|gr[áa]fic[oa]|diagram[as]|imagem|mapa)\s+(?:a seguir|abaixo)\b/i.test(
-        split.stem
-          .slice(-3)
-          .map((line) => line.text)
-          .join(' '),
-      )
+      after
     ) {
-      const page = opts.figures.pages.get(after.page);
-      const slice = raw.slices.find(({ lines }) => lines.includes(before) && lines.includes(after));
-      const box = page && slice && betweenLines(page, slice, before, after);
-      const crop = box && renderAuditedRegion(file, after.page, box);
-      if (crop) {
-        images.push(crop);
+      const crops = split.stem.flatMap((before, i) => {
+        const next = split.stem[i + 1] ?? after;
+        const preceding = split.stem.slice(Math.max(0, i - 2), i + 1);
+        if (
+          !FIGURE_BELOW.test(
+            preceding
+              .filter((l) => l.page === before.page)
+              .map((l) => l.text)
+              .join(' '),
+          )
+        )
+          return [];
+        const page = pages.get(before.page);
+        const slice = raw.slices.find(
+          ({ lines }) => lines.includes(before) && lines.includes(next),
+        );
+        const box =
+          page &&
+          slice &&
+          betweenLines(
+            page,
+            {
+              ...slice,
+              box: {
+                ...slice.box,
+                x0: Math.max(slice.box.x0, Math.min(before.left, next.left) - 6),
+              },
+            },
+            before,
+            next,
+          );
+        const crop = box && renderAuditedRegion(file, before.page, box);
+        return crop ? [crop] : [];
+      });
+      if (crops.length === 1) {
+        images.push(crops[0]!);
         imageWarnings.pop();
       }
     }
