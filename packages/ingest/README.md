@@ -82,6 +82,7 @@ pnpm --filter @freenem/ingest run import:uece --archive        # 1ª fase: cader
 pnpm --filter @freenem/ingest run import:ufmg --archive        # Seriado UFMG, etapa objetiva (A–D)
 pnpm --filter @freenem/ingest run import:ufpr --archive        # etapa objetiva, caderno com gabarito definitivo (A–E)
 pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)
+pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1); sem itens com mais de uma resposta aceita
 # arquivos manuais (site bloqueou o download etc.):
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2026 --pdf prova.pdf --gabarito gab.pdf --version V1
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2027 --pdf dia1.pdf --pdf2 dia2-ingles.pdf --gabarito gabaritos.html

@@ -517,6 +517,12 @@ export const institutionsSeed = [
     websiteUrl: 'https://www.vestibular.uerj.br',
   },
   {
+    slug: 'upe',
+    name: 'UPE',
+    fullName: 'Universidade de Pernambuco',
+    websiteUrl: 'https://processodeingresso.upe.pe.gov.br',
+  },
+  {
     slug: 'ufpr',
     name: 'UFPR',
     fullName: 'Universidade Federal do Paraná (NC-UFPR)',
