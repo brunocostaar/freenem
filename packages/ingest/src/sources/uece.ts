@@ -1,7 +1,7 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowLine } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion } from '../pdf/question.js';
+import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 const BASE = 'https://www.cev.uece.br/wp-content/uploads/';
@@ -246,6 +246,9 @@ export function extractUece(
         subject,
         warnings: [
           ...built.warnings,
+          ...(EMPHASIS_REFERENCE.test(built.statement)
+            ? ['destaque tipográfico necessário não preservado']
+            : []),
           ...((!common || raw.number <= 12) && !raw.context.length
             ? ['texto de referência não encontrado']
             : []),

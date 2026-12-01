@@ -147,7 +147,9 @@ describe('UFMG', () => {
           ? 'Considere a função afim ƒ: , em que ƒ 3 = 7.'
           : number === 20
             ? 'A posição é dada pela função horária ( ) = 3.'
-            : `Enunciado em ${lang ?? 'português'}.`,
+            : number === 3
+              ? 'Leia os trechos com atenção às expressões em destaque.'
+              : `Enunciado em ${lang ?? 'português'}.`,
         'A) Um',
         'B) Dois',
         'C) Três',
@@ -171,6 +173,9 @@ describe('UFMG', () => {
     );
     const out = extractUfmg('unused.pdf', key, pages);
     expect(out).toHaveLength(48);
+    expect(out.find((q) => q.number === 3)?.warnings).toContain(
+      'destaque tipográfico necessário não preservado',
+    );
     expect(out.find((q) => q.number === 19)?.warnings).toContain(
       'fórmula/símbolos: equação com termos ausentes',
     );

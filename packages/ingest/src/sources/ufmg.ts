@@ -4,7 +4,7 @@ import { rootCertificates } from 'node:tls';
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion } from '../pdf/question.js';
+import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 const BASE = 'https://backend.copeve.ufmg.br/uploads/';
@@ -129,6 +129,9 @@ export function extractUfmg(
       ...question,
       warnings: [
         ...question.warnings,
+        ...(EMPHASIS_REFERENCE.test(question.statement)
+          ? ['destaque tipográfico necessário não preservado']
+          : []),
         ...([question.statement, ...question.alternatives.map(({ text }) => text)].some((text) =>
           INCOMPLETE_EQUATION.test(text),
         )

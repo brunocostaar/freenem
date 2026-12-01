@@ -51,7 +51,7 @@ describe('UECE', () => {
   it('vincula os textos e não mistura alternativas ou gabaritos nos limites das seções', () => {
     const questions = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, i) => [
-        `${String(from + i).padStart(2, '0')}. Enunciado da questão.`,
+        `${String(from + i).padStart(2, '0')}. ${from + i === 5 ? 'Os termos destacados denotam uma figura de linguagem.' : 'Enunciado da questão.'}`,
         'A) Primeira',
         'B) Segunda',
         'C) Terceira',
@@ -106,6 +106,7 @@ describe('UECE', () => {
       parsePdfXml(pdfXml(pages)),
     );
     expect(result).toHaveLength(101);
+    expect(result[4]?.warnings).toContain('destaque tipográfico necessário não preservado');
     expect(result[5]?.alternatives.at(-1)?.text).toBe('Última');
     expect(result[6]?.statement).toContain('Segunda referência.');
     expect(result[6]?.statement).not.toContain('Primeira referência.');
