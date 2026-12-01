@@ -76,6 +76,13 @@ try {
     case 'enem-ppl':
     case 'enem-inep': {
       const application = command === 'enem-ppl' ? 'ppl' : arg('application');
+      if (
+        command === 'enem-inep' &&
+        flag('application') &&
+        (!application || application.startsWith('--'))
+      ) {
+        throw new Error('--application exige um valor');
+      }
       if (application && !Object.hasOwn(APPLICATION_NAMES, application)) {
         throw new Error(`--application inválida: ${application}`);
       }
