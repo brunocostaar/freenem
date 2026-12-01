@@ -1,5 +1,5 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
-import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
+import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
@@ -117,8 +117,39 @@ export const fuvestSpec: FlowSpec = {
   },
 };
 
-const isJunk = (l: { text: string }) => /^Concurso Vestibular FUVEST/i.test(l.text);
+const isJunk = (l: { text: string }) =>
+  /^(?:Concurso Vestibular FUVEST|PAG\s+\d+\s*\/\s*\d+\s+[A-Z0-9]+$)/i.test(l.text);
 const alternative = /^\(?([A-E])\)\s*/i;
+
+function spansGutterBelow(page: PdfPage, top: number): boolean {
+  const center = page.width / 2;
+  const nearGutter = page.lines.filter(
+    (l) =>
+      l.top > top &&
+      l.left < center + 24 &&
+      l.left + l.width > center - 24 &&
+      l.size > 0 &&
+      l.color.toLowerCase() !== '#ffffff',
+  );
+  const crossings: number[] = [];
+  for (const left of nearGutter) {
+    const end = left.left + left.width;
+    if (left.left >= center || crossings.some((y) => Math.abs(y - left.top) <= 3)) continue;
+    if (
+      end > center + 8 ||
+      nearGutter.some(
+        (right) =>
+          right.left >= center &&
+          Math.abs(right.top - left.top) <= 3 &&
+          right.left >= end - 6 &&
+          right.left <= end + 9,
+      )
+    ) {
+      crossings.push(left.top);
+    }
+  }
+  return crossings.length >= 2;
+}
 
 export function extractFuvest(
   file: string,
@@ -138,16 +169,24 @@ export function extractFuvest(
           /^\d{2}$/.test(line.text),
       ),
     );
-  const flows = flowLines(content, {
+  const flowOptions: FlowOptions = {
     topMargin: 30,
     bottomMargin: 20,
     columnBands: !archived,
-    isJunk: (line) => isJunk(line) || (archived && line.size === 0),
+    isJunk: (line, page) =>
+      isJunk(line) ||
+      (archived &&
+        (line.size === 0 ||
+          (line.top > page.height - 40 &&
+            Math.abs(line.left - page.width / 2) < 10 &&
+            line.width <= 5 &&
+            /^[A-Z]$/.test(line.text)))),
     keepWhite: whiteMarkers
       ? (line) => line.bold && line.width <= 12 && /^\d{2}$/.test(line.text)
       : undefined,
     splitBefore: whiteMarkers ? /^\d{2}$/ : undefined,
-  });
+  };
+  const flows = flowLines(content, flowOptions);
   const spec: FlowSpec = archived
     ? {
         ...fuvestSpec,
@@ -189,11 +228,27 @@ export function extractFuvest(
         leftMarkers.at(-1)?.number !== last + 1
       )
         continue;
+      const tailTop = rows[tail]!.line.top;
+      const rightRows = rows.slice(right);
+      if (spansGutterBelow(page, tailTop)) {
+        const fullWidthTail = flowLines(
+          [{ ...page, lines: page.lines.filter((l) => l.top >= tailTop) }],
+          { ...flowOptions, singleColumn: true },
+        ).map((flow) => ({ ...flow, col: 2 as const, band: 1 }));
+        flows.splice(
+          start,
+          rows.length,
+          ...rows.slice(0, tail),
+          ...rightRows.filter((flow) => flow.line.top < tailTop),
+          ...fullWidthTail,
+        );
+        continue;
+      }
       flows.splice(
         start,
         rows.length,
         ...rows.slice(0, tail),
-        ...rows.slice(right),
+        ...rightRows,
         ...rows.slice(tail, right),
       );
     }

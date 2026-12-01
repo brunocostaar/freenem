@@ -230,6 +230,36 @@ CORRESPONDÊNCIA`;
     expect(questions[1]?.statement).toBe('Enunciado da questão 02.');
     expect(questions[2]?.alternatives[0]?.text).toBe('03 alternativa A');
   });
+
+  it('reúne o texto corrido que ocupa as duas colunas depois do último marcador', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { top: 45, left: 54, width: 9, text: '01', bold: true, font: 2 },
+          ...col(34, 70, ['Enunciado esquerdo.', ...alts5('Q1')]),
+          { top: 45, left: 316, width: 9, text: '02', bold: true, font: 2 },
+          ...col(312, 70, [
+            'Enunciado direito.',
+            'Texto direito.',
+            'Mais texto direito.',
+            ...alts5('Q2'),
+          ]),
+          { top: 300, left: 54, width: 9, text: '03', bold: true, font: 2 },
+          { top: 324, left: 34, width: 271, text: 'A migração tem alcance' },
+          { top: 324, left: 308, width: 103, text: 'global.' },
+          { top: 350, left: 34, width: 270, text: '(A) A primeira alternativa' },
+          { top: 350, left: 308, width: 113, text: 'continua à direita.' },
+          ...col(34, 365, alts5('Q3').slice(1)),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions.map((q) => q.number)).toEqual([1, 2, 3]);
+    expect(questions[1]?.alternatives.at(-1)?.text).toBe('Q2 alternativa E');
+    expect(questions[2]?.statement).toBe('A migração tem alcance global.');
+    expect(questions[2]?.alternatives[0]?.text).toBe('A primeira alternativa continua à direita.');
+  });
 });
 
 describe('UNICAMP', () => {
