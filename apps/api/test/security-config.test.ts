@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
@@ -60,4 +61,27 @@ describe('validação do ambiente', () => {
     expect(envSchema.parse({ ...base, TRUST_PROXY_HOPS: '0' }).TRUST_PROXY_HOPS).toBe(0);
     expect(envSchema.safeParse({ ...base, TRUST_PROXY_HOPS: '-1' }).success).toBe(false);
   });
+
+  it.each(['development', 'production'])(
+    'a API não inicia em %s sem chave de correção de redação',
+    (nodeEnv) => {
+      const env = {
+        ...base,
+        NODE_ENV: nodeEnv,
+        PORT: '0',
+        ANTHROPIC_API_KEY: '   ',
+      };
+      const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
+        cwd: new URL('../', import.meta.url),
+        env,
+        encoding: 'utf8',
+        timeout: 5_000,
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('Configure DEEPSEEK_API_KEY ou ANTHROPIC_API_KEY');
+    },
+    10_000,
+  );
 });

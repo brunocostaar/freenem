@@ -309,6 +309,7 @@ export async function correctEssay(
   try {
     const result = await runCorrectionPipeline(corrector, {
       theme: row.theme.title,
+      supportingTexts: row.theme.supportingTexts,
       text: row.essay.text,
     });
     const { correction } = result;

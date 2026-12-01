@@ -37,6 +37,10 @@ export const envSchema = z
         .optional(),
     ),
     OPENROUTER_MODEL: z.string().min(1).default('openai/gpt-4.1-mini'),
+    ESSAY_DEMO_MODE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
     STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
     STORAGE_DIR: z.string().default('./storage'),
     R2_ACCOUNT_ID: optionalString,
