@@ -12,6 +12,7 @@
     "import:enem-inep": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts enem-inep",
     "import:tri": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts tri",
     "import:fuvest": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts fuvest",
+    "import:uece": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts uece",
     "import:uerj": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts uerj",
     "import:ufmg": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufmg",
     "import:ufpr": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufpr",

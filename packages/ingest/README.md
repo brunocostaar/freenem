@@ -78,6 +78,7 @@ pnpm --filter @freenem/ingest run import:fuvest  -- --year 2025 # 1ª fase, 90 q
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2025 # dias 1 e 2 (A–E)
 pnpm --filter @freenem/ingest run import:unicamp -- --year 2025 # 1ª fase, 72 questões (a–d)
 pnpm --filter @freenem/ingest run import:uerj --archive        # exames objetivos de qualificação (A–D)
+pnpm --filter @freenem/ingest run import:uece --archive        # 1ª fase: caderno 1 e três idiomas (A–D)
 pnpm --filter @freenem/ingest run import:ufmg --archive        # Seriado UFMG, etapa objetiva (A–D)
 pnpm --filter @freenem/ingest run import:ufpr --archive        # etapa objetiva, caderno com gabarito definitivo (A–E)
 pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)

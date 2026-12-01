@@ -505,6 +505,12 @@ export const institutionsSeed = [
     websiteUrl: 'https://vestibular.unesp.br',
   },
   {
+    slug: 'uece',
+    name: 'UECE',
+    fullName: 'Universidade Estadual do Ceará (CEV/UECE)',
+    websiteUrl: 'https://www.cev.uece.br',
+  },
+  {
     slug: 'uerj',
     name: 'UERJ',
     fullName: 'Universidade do Estado do Rio de Janeiro',

@@ -17,6 +17,7 @@ Comandos (via scripts do pacote):
   import:unicamp [--year 2025] [--pdf prova.pdf --gabarito gab.pdf]
                                                     Rascunhos da UNICAMP 1ª fase (72 questões, a–d)
   import:uerj [--years 2024,2025]                    Rascunhos dos Exames de Qualificação da UERJ
+  import:uece [--years 2024,2025,2026]               Rascunhos da UECE 1ª fase
   import:ufmg [--year 2025]                         Rascunhos do Seriado UFMG (etapa objetiva)
   import:ufpr [--years 2024,2025]                    Rascunhos da UFPR 1ª fase
   import:unesp [--year 2022]                        Rascunhos da UNESP 1ª fase
@@ -24,7 +25,7 @@ Comandos (via scripts do pacote):
                                                     Opções comuns: --dry-run (não grava no banco)
   classify:llm  [--limit 200] [--status draft]      Classifica matéria/assunto com a API da Anthropic
   quality:report [--dry-run]                        Checa qualidade das questões; rebaixa suspeitas publicadas para draft
-  review:auto   [--dry-run] [--institution enem|fuvest|uerj|ufmg|ufpr|ufrgs|unicamp|unesp]
+  review:auto   [--dry-run] [--institution enem|fuvest|uece|uerj|ufmg|ufpr|ufrgs|unicamp|unesp]
                                                     Publica rascunhos íntegros (regras determinísticas, sem LLM)
   classify:report                                   Contagens por ano, status e matéria no banco
 `;
@@ -63,6 +64,7 @@ try {
       break;
     }
     case 'fuvest':
+    case 'uece':
     case 'uerj':
     case 'ufmg':
     case 'ufpr':
