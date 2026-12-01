@@ -77,8 +77,9 @@ test('redação: conecta e desconecta o OpenRouter sem digitar uma chave', async
     expect(params.get('code_challenge_method')).toBe('S256');
     expect(params.get('code_verifier')).toBeNull();
     const callback = new URL(params.get('callback_url')!);
+    expect(callback.searchParams.get('state')).toMatch(/^[\w-]{43}$/);
+    if (returnWrongState) callback.searchParams.set('state', 'wrong-state');
     callback.searchParams.set('code', 'test-oauth-code');
-    callback.searchParams.set('state', returnWrongState ? 'wrong-state' : params.get('state')!);
     await route.fulfill({ status: 302, headers: { location: callback.href } });
   });
   await page.route('**/api/v1/essays/openrouter', async (route) => {

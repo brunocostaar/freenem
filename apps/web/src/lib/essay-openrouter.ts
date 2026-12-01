@@ -27,13 +27,14 @@ export async function startOpenRouterConnection() {
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const state = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  const callback = new URL(CALLBACK_PATH, window.location.origin);
+  callback.searchParams.set('state', state);
   const authorize = new URL('https://openrouter.ai/auth');
   authorize.search = new URLSearchParams({
-    callback_url: new URL(CALLBACK_PATH, window.location.origin).href,
+    callback_url: callback.href,
     code_challenge: base64url(new Uint8Array(digest)),
     code_challenge_method: 'S256',
     key_label: 'freenem',
-    state,
   }).toString();
 
   sessionStorage.setItem(
