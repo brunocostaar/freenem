@@ -413,6 +413,25 @@ describe('revisão', () => {
     expect(one.json().alternatives.some((a: { isCorrect: boolean }) => a.isCorrect)).toBe(true);
   });
 
+  it('registra quem editou a questão mesmo quando ela continua em rascunho', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: `/api/v1/review/questions/${fx.q.draft}`,
+      headers: { cookie: reviewer.cookie },
+      payload: { statement: 'Enunciado revisado sem publicação.' },
+    });
+    expect(res.statusCode).toBe(200);
+    const [saved] = await db
+      .select()
+      .from(schema.questions)
+      .where(eq(schema.questions.id, fx.q.draft));
+    expect(saved).toMatchObject({
+      status: 'draft',
+      reviewedBy: reviewer.id,
+      reviewedAt: expect.any(Date),
+    });
+  });
+
   it('edita e publica; rejeita gabarito inexistente', async () => {
     const url = `/api/v1/review/questions/${fx.q.draft}`;
     const bad = await app.inject({

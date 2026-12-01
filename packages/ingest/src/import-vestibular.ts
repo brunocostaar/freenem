@@ -252,7 +252,9 @@ export async function importVestibular(
         }
         if (
           opts.refreshLegacyInepDrafts &&
-          (existing?.status !== 'draft' || !existing.imageUrls.some(isLegacyInepImage))
+          (existing?.status !== 'draft' ||
+            !existing.imageUrls.some(isLegacyInepImage) ||
+            imageUrls.length === 0)
         ) {
           return false;
         }
