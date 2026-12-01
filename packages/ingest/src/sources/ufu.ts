@@ -101,6 +101,7 @@ export function extractUfu(
         ...built,
         number: raw.number,
         warnings: sourceWarnings(built),
+        ...(language === 'frances' ? { sourceUrl: FRENCH } : {}),
         correctLetter: answer === 'ANULADA' ? undefined : answer,
         annulled: answer === 'ANULADA',
         ...(language

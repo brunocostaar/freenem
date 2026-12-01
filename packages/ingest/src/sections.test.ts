@@ -123,6 +123,10 @@ describe('UFU', () => {
     expect(rows).toHaveLength(75);
     expect(rows.find((q) => q.externalId === 'espanhol-16')?.correctLetter).toBe('A');
     expect(rows.find((q) => q.externalId === 'frances-16')?.correctLetter).toBe('D');
+    expect(rows.find((q) => q.externalId === 'frances-16')?.sourceUrl).toContain(
+      '4849ef4e3811c4b64c2029b7f6f67139',
+    );
+    expect(rows.find((q) => q.externalId === 'ingles-16')?.sourceUrl).toBeUndefined();
     expect(rows.find((q) => q.externalId === 'ingles-16')?.correctLetter).toBe('A');
   });
 });
