@@ -136,7 +136,7 @@ async function main() {
   );
   if (values['refresh-sample']) {
     await writeFile(manifestFile, manifest);
-  } else if ((await readFile(manifestFile, 'utf8')) !== manifest) {
+  } else if ((await readFile(manifestFile, 'utf8')).replaceAll('\r\n', '\n') !== manifest) {
     throw new Error(
       'A amostra divergiu do índice versionado; revise a fonte antes de atualizar com --refresh-sample.',
     );
