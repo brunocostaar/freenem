@@ -5,7 +5,7 @@ import { assembleQuestions, flowLines } from './pdf/flow.js';
 import { col, pageXml, pdfXml, type T } from './pdf/fixtures.js';
 import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
-import { splitAlternatives } from './pdf/question.js';
+import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
 import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
@@ -99,9 +99,56 @@ describe('splitAlternatives', () => {
     expect(r.stem).toHaveLength(2);
     expect(r.alts.map((a) => a.letter)).toEqual(['A', 'B', 'C', 'D', 'E']);
   });
+
+  it('mantém fórmulas com glifos de codificação incorreta em revisão', () => {
+    const stem = 'No triângulo retângulo ܣܤܥ, a hipotenusa mede ͳʹܿ݉.';
+    const lines = [stem, ...alts5('Q')].map((text, i) => ({ line: ln(text, 50 + i * 12) }));
+    const q = buildQuestion(
+      'x.pdf',
+      { context: [], lines, slices: [] },
+      {
+        altRe: /^\(([A-E])\)\s*/,
+        expectedAlternatives: 5,
+        figures: { images: [], pages: new Map() },
+      },
+    );
+    expect(q.warnings).toContain('fórmula/símbolos: representação pode estar incompleta');
+  });
 });
 
 describe('FUVEST', () => {
+  it('decodifica só alternativas inteiras isoladas no caderno legado', () => {
+    const stem = 'Um polígono convexo tem seis lados. Qual é a soma das medidas pedidas?';
+    const choices = ['a) ͵ͳͷ', 'b) ͵ʹͲ', 'c) ͵ʹͷ', 'd) ͵͵Ͳ', 'e) ͵͵ͷ'];
+    const key: Gabarito = new Map([
+      [1, 'B'],
+      [2, 'E'],
+    ]);
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { top: 40, left: 34, text: '01', bold: true, font: 1, width: 15 },
+          ...col(34, 70, [stem, ...choices]),
+          { top: 260, left: 34, text: '02', bold: true, font: 1, width: 15 },
+          ...col(34, 290, [stem, ...choices.slice(0, 4), 'e) ͷ', '͵']),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', key, pages, true, true);
+    expect(questions[0]?.alternatives.map((a) => a.text)).toEqual([
+      '315',
+      '320',
+      '325',
+      '330',
+      '335',
+    ]);
+    expect(questions[0]?.warnings).toEqual([]);
+    expect(questions[1]?.warnings).toContain(
+      'fórmula/símbolos: representação pode estar incompleta',
+    );
+  });
+
   const gabText = `
       PROVA DE CONHECIMENTOS GERAIS
       GABARITO
@@ -635,6 +682,13 @@ describe('qualidade por instituição', () => {
 });
 
 describe('classifyVestibular', () => {
+  it('classifica geometria pelo vocabulário matemático mesmo fora do ENEM', () => {
+    const geometry = classifyVestibular({
+      text: 'Um deltaedro é um poliedro cujas faces são triângulos equiláteros. Quantas faces tem um deltaedro convexo com 8 vértices?',
+    });
+    expect(geometry.subject).toBe('Matemática');
+    expect(geometry.confidence).toBeGreaterThanOrEqual(0.5);
+  });
   it('matéria conhecida pela posição: só infere assuntos', () => {
     const c = classifyVestibular({
       text: 'Uma partícula tem velocidade e aceleração constantes. Calcule a força resultante.',
