@@ -51,6 +51,7 @@ describe('UERJ', () => {
       const result = parseUerjGabarito(key, year);
       expect(result.common.size).toBe(53);
       expect(result.spanish.get(18)).toBe('B');
+      expect(result.french.get(12)).toBe('C');
       expect(result.english.get(12)).toBe('D');
     }
     expect(() => parseUerjGabarito(vertical.replace('12 C', '13 C'), 2022)).toThrow();
@@ -115,7 +116,12 @@ describe('UERJ', () => {
     const key = (numbers: number[]) => new Map(numbers.map((number) => [number, 'A'] as const));
     const questions = extractUerj(
       'unused.pdf',
-      { common: key(common), english: key(language), spanish: key(language) },
+      {
+        common: key(common),
+        english: key(language),
+        spanish: key(language),
+        french: key(language),
+      },
       pages,
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');

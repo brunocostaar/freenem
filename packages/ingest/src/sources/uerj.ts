@@ -60,7 +60,7 @@ const languageNumbers = (year: number) => {
   return Array.from({ length: start === 12 ? 7 : 5 }, (_, i) => start + i);
 };
 
-type UerjKey = { common: Gabarito; spanish: Gabarito; english: Gabarito };
+type UerjKey = { common: Gabarito; spanish: Gabarito; french: Gabarito; english: Gabarito };
 
 export function parseUerjGabarito(text: string, year = 2024): UerjKey {
   const common: Gabarito = new Map();
@@ -146,11 +146,14 @@ export function parseUerjGabarito(text: string, year = 2024): UerjKey {
   ) {
     throw new Error('UERJ: gabarito incompleto ou incompatível');
   }
-  return { common, spanish, english };
+  return { common, spanish, french, english };
 }
 
 const ALT = /^\(([A-D])\)(?:\s+|$)/;
 const NUMBER = /^\d{2}$/;
+const includeFrench = (year: number) => year <= 2023;
+const expectedQuestions = (year: number) =>
+  60 + languageNumbers(year).length * (includeFrench(year) ? 2 : 1);
 const SECTION =
   /^(texto base|linguagens(?:\s+(inglês|espanhol|francês))?|língua portuguesa e literatura|espanhol|francês|inglês|matemática|biologia|física|química|geografia|história|ciências da natureza|ciências humanas)$/i;
 const spec: FlowSpec = {
@@ -190,7 +193,7 @@ export function extractUerj(
     const name = (
       languageHeader ? `linguagens ${languageHeader.text}` : heading.text
     ).toLowerCase();
-    if (name === 'linguagens francês') continue;
+    if (name === 'linguagens francês' && !includeFrench(year)) continue;
     const markers = new Map(
       visibleLines.flatMap((label) => {
         if (!/^questão$/i.test(label.text) || label.left > page.width * 0.15) return [];
@@ -232,19 +235,25 @@ export function extractUerj(
   }
   const found = new Map<string, ExtractedQuestion>();
   for (const [section, content] of sections) {
+    const french = section === 'linguagens francês';
     const language =
       section === 'linguagens inglês'
         ? 'ingles'
         : section === 'linguagens espanhol'
           ? 'espanhol'
           : undefined;
-    const answers =
-      language === 'ingles' ? key.english : language === 'espanhol' ? key.spanish : key.common;
+    const answers = french
+      ? key.french
+      : language === 'ingles'
+        ? key.english
+        : language === 'espanhol'
+          ? key.spanish
+          : key.common;
     const languageRange = languageNumbers(year);
     const passage =
       section === 'texto base'
         ? [1, year === 2022 || year === 2023 ? 4 : 8]
-        : language
+        : language || french
           ? [languageRange[0]!, languageRange.at(-1)!]
           : undefined;
     const flows = flowLines(content, {
@@ -269,7 +278,11 @@ export function extractUerj(
     const figurePages = new Map(content.map((page) => [page.number, page]));
     for (const raw of rawQuestions) {
       const answer = answers.get(raw.number);
-      const id = language === 'espanhol' ? `es-${raw.number}` : String(raw.number);
+      const id = french
+        ? `fr-${raw.number}`
+        : language === 'espanhol'
+          ? `es-${raw.number}`
+          : String(raw.number);
       if (!answer || found.has(id))
         throw new Error(`UERJ: marcador incompatível ou repetido: ${id}`);
       const built = buildQuestion(file, raw, {
@@ -289,19 +302,23 @@ export function extractUerj(
             : undefined;
       found.set(id, {
         number: raw.number,
-        externalId: language === 'espanhol' ? id : undefined,
+        externalId: french || language === 'espanhol' ? id : undefined,
         statement: built.statement,
         alternatives: built.alternatives,
         images: built.images,
-        warnings: [...built.warnings, ...(literatureWarning ? [literatureWarning] : [])],
+        warnings: [
+          ...built.warnings,
+          ...(literatureWarning ? [literatureWarning] : []),
+          ...(french ? ['classificação de francês ainda indisponível'] : []),
+        ],
         correctLetter: answer !== 'ANULADA' ? answer : undefined,
         annulled: answer === 'ANULADA',
         language,
-        subject: section === 'matemática' ? 'Matemática' : undefined,
+        subject: french ? 'Francês' : section === 'matemática' ? 'Matemática' : undefined,
       });
     }
   }
-  const expected = 60 + languageNumbers(year).length;
+  const expected = expectedQuestions(year);
   if (found.size !== expected)
     throw new Error(`UERJ: extraídas ${found.size}/${expected} questões`);
   return [...found.values()];
@@ -323,7 +340,7 @@ export function uerjSource(year: number): Source {
         gabaritoUrl: `${BASE}/${key}`,
         attribution: `UERJ ${edition} · ${phase} — prova oficial (vestibular.uerj.br)`,
         expectedAlternatives: 4,
-        expectedQuestions: 60 + languageNumbers(edition).length,
+        expectedQuestions: expectedQuestions(edition),
       };
     });
   if (!exams.length) throw new Error(`UERJ ${year}: edição não cadastrada`);
