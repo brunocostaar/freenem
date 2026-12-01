@@ -21,7 +21,7 @@ const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
 export const FUVEST_EDITIONS: Record<number, { prova: string; gabarito: string; version: string }> =
   {
     ...Object.fromEntries(
-      [2011, 2012, 2013].map((year) => [
+      [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017].map((year) => [
         year,
         archivedEdition(`fuvest_${year}_1fase_prova_V`, `fuvest_${year}_1fase_prova_gab`),
       ]),
@@ -64,6 +64,26 @@ export type Gabarito = Map<number, Letter | 'ANULADA'>;
 export function parseFuvestGabarito(text: string, version: string): Gabarito {
   const out: Gabarito = new Map();
   const lines = text.toUpperCase().split('\n');
+  const grouped = lines.findIndex((line) => /RESPOSTA\s+GRUPO(?:\s+GRUPO)+/.test(line));
+  if (grouped !== -1) {
+    const labels = lines[grouped + 1]?.trim().split(/\s+/) ?? [];
+    const groups = labels.slice(0, labels.length / 2);
+    const column = groups.indexOf(version);
+    if (column < 0) throw new Error(`Versão ${version} não está no gabarito agrupado`);
+    const stride = groups.length + 1;
+    for (const line of lines.slice(grouped + 2)) {
+      const cells = line.trim().split(/\s+/);
+      if (cells.length !== stride * 2) continue;
+      for (const offset of [0, stride]) {
+        const letter = cells[offset]!;
+        const number = Number(cells[offset + column + 1]);
+        if (!Number.isInteger(number) || number < 1) continue;
+        if (/^[A-E]$/.test(letter)) out.set(number, letter as Letter);
+        else if (/^(?:ANULAD[AO]|\*)$/.test(letter)) out.set(number, 'ANULADA');
+      }
+    }
+    return out;
+  }
   const headIdx = lines.findIndex((l) => /PROVA\s+[A-Z0-9]+\s+PROVA\s+[A-Z0-9]+/.test(l));
   const versions = [...(lines[headIdx] ?? '').matchAll(/PROVA\s+([A-Z0-9]+)/g)].map((m) => m[1]!);
   const vi = versions.indexOf(version);
@@ -107,11 +127,32 @@ export function extractFuvest(
   archived = false,
 ): ExtractedQuestion[] {
   const content = archived ? pages.slice(1) : pages;
-  const flows = flowLines(content, { topMargin: 30, bottomMargin: 20, isJunk });
+  const whiteMarkers =
+    archived &&
+    content.some((page) =>
+      page.lines.some(
+        (line) =>
+          line.color.toLowerCase() === '#ffffff' &&
+          line.bold &&
+          line.width <= 12 &&
+          /^\d{2}$/.test(line.text),
+      ),
+    );
+  const flows = flowLines(content, {
+    topMargin: 30,
+    bottomMargin: 20,
+    columnBands: !archived,
+    isJunk: (line) => isJunk(line) || (archived && line.size === 0),
+    keepWhite: whiteMarkers
+      ? (line) => line.bold && line.width <= 12 && /^\d{2}$/.test(line.text)
+      : undefined,
+    splitBefore: whiteMarkers ? /^\d{2}$/ : undefined,
+  });
   const spec: FlowSpec = archived
     ? {
         ...fuvestSpec,
         questionStart({ line }) {
+          if (whiteMarkers && line.color.toLowerCase() !== '#ffffff') return null;
           const head = line.headText ?? line.text;
           return /^\d{2}$/.test(head)
             ? { number: Number(head), rest: line.text.slice(head.length).trim() }
@@ -120,6 +161,44 @@ export function extractFuvest(
         accept: (n, last) => n === last + 1,
       }
     : fuvestSpec;
+  if (archived) {
+    for (const page of content) {
+      const start = flows.findIndex((flow) => flow.line.page === page.number);
+      if (start === -1) continue;
+      const rows = flows.slice(start).filter((flow) => flow.line.page === page.number);
+      const right = rows.findIndex((flow) => flow.col === 1);
+      if (right === -1) continue;
+      const rightMarkers = rows
+        .slice(right)
+        .map(spec.questionStart)
+        .filter((marker) => marker);
+      if (!rightMarkers.length) continue;
+      const first = rightMarkers[0]!.number;
+      const last = rightMarkers.at(-1)!.number;
+      if (rightMarkers.some((marker, i) => marker!.number !== first + i)) continue;
+      const tail = rows.findIndex(
+        (flow, i) => i < right && spec.questionStart(flow)?.number === last + 1,
+      );
+      if (tail === -1) continue;
+      const leftMarkers = rows
+        .slice(0, right)
+        .map(spec.questionStart)
+        .filter((marker) => marker);
+      if (
+        (leftMarkers.length > 1 && leftMarkers.at(-2)?.number !== first - 1) ||
+        leftMarkers.at(-1)?.number !== last + 1
+      )
+        continue;
+      flows.splice(
+        start,
+        rows.length,
+        ...rows.slice(0, tail),
+        ...rows.slice(right),
+        ...rows.slice(tail, right),
+      );
+    }
+    flows.forEach((flow, seq) => (flow.seq = seq));
+  }
   const raws = assembleQuestions(content, flows, spec);
   const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
@@ -128,7 +207,7 @@ export function extractFuvest(
     const built = buildQuestion(file, raw, {
       altRe: alternative,
       expectedAlternatives: 5,
-      figures: { images: raw.slices.flatMap((slice) => slice.images), pages: figurePages },
+      figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const g = gabarito.get(raw.number);
     out.push({
@@ -179,9 +258,12 @@ export function fuvestSource(
       const key = parseFuvestGabarito(pdfToText(gab), version);
       const archived = year < 2023 && ed !== undefined;
       const questions = extractFuvest(file, key, undefined, archived);
-      if ((archived || year === 2026) && (questions.length !== 90 || key.size !== 90)) {
+      if (
+        (archived || year === 2026) &&
+        (questions.length !== ref.expectedQuestions || key.size !== ref.expectedQuestions)
+      ) {
         throw new Error(
-          `FUVEST ${year}: ${questions.length}/90 questões, ${key.size}/90 respostas`,
+          `FUVEST ${year}: ${questions.length}/${ref.expectedQuestions} questões, ${key.size}/${ref.expectedQuestions} respostas`,
         );
       }
       return questions;

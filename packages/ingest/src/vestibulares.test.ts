@@ -135,6 +135,16 @@ CORRESPONDÊNCIA`;
     ]);
   });
 
+  it('mapeia a resposta usando a coluna do grupo escolhido', () => {
+    const grouped = `RESPOSTA GRUPO GRUPO RESPOSTA GRUPO GRUPO
+            V K                      V K
+      C    01 02               *    46 47`;
+    expect([...parseFuvestGabarito(grouped, 'K')]).toEqual([
+      [2, 'C'],
+      [47, 'ANULADA'],
+    ]);
+  });
+
   const page1: T[] = [
     { top: 40, left: 34, text: '01', bold: true, font: 1, width: 15 },
     ...col(34, 70, [
@@ -198,9 +208,40 @@ CORRESPONDÊNCIA`;
     const raws = assembleQuestions(pages, flows, fuvestSpec);
     expect(raws.map((r) => r.number)).toEqual([1, 2, 3, 4]);
   });
+
+  it('lê marcadores brancos e retoma a coluna esquerda após o bloco da direita', () => {
+    const question = (number: string, left: number, top: number): T[] => [
+      { text: number, left, top, width: 9, bold: true, font: 2 },
+      ...col(left, top + 20, [`Enunciado da questão ${number}.`, ...alts5(number)]),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question('01', 56, 40),
+          ...question('03', 56, 300),
+          ...question('02', 316, 42),
+          ...col(316, 150, ['Linha após a última alternativa.', 'Fim da segunda questão.']),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions.map((q) => q.number)).toEqual([1, 2, 3]);
+    expect(questions[1]?.statement).toBe('Enunciado da questão 02.');
+    expect(questions[2]?.alternatives[0]?.text).toBe('03 alternativa A');
+  });
 });
 
 describe('UNICAMP', () => {
+  it('usa somente o caderno Q quando o PDF contém vários gabaritos', () => {
+    expect([
+      ...parseUnicampGabarito('PROVAS Q e X\n01 B\n02 *\n\fPROVAS R e W\n01 C\n02 D'),
+    ]).toEqual([
+      [1, 'B'],
+      [2, 'ANULADA'],
+    ]);
+  });
+
   it('parseia o gabarito (tabela em 4 colunas, "*" = anulada)', () => {
     const g = parseUnicampGabarito(`GABARITO - 1ª FASE
              01   B      19    C        37   A   55   D
@@ -254,6 +295,20 @@ describe('UNICAMP', () => {
     expect(qs[1]?.annulled).toBe(true);
     expect(qs[1]?.statement).not.toContain('RASCUNHO');
     expect(qs[0]?.warnings ?? []).toEqual([]);
+  });
+
+  it('ignora logotipos na margem do cabeçalho antes de atribuir figuras', () => {
+    const pages = parsePdfXml(pdfXml([pageXml(1, page, [[14, 434, 130, 28]])]));
+    const questions = extractUnicamp(
+      'x.pdf',
+      new Map([
+        [1, 'A'],
+        [2, 'B'],
+      ]),
+      pages,
+    );
+    expect(questions).toHaveLength(2);
+    expect(questions.flatMap((q) => q.warnings)).not.toContain('figura sem recorte confiável');
   });
 });
 

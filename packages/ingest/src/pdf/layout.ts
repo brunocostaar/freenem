@@ -155,8 +155,8 @@ export function cropPng(file: string, page: number, box: Box, dpi = 130): Buffer
     const k = dpi / 72;
     const x = Math.max(0, Math.floor(box.x0 * k));
     const y = Math.max(0, Math.floor(box.y0 * k));
-    const w = Math.max(1, Math.ceil((box.x1 - box.x0) * k));
-    const h = Math.max(1, Math.ceil((box.y1 - box.y0) * k));
+    const w = Math.max(1, Math.ceil(box.x1 * k) - x);
+    const h = Math.max(1, Math.ceil(box.y1 * k) - y);
     execFileSync(
       'pdftoppm',
       [

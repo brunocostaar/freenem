@@ -276,7 +276,7 @@ export function buildQuestion(
     altRe: RegExp;
     expectedAlternatives: number;
     softHyphen?: boolean;
-    figures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage> };
+    figures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage>; tiled?: boolean };
   },
 ): BuiltQuestion {
   const qLines = normalizeGrid(
@@ -308,6 +308,7 @@ export function buildQuestion(
         /\b(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)\b/i.test(
           stemPlain,
         ),
+      opts.figures.tiled,
     );
     if (hasFormula(raw.slices, [stemPlain, ...alts.map((a) => a.text)].join('\n')))
       warnings.push('fórmula/símbolos: representação pode estar incompleta');

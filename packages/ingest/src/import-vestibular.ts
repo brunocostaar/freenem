@@ -225,7 +225,7 @@ export async function importVestibular(
         sourceUrl: q.sourceUrl ?? ex.sourceUrl ?? null,
         sourceLicense: ex.license ?? VESTIBULAR_LICENSE,
         externalId,
-        importWarnings: q.warnings ?? [],
+        importWarnings: reasons,
         updatedAt: new Date(),
       };
       const imported = await db.transaction(async (tx) => {

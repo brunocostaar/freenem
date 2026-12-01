@@ -19,8 +19,10 @@ export interface FlowOptions {
   topMargin: number;
   bottomMargin: number;
   singleColumn?: boolean;
+  columnBands?: boolean;
   /** descarta cabeçalhos, rodapés, números de página e marcadores invisíveis */
   isJunk?: (l: PdfLine, page: PdfPage) => boolean;
+  keepWhite?: (l: PdfLine) => boolean;
   /** elementos que iniciam linha nova (marcadores de alternativa em grade) */
   splitBefore?: RegExp;
   /** marcador de alternativa (padrão "(A)"), para detectar tabelas de alternativas */
@@ -64,7 +66,7 @@ export function flowLines(pages: PdfPage[], opts: FlowOptions): FlowLine[] {
   const kept = (page: PdfPage) =>
     page.lines.filter(
       (l) =>
-        l.color.toLowerCase() !== '#ffffff' &&
+        (l.color.toLowerCase() !== '#ffffff' || opts.keepWhite?.(l)) &&
         l.top >= opts.topMargin &&
         l.top + l.height <= page.height - opts.bottomMargin &&
         !opts.isJunk?.(l, page),
@@ -91,7 +93,7 @@ export function flowLines(pages: PdfPage[], opts: FlowOptions): FlowLine[] {
     // linhas "cruzadas": largura total, ou tabela de alternativas (3+ células cruzando as colunas)
     const rowOf = (l: PdfLine) => els.filter((o) => Math.abs(o.top - l.top) <= 3);
     const crossing = new Set<PdfLine>();
-    if (twoCols) {
+    if (twoCols && opts.columnBands !== false) {
       for (const l of els) {
         if (l.left < half - 10 && l.left + l.width > rts! + 4) {
           rowOf(l).forEach((o) => crossing.add(o));

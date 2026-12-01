@@ -11,6 +11,10 @@ import { fetchPdf, pdfToText } from './pdf.js';
  * (ou Q e Y). Questões anuladas (marcadas com "*") não são importadas.
  */
 export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string }> = {
+  2022: {
+    prova: 'https://www.comvest.unicamp.br/vest2022/F1/f12022Q_X.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2021/11/gabarito_2022_DIVULGA.pdf',
+  },
   2024: {
     prova: 'https://www.comvest.unicamp.br/vest2024/F1/f12024Q_Y.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2023/10/Q_Y.pdf',
@@ -31,6 +35,12 @@ export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
 /** Gabarito em tabela "01  B   19  A   37  D   55  B"; `*` marca questão anulada. */
 export function parseUnicampGabarito(text: string): Gabarito {
   const out: Gabarito = new Map();
+  const booklets = [...text.matchAll(/^\s*PROVAS?\s+([A-Z])\s+E\s+[A-Z]\s*$/gim)];
+  if (booklets.length > 1) {
+    const index = booklets.findIndex((match) => match[1]?.toUpperCase() === 'Q');
+    if (index < 0) throw new Error('Caderno Q não encontrado no gabarito da UNICAMP');
+    text = text.slice(booklets[index]!.index, booklets[index + 1]?.index);
+  }
   for (const line of text.split('\n')) {
     for (const m of line.matchAll(/(?<![\d])(\d{1,2})\s+([A-D]|\*)(?![A-Za-z])/g)) {
       const n = Number(m[1]);
@@ -63,15 +73,20 @@ export function extractUnicamp(
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
 ): ExtractedQuestion[] {
-  const flows = flowLines(pages, {
-    topMargin: 20,
+  const topMargin = 20;
+  const content = pages.map((page) => ({
+    ...page,
+    images: page.images.filter((image) => image.top >= topMargin),
+  }));
+  const flows = flowLines(content, {
+    topMargin,
     bottomMargin: 10,
     isJunk,
     splitBefore: /^([a-d])\)(?:\s|$)/,
     altMarker: /^([a-d])\)(?:\s|$)/,
   });
-  const raws = assembleQuestions(pages, flows, unicampSpec);
-  const figurePages = new Map(pages.map((page) => [page.number, page]));
+  const raws = assembleQuestions(content, flows, unicampSpec);
+  const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 72) continue;
@@ -79,7 +94,7 @@ export function extractUnicamp(
       altRe: /^([a-d])\)(?:\s+|$)/,
       expectedAlternatives: 4,
       softHyphen: true,
-      figures: { images: raw.slices.flatMap((slice) => slice.images), pages: figurePages },
+      figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const g = gabarito.get(raw.number);
     out.push({
@@ -128,7 +143,7 @@ export function unicampSource(
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
       const key = parseUnicampGabarito(pdfToText(gab));
       const questions = extractUnicamp(file, key);
-      if (year === 2026 && (questions.length !== 72 || key.size !== 72)) {
+      if ((year === 2022 || year === 2026) && (questions.length !== 72 || key.size !== 72)) {
         throw new Error(
           `UNICAMP ${year}: ${questions.length}/72 questões, ${key.size}/72 respostas`,
         );

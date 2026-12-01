@@ -76,7 +76,7 @@ export function classifyVestibular(input: {
   return {
     subject: c.subject,
     topics: c.topics,
-    confidence: c.confidence,
+    confidence: c.subjectConfidence,
     how: 'palavras-chave',
   };
 }

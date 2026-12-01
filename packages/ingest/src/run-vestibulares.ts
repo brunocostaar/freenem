@@ -22,9 +22,9 @@ export interface RunOptions {
 type Kind = 'fuvest' | 'ufrgs' | 'unicamp' | 'vestibulares';
 
 const ARCHIVE_YEARS = {
-  fuvest: [2011, 2012, 2013, 2019, 2020, 2022, 2026],
+  fuvest: FUVEST_YEARS.filter((year) => year < 2023 || year > 2025),
   ufrgs: [2022, 2023],
-  unicamp: [2026],
+  unicamp: [2022, 2026],
 };
 
 async function existingQuestions() {

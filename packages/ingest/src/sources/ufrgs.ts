@@ -198,7 +198,7 @@ export function extractUfrgs(
     const built = buildQuestion(file, raw, {
       altRe: /^\(([A-E])\)\s*/,
       expectedAlternatives: 5,
-      figures: { images: raw.slices.flatMap((slice) => slice.images), pages: figurePages },
+      figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const lang = subject === 'Inglês' ? 'ingles' : subject === 'Espanhol' ? 'espanhol' : undefined;
     out.push({
