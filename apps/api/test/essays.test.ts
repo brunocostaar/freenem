@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { db, schema } from '../src/db/index.js';
 import { setCorrectorForTests } from '../src/modules/essays/active.js';
@@ -13,6 +13,7 @@ const BODY = `A mobilidade urbana é um dos principais desafios das grandes cida
 Nesse sentido, os congestionamentos reduzem a produtividade e aumentam a poluição, prejudicando sobretudo a população da periferia, que gasta horas no trajeto diário. Portanto, é necessário repensar a cidade.
 
 Diante disso, cabe ao poder público investir em corredores de ônibus e em ciclovias por meio de parcerias com o setor privado, a fim de reduzir o tempo de deslocamento e as emissões de poluentes.`;
+const SUPPORTING_TEXTS = `- texto motivador de teste\n\n${BODY}`;
 
 describe('essays API', () => {
   let app: FastifyInstance;
@@ -47,7 +48,7 @@ describe('essays API', () => {
         title: `Tema de teste ${randomUUID()}: mobilidade urbana sustentável nas cidades`,
         year: 2099,
         description: 'Tema de teste',
-        supportingTexts: '- texto motivador de teste',
+        supportingTexts: SUPPORTING_TEXTS,
       })
       .returning();
     themeId = t!.id;
@@ -166,6 +167,28 @@ describe('essays API', () => {
 
     const again = await correct(user, id);
     expect(again.statusCode).toBe(409);
+  });
+
+  it('envia os textos motivadores do tema ao corretor e aplica a nota zero por cópia', async () => {
+    await clearCorrections(user);
+    const mock = new MockCorrector();
+    const grade = vi.fn<EssayCorrector['correct']>(async (input) => ({
+      raw: { ...mock.score(input), zeroReason: 'copia_motivadores' },
+      model: 'test',
+      inputTokens: null,
+      outputTokens: null,
+    }));
+    setCorrectorForTests({ isDemo: false, correct: grade });
+
+    const res = await correct(user, await draft(user));
+    expect(grade).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ supportingTexts: SUPPORTING_TEXTS, text: BODY }),
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({
+      totalScore: 0,
+      correction: { zeroReason: 'copia_motivadores' },
+    });
   });
 
   it('admin corrige sem limite diário', async () => {

@@ -7,7 +7,7 @@ let cached: EssayCorrector | null = null;
 
 /**
  * Corretor ativo: DeepSeek se houver DEEPSEEK_API_KEY, senão Claude se houver ANTHROPIC_API_KEY,
- * senão o mock de demonstração.
+ * senão o mock de demonstração, quando habilitado explicitamente.
  */
 export function getCorrector(): EssayCorrector {
   if (override) return override;
@@ -15,7 +15,14 @@ export function getCorrector(): EssayCorrector {
     ? new DeepSeekCorrector(env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL, env.DEEPSEEK_BASE_URL)
     : env.ANTHROPIC_API_KEY
       ? new ClaudeCorrector(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL, env.ANTHROPIC_EFFORT)
-      : new MockCorrector();
+      : env.ESSAY_DEMO_MODE
+        ? new MockCorrector()
+        : null;
+  if (!cached) {
+    throw new Error(
+      'Configure DEEPSEEK_API_KEY ou ANTHROPIC_API_KEY para corrigir redações, ou defina ESSAY_DEMO_MODE=true para usar a demonstração.',
+    );
+  }
   return cached;
 }
 

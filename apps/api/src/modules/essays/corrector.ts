@@ -5,6 +5,7 @@ import { OUTPUT_JSON_SCHEMA, SYSTEM_PROMPT, buildUserMessage } from './prompt.js
 export interface CorrectorInput {
   /** título do tema (do nosso banco) */
   theme: string;
+  supportingTexts: string | null;
   /** texto JÁ sanitizado */
   text: string;
 }
