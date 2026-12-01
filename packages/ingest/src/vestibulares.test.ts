@@ -260,6 +260,37 @@ CORRESPONDÊNCIA`;
     expect(questions[2]?.statement).toBe('A migração tem alcance global.');
     expect(questions[2]?.alternatives[0]?.text).toBe('A primeira alternativa continua à direita.');
   });
+
+  it('não confunde o rodapé do caderno reserva com texto de largura total', () => {
+    const marker = (text: string, left: number, top: number): T => ({
+      text,
+      left,
+      top,
+      width: 9,
+      bold: true,
+      font: 2,
+    });
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          marker('01', 55, 40),
+          ...col(34, 65, ['Enunciado da primeira questão.', ...alts5('Q1')]),
+          marker('02', 316, 40),
+          ...col(312, 65, ['Enunciado da segunda questão.', 'Segunda linha.', ...alts5('Q2')]),
+          marker('03', 55, 620),
+          ...col(34, 645, ['Enunciado da última questão.', 'Escolha uma alternativa.']),
+          ...col(312, 622, alts5('Q3')),
+          { top: 780, left: 270, width: 73, text: 'PAG 02/26 V' },
+          { top: 794, left: 269, width: 75, text: 'Caderno Reserva' },
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions[2]?.alternatives.map((choice) => choice.text)).toEqual(
+      ['A', 'B', 'C', 'D', 'E'].map((letter) => `Q3 alternativa ${letter}`),
+    );
+  });
 });
 
 describe('UNICAMP', () => {

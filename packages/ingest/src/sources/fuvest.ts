@@ -1,6 +1,6 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
-import { readPdf, type PdfPage } from '../pdf/layout.js';
+import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
@@ -117,18 +117,22 @@ export const fuvestSpec: FlowSpec = {
   },
 };
 
-const isJunk = (l: { text: string }) =>
-  /^(?:Concurso Vestibular FUVEST|PAG\s+\d+\s*\/\s*\d+\s+[A-Z0-9]+$)/i.test(l.text);
+const isJunk = (l: PdfLine, page: PdfPage) =>
+  /^Concurso Vestibular FUVEST/i.test(l.text) ||
+  (l.top > page.height * 0.9 &&
+    (/^(?:PAG\s+\d+\s*\/\s*\d+(?:\s+[A-Z0-9]+)?|Caderno Reserva)$/i.test(l.text) ||
+      (Math.abs(l.left - page.width / 2) < 10 && l.width <= 5 && /^[A-Z]$/i.test(l.text))));
 const alternative = /^\(?([A-E])\)\s*/i;
 
-function spansGutterBelow(page: PdfPage, top: number): boolean {
+function spansGutterBelow(page: PdfPage, top: number, opts: FlowOptions): boolean {
   const center = page.width / 2;
   const nearGutter = page.lines.filter(
     (l) =>
       l.top > top &&
       l.left < center + 24 &&
       l.left + l.width > center - 24 &&
-      l.size > 0 &&
+      l.top + l.height <= page.height - opts.bottomMargin &&
+      !opts.isJunk?.(l, page) &&
       l.color.toLowerCase() !== '#ffffff',
   );
   const crossings: number[] = [];
@@ -173,14 +177,7 @@ export function extractFuvest(
     topMargin: 30,
     bottomMargin: 20,
     columnBands: !archived,
-    isJunk: (line, page) =>
-      isJunk(line) ||
-      (archived &&
-        (line.size === 0 ||
-          (line.top > page.height - 40 &&
-            Math.abs(line.left - page.width / 2) < 10 &&
-            line.width <= 5 &&
-            /^[A-Z]$/.test(line.text)))),
+    isJunk: (line, page) => isJunk(line, page) || (archived && line.size === 0),
     keepWhite: whiteMarkers
       ? (line) => line.bold && line.width <= 12 && /^\d{2}$/.test(line.text)
       : undefined,
@@ -230,7 +227,7 @@ export function extractFuvest(
         continue;
       const tailTop = rows[tail]!.line.top;
       const rightRows = rows.slice(right);
-      if (spansGutterBelow(page, tailTop)) {
+      if (spansGutterBelow(page, tailTop, flowOptions)) {
         const fullWidthTail = flowLines(
           [{ ...page, lines: page.lines.filter((l) => l.top >= tailTop) }],
           { ...flowOptions, singleColumn: true },
@@ -244,12 +241,27 @@ export function extractFuvest(
         );
         continue;
       }
+      const rightChoices = rightRows.flatMap(({ line }, index) => {
+        const letter = alternative.exec(line.text)?.[1]?.toUpperCase();
+        return letter ? [{ letter, index, top: line.top }] : [];
+      });
+      const tailChoices = rightChoices.findIndex(
+        ({ top }, i) =>
+          Math.abs(top - tailTop) <= 4 &&
+          rightChoices[i - 1]?.letter === 'E' &&
+          rightChoices
+            .slice(i)
+            .map(({ letter }) => letter)
+            .join('') === 'ABCDE',
+      );
+      const split = rightChoices[tailChoices]?.index ?? rightRows.length;
       flows.splice(
         start,
         rows.length,
         ...rows.slice(0, tail),
-        ...rightRows,
+        ...rightRows.slice(0, split),
         ...rows.slice(tail, right),
+        ...rightRows.slice(split),
       );
     }
     flows.forEach((flow, seq) => (flow.seq = seq));
