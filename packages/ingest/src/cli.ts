@@ -27,7 +27,9 @@ Comandos (via scripts do pacote):
   import:ufu [--year 2026]                        Rascunhos da UFU 2026-2 (tipo 1)
   import:vestibulares [--archive] [--dry-run]       --archive: somente edições novas, com deduplicação
                                                     Opções comuns: --dry-run (não grava no banco)
-  classify:llm  [--limit 200] [--status draft]      Classifica matéria/assunto com a API da Anthropic
+  classify:llm  --measure <relatório.json>         Mede concordância em 100 questões publicadas
+  classify:llm  --apply <relatório.json> [--limit 200]
+                                                    Recupera classificação de rascunhos íntegros
   quality:report [--dry-run]                        Checa qualidade das questões; rebaixa suspeitas publicadas para draft
   review:auto   [--dry-run] [--institution <slug>]
                                                     Publica rascunhos íntegros (regras determinísticas, sem LLM)
@@ -119,7 +121,8 @@ try {
       const { classifyWithLlm } = await import('./classify-llm.js');
       await classifyWithLlm({
         limit: Number(arg('limit') ?? 200),
-        status: (arg('status') as 'draft' | 'reviewed' | 'published' | undefined) ?? 'draft',
+        measure: arg('measure'),
+        agreement: arg('apply'),
       });
       break;
     }

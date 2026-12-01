@@ -24,8 +24,14 @@ pnpm --filter @freenem/ingest run import:enem --years 2022,2023
 - **Classificação** (`src/classify.ts`): matéria (restrita à área do ENEM; inglês/espanhol vêm do dataset) e
   1–2 assuntos da taxonomia por palavras-chave (`src/keywords.ts`). Questões com evidência fraca, imagem
   quebrada, alternativas incompletas ou sem gabarito ficam `draft` (fila de revisão em `/admin/revisao`).
-- `classify:llm` (opcional, exige `ANTHROPIC_API_KEY`) refina matéria/assuntos com a API da Anthropic,
-  sem publicar nada.
+- `classify:llm` fica desativado sem `ANTHROPIC_API_KEY`. Antes de usar em lote, rode em um banco
+  local `pnpm --filter @freenem/ingest run classify:llm --measure ~/llm-agreement.json`. Esse modo não
+  grava no banco: mede concordância da matéria em 100 questões publicadas com matéria conhecida e sem
+  imagens, incluindo a concordância entre as respostas que passaram pelos filtros. Inspecione o
+  relatório antes de autorizar o lote com `pnpm --filter @freenem/ingest run classify:llm --apply
+~/llm-agreement.json --limit 200`. O lote só remove avisos de classificação de rascunhos sem outro
+  bloqueio, com matéria e assuntos válidos, confiança ≥ 0,9 e todos os critérios de integridade
+  satisfeitos. Não publica: valide com `pnpm ingest:review --dry-run`.
 
 ## ENEM — parâmetros TRI
 
