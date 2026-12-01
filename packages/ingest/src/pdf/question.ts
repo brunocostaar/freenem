@@ -130,7 +130,7 @@ const MATH_ENCODING_ARTIFACTS =
   /[\u0372-\u0379\p{Script=Syriac}\p{Script=Oriya}\p{Script=Malayalam}\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u;
 
 export const EMPHASIS_REFERENCE =
-  /\b(?:termos?|express[ãõ][oe]s?|palavras?|trechos?|segmentos?|elementos?|verbos?)\s+(?:em (?:destaque|negrito|itálico)|destacad[oa]s?|grif[aá]d[oa]s?|sublinhad[oa]s?)\b/i;
+  /\b(?:em\s+(?:destaque|negrito|it[aá]lico|caixa alta)|destacad[oa]s?|grifad[oa]s?|sublinhad[oa]s?|realçad[oa]s?|negritad[oa]s?)\b/i;
 
 const needsFigure = (text: string) =>
   FIGURE_CUE.test(text.replace(/figuras? de (linguagem|palavra|pensamento|sintaxe)/gi, ''));

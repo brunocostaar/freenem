@@ -49,9 +49,14 @@ describe('UECE', () => {
   });
 
   it('vincula os textos e não mistura alternativas ou gabaritos nos limites das seções', () => {
+    const statements: Record<number, string> = {
+      3: 'Considere os conectores destacados nos itens a seguir.',
+      5: 'Os termos destacados denotam uma figura de linguagem.',
+      7: 'Assinale o sentido do conectivo destacado no enunciado.',
+    };
     const questions = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, i) => [
-        `${String(from + i).padStart(2, '0')}. ${from + i === 5 ? 'Os termos destacados denotam uma figura de linguagem.' : 'Enunciado da questão.'}`,
+        `${String(from + i).padStart(2, '0')}. ${statements[from + i] ?? 'Enunciado da questão.'}`,
         'A) Primeira',
         'B) Segunda',
         'C) Terceira',
@@ -106,7 +111,11 @@ describe('UECE', () => {
       parsePdfXml(pdfXml(pages)),
     );
     expect(result).toHaveLength(101);
-    expect(result[4]?.warnings).toContain('destaque tipográfico necessário não preservado');
+    for (const number of [3, 5, 7]) {
+      expect(result[number - 1]?.warnings).toContain(
+        'destaque tipográfico necessário não preservado',
+      );
+    }
     expect(result[5]?.alternatives.at(-1)?.text).toBe('Última');
     expect(result[6]?.statement).toContain('Segunda referência.');
     expect(result[6]?.statement).not.toContain('Primeira referência.');
