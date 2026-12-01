@@ -216,6 +216,7 @@ export function extractPplDay(
   const contentPages = pages.filter(
     (p) => !p.lines.some((l) => /\b4\s*[°ºª]?\s*capa\b/i.test(l.text)),
   );
+  const figurePages = new Map(contentPages.map((page) => [page.number, page]));
   const flows = flowLines(contentPages, {
     topMargin: layout.digital ? 0 : 20,
     bottomMargin: 36,
@@ -234,10 +235,14 @@ export function extractPplDay(
       questionStart,
       accept: (n, last) => (last === 0 ? n === first : n > last && n <= last + 3),
     };
-    return assembleQuestions(contentPages, part, spec).map((raw) => ({
+    return assembleQuestions(contentPages, part, spec, flows).map((raw) => ({
       number: raw.number,
       language,
-      built: buildQuestion(file, raw, { altRe: /^\(([A-E])\)\s*/, expectedAlternatives: 5 }),
+      built: buildQuestion(file, raw, {
+        altRe: /^\(([A-E])\)\s*/,
+        expectedAlternatives: 5,
+        inepFigures: { images: raw.images, pages: figurePages },
+      }),
     }));
   };
   const headerIdx = (lang: 'ingles' | 'espanhol') =>

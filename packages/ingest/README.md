@@ -59,6 +59,8 @@ pnpm --filter @freenem/ingest run import:enem-inep --application regular --years
   O relatório por questão nova fica em `.cache/enem-inep-report.csv`.
 - Cadernos incompletos, questões anuladas ou sem as cinco alternativas identificadas não entram. Questões com avisos de qualidade
   que impedem publicação ficam em `draft`. Questões já existentes não são alteradas. A importação não grava parâmetros TRI.
+- Figuras do INEP são recortadas pelas coordenadas das imagens no PDF, sem usar páginas, colunas ou enunciados como substitutos.
+  Figuras sem limites confiáveis (incluindo vetores não identificados) e fórmulas possivelmente incompletas exigem revisão manual.
 - Fora do manifesto: PPL 2010 e 2021 (extração incompleta ou texto ilegível), terceira aplicação de 2014 (texto corrompido),
   segunda aplicação de 2016, dia 1 (questão não extraída) e digital 2020 (extração incompleta).
 

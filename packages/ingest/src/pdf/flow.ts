@@ -184,6 +184,7 @@ export interface RawQuestion {
   context: FlowLine[];
   lines: FlowLine[];
   slices: Slice[];
+  images: PdfImage[];
 }
 
 function sliceOf(
@@ -240,11 +241,14 @@ function ownerOfImages(
   pages: PdfPage[],
   flows: FlowLine[],
   blockOf: Map<FlowLine, Block>,
+  figureFlow?: FlowLine[],
 ): Map<Block, PdfImage[]> {
   const res = new Map<Block, PdfImage[]>();
   for (const page of pages) {
     const cb = colBounds(page);
-    const here = flows.filter((f) => f.line.page === page.number && blockOf.has(f));
+    const here = (figureFlow ?? flows).filter(
+      (f) => f.line.page === page.number && (figureFlow || blockOf.has(f)),
+    );
     for (const img of page.images) {
       if (img.width * img.height < 900) continue;
       const cx = img.left + img.width / 2;
@@ -259,12 +263,12 @@ function ownerOfImages(
           f.col === 2 ||
           f.col === (cx < page.width * 0.5 ? 0 : 1),
       );
-      const cy = img.top + img.height / 2;
+      const cy = figureFlow ? img.top : img.top + img.height / 2;
       const above = same
-        .filter((f) => f.line.top + f.line.height <= cy + 2)
+        .filter((f) => (figureFlow ? f.line.top : f.line.top + f.line.height) <= cy + 2)
         .sort((a, b) => b.line.top - a.line.top)[0];
       const below = same.filter((f) => f.line.top > cy).sort((a, b) => a.line.top - b.line.top)[0];
-      const pick = above ?? below;
+      const pick = figureFlow ? above : (above ?? below);
       const block = pick ? blockOf.get(pick) : undefined;
       if (block) res.set(block, [...(res.get(block) ?? []), img]);
     }
@@ -276,6 +280,7 @@ export function assembleQuestions(
   pages: PdfPage[],
   flows: FlowLine[],
   spec: FlowSpec,
+  figureFlow?: FlowLine[],
 ): RawQuestion[] {
   const accept = spec.accept ?? ((n: number, last: number) => n > last && n <= last + 3);
   const blocks: Block[] = [];
@@ -308,7 +313,7 @@ export function assembleQuestions(
     blockOf.set(f, cur);
   }
 
-  const images = ownerOfImages(pages, flows, blockOf);
+  const images = ownerOfImages(pages, flows, blockOf, figureFlow);
   const pageMap = new Map(pages.map((p) => [p.number, p]));
   const ctxBlocks = blocks.filter((b) => b.kind === 'ctx');
   const out: RawQuestion[] = [];
@@ -326,6 +331,7 @@ export function assembleQuestions(
       context: ctxLines,
       lines: b.lines,
       slices,
+      images: [...ctxs.flatMap((c) => images.get(c) ?? []), ...(images.get(b) ?? [])],
     });
   }
   return out;

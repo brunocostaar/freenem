@@ -24,11 +24,13 @@
     "@anthropic-ai/sdk": "^1.3.0",
     "@freenem/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
+    "pngjs": "^7.0.0",
     "postgres": "^3.4.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vitest": "^5.0.5"

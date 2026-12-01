@@ -1,4 +1,5 @@
 import type { Letter } from '../index.js';
+import { renderInepFigures } from './inep-figures.js';
 import {
   cropPng,
   joinParagraphs,
@@ -7,6 +8,7 @@ import {
   type Box,
   type PdfImage,
   type PdfLine,
+  type PdfPage,
 } from './layout.js';
 
 /** Trecho contíguo de uma questão numa coluna de uma página. */
@@ -125,6 +127,19 @@ const FIGURE_CUE =
   /\b(figura|figuras|gr[aá]fico|gr[aá]ficos|tabela|tabelas|mapa|mapas|charge|tirinha|tirinhas|ilustra[cç][aã]o|esquema|diagrama|infogr[aá]fico|cartum|histograma|fluxograma|organograma)\b/i;
 const MATH_GLYPHS = /[√∑∫∞≤≥≠≈±×÷∆Δπθλμωαβγ→⇌⇄]|⁄/;
 
+const needsFigure = (text: string) =>
+  FIGURE_CUE.test(text.replace(/figuras? de (linguagem|palavra|pensamento|sintaxe)/gi, ''));
+
+function hasFormula(slices: Slice[], text: string): boolean {
+  if (MATH_GLYPHS.test(text)) return true;
+  const lines = slices.flatMap((s) => s.lines);
+  const body = bodySize(lines);
+  return (
+    lines.filter((l) => !l.bold && body > 0 && l.size <= body - 2.5 && l.text.length <= 3).length >=
+    2
+  );
+}
+
 export interface FigureInfo {
   /** recortes (em ordem de leitura) */
   boxes: { page: number; box: Box }[];
@@ -209,11 +224,7 @@ export function detectFigures(
   }
 
   // 3) fórmulas
-  const allText = [stemText, ...altTexts].join('\n');
-  const sup = slices
-    .flatMap((s) => s.lines)
-    .filter((l) => !l.bold && body > 0 && l.size <= body - 2.5 && l.text.length <= 3).length;
-  const mathy = MATH_GLYPHS.test(allText) || sup >= 2;
+  const mathy = hasFormula(slices, [stemText, ...altTexts].join('\n'));
   const emptyAlt = altTexts.some((t) => !t.trim());
   if (mathy || emptyAlt) {
     info.boxes = whole();
@@ -227,10 +238,7 @@ export function detectFigures(
   }
 
   // 5) na dúvida
-  if (
-    info.boxes.length === 0 &&
-    FIGURE_CUE.test(stemText.replace(/figuras? de (linguagem|palavra|pensamento|sintaxe)/gi, ''))
-  ) {
+  if (info.boxes.length === 0 && needsFigure(stemText)) {
     // recorta só a parte do enunciado (até a primeira alternativa), por trecho
     const stemBoxes: { page: number; box: Box }[] = [];
     for (const s of slices) {
@@ -279,7 +287,12 @@ export interface BuiltQuestion {
 export function buildQuestion(
   file: string,
   raw: { context: { line: PdfLine }[]; lines: { line: PdfLine }[]; slices: Slice[] },
-  opts: { altRe: RegExp; expectedAlternatives: number; softHyphen?: boolean },
+  opts: {
+    altRe: RegExp;
+    expectedAlternatives: number;
+    softHyphen?: boolean;
+    inepFigures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage> };
+  },
 ): BuiltQuestion {
   const qLines = normalizeGrid(
     raw.lines.map((f) => f.line),
@@ -301,6 +314,25 @@ export function buildQuestion(
     );
   }
   const stemPlain = stemLines.map((l) => l.text).join(' ');
+  if (opts.inepFigures) {
+    const { images, warnings: imageWarnings } = renderInepFigures(
+      file,
+      opts.inepFigures.images,
+      opts.inepFigures.pages,
+      needsFigure(stemPlain) ||
+        /\b(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)\b/i.test(
+          stemPlain,
+        ),
+    );
+    if (hasFormula(raw.slices, [stemPlain, ...alts.map((a) => a.text)].join('\n')))
+      warnings.push('fórmula/símbolos: representação pode estar incompleta');
+    return {
+      statement: stemMarkdown(stemLines, new Set(), opts),
+      alternatives: alts,
+      images,
+      warnings: [...warnings, ...imageWarnings],
+    };
+  }
   const fig = detectFigures(
     raw.slices,
     { stem: stemLines, alts: split.alts },
