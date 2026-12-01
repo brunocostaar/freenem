@@ -1,5 +1,4 @@
-import { createHash, X509Certificate } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { X509Certificate } from 'node:crypto';
 import https from 'node:https';
 import { rootCertificates } from 'node:tls';
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
@@ -7,7 +6,6 @@ import { assembleQuestions, flowLines } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
-import { recoverUfmg2025 } from './ufmg-2025-transcriptions.js';
 
 const BASE = 'https://backend.copeve.ufmg.br/uploads/';
 const INTERMEDIATE = 'https://secure.globalsign.com/cacert/gsrsaovsslca2018.crt';
@@ -175,12 +173,7 @@ export function ufmgSource(year: number): Source {
         copeveDownload,
       );
       const file = await fetchPdf(exam.sourceUrl!, `ufmg-${year}-caderno1.pdf`, copeveDownload);
-      const booklet = createHash('sha256')
-        .update(await readFile(file))
-        .digest('hex');
-      return extractUfmg(file, parseUfmgGabarito(pdfToText(key))).map((question) =>
-        recoverUfmg2025(booklet, question),
-      );
+      return extractUfmg(file, parseUfmgGabarito(pdfToText(key)));
     },
   };
 }
