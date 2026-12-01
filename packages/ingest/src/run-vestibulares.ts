@@ -82,6 +82,15 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
 
 /** Executa um ou todos os importadores de vestibular e imprime o resumo + caminho do relatório. */
 export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> {
+  if (
+    o.archive &&
+    (o.pdf || o.pdf2 || o.gabarito || o.version) &&
+    (kind === 'vestibulares' || o.years?.length !== 1 || !Number.isInteger(o.years[0]))
+  ) {
+    throw new Error(
+      '--archive com arquivos personalizados exige exatamente um ano e um importador específico',
+    );
+  }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
     kind === 'vestibulares' ? ['fuvest', 'ufrgs', 'unicamp'] : [kind];
   const csv: string[] = [];
