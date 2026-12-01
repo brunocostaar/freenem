@@ -30,6 +30,10 @@ export const envSchema = z
     ANTHROPIC_API_KEY: optionalString,
     ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
     ANTHROPIC_EFFORT: z.enum(['low', 'medium', 'high']).default('low'),
+    ESSAY_DEMO_MODE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
     STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
     STORAGE_DIR: z.string().default('./storage'),
     R2_ACCOUNT_ID: optionalString,

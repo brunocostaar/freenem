@@ -274,6 +274,7 @@ export async function correctEssay(user: EssayUser, id: string): Promise<EssayRe
   try {
     const result = await runCorrectionPipeline(getCorrector(), {
       theme: row.theme.title,
+      supportingTexts: row.theme.supportingTexts,
       text: row.essay.text,
     });
     const { correction } = result;

@@ -1,6 +1,14 @@
 import { buildApp } from './app.js';
 import { sql } from './db/index.js';
 import { env } from './env.js';
+import { getCorrector } from './modules/essays/active.js';
+
+try {
+  getCorrector();
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+}
 
 const app = await buildApp();
 
