@@ -523,6 +523,18 @@ export const institutionsSeed = [
     websiteUrl: 'https://www.cops.uel.br',
   },
   {
+    slug: 'ufsm',
+    name: 'UFSM',
+    fullName: 'Universidade Federal de Santa Maria',
+    websiteUrl: 'https://www.ufsm.br',
+  },
+  {
+    slug: 'ufu',
+    name: 'UFU',
+    fullName: 'Universidade Federal de Uberlândia',
+    websiteUrl: 'https://www.portalselecao.ufu.br',
+  },
+  {
     slug: 'upe',
     name: 'UPE',
     fullName: 'Universidade de Pernambuco',

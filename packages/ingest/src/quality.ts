@@ -35,6 +35,7 @@ export const EXPECTED_ALTERNATIVES: Record<string, number> = {
   uece: 4,
   uerj: 4,
   ufmg: 4,
+  ufu: 4,
 };
 
 export const expectedAlternativesOf = (institutionSlug: string | null | undefined): number =>

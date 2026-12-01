@@ -84,6 +84,8 @@ pnpm --filter @freenem/ingest run import:ufpr --archive        # etapa objetiva,
 pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)
 pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1); sem itens com mais de uma resposta aceita
 pnpm --filter @freenem/ingest run import:uel --archive         # Conhecimentos Gerais 2026–2027; inglês e espanhol
+pnpm --filter @freenem/ingest run import:ufsm --archive        # Vestibular 2025, provas 1, 2 e 3
+pnpm --filter @freenem/ingest run import:ufu --archive         # Vestibular 2026-2, caderno tipo 1 e francês
 # arquivos manuais (site bloqueou o download etc.):
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2026 --pdf prova.pdf --gabarito gab.pdf --version V1
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2027 --pdf dia1.pdf --pdf2 dia2-ingles.pdf --gabarito gabaritos.html

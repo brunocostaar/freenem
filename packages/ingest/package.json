@@ -21,6 +21,8 @@
     "import:unesp": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts unesp",
     "import:upe": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts upe",
     "import:uel": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts uel",
+    "import:ufsm": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufsm",
+    "import:ufu": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufu",
     "import:vestibulares": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts vestibulares",
     "classify:llm": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts classify-llm",
     "quality:report": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts quality",
