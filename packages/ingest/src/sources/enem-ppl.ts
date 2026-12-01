@@ -355,9 +355,10 @@ export function inepSource(edition: InepEdition): Source {
           digital: application === 'digital',
           language: booklet.language,
         });
-        questions.push(
-          ...(i === 0 ? extracted : extracted.filter((q) => q.language === booklet.language)),
-        );
+        for (const question of extracted) {
+          if (i === 0 || question.language === booklet.language)
+            questions.push({ ...question, sourceUrl: booklet.prova });
+        }
       }
       return questions;
     },

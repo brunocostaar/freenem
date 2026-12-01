@@ -210,7 +210,7 @@ export async function importVestibular(
         statement: q.statement,
         imageUrls,
         sourceName: ex.attribution ?? `${ex.label} — prova oficial`,
-        sourceUrl: ex.sourceUrl ?? null,
+        sourceUrl: q.sourceUrl ?? ex.sourceUrl ?? null,
         sourceLicense: ex.license ?? VESTIBULAR_LICENSE,
         externalId,
         importWarnings: q.warnings ?? [],

@@ -36,6 +36,7 @@ export interface ExamRef {
 
 export interface ExtractedQuestion {
   number: number;
+  sourceUrl?: string;
   statement: string;
   alternatives: { letter: Letter; text: string }[];
   correctLetter?: Letter;
