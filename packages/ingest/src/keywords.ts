@@ -12,6 +12,10 @@
  */
 
 export const SUBJECT_KEYWORDS: Record<string, string> = {
+  Matemática:
+    '!deltaedro, !poliedro, !triangulos equilateros, !triangulo retangulo, !hipotenusa, !cateto, ' +
+    '!paralelepipedo, !bissetriz, !progressao aritmetica, !progressao geometrica, !funcao quadratica, ' +
+    '!circunferencia inscrita, !poligono convexo, !angulos internos, !raizes da equacao, !equacao da reta',
   Física:
     '!velocidade, !aceleracao, !newton, !joule$, !watt, !quilowatt, !ampere, !volt$, !ohm$, !hertz, !decibel, !forca$, ' +
     'energia cinetica, energia potencial, energia eletrica, energia mecanica, energia solar, energia eolica, usina, hidreletrica, ' +

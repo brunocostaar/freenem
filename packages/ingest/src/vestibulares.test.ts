@@ -5,11 +5,11 @@ import { assembleQuestions, flowLines } from './pdf/flow.js';
 import { col, pageXml, pdfXml, type T } from './pdf/fixtures.js';
 import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
-import { splitAlternatives } from './pdf/question.js';
+import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
 import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
-import { extractUnicamp, parseUnicampGabarito } from './sources/unicamp.js';
+import { extractUnicamp, parseUnicampGabarito, unicampSource } from './sources/unicamp.js';
 
 const L = (letter: string, text: string) => `(${letter}) ${text}`;
 const ucol = (left: number, top: number, texts: string[]) => col(left, top, texts, 12, 200);
@@ -99,9 +99,56 @@ describe('splitAlternatives', () => {
     expect(r.stem).toHaveLength(2);
     expect(r.alts.map((a) => a.letter)).toEqual(['A', 'B', 'C', 'D', 'E']);
   });
+
+  it('mantém fórmulas com glifos de codificação incorreta em revisão', () => {
+    const stem = 'No triângulo retângulo ܣܤܥ, a hipotenusa mede ͳʹܿ݉.';
+    const lines = [stem, ...alts5('Q')].map((text, i) => ({ line: ln(text, 50 + i * 12) }));
+    const q = buildQuestion(
+      'x.pdf',
+      { context: [], lines, slices: [] },
+      {
+        altRe: /^\(([A-E])\)\s*/,
+        expectedAlternatives: 5,
+        figures: { images: [], pages: new Map() },
+      },
+    );
+    expect(q.warnings).toContain('fórmula/símbolos: representação pode estar incompleta');
+  });
 });
 
 describe('FUVEST', () => {
+  it('decodifica só alternativas inteiras isoladas no caderno legado', () => {
+    const stem = 'Um polígono convexo tem seis lados. Qual é a soma das medidas pedidas?';
+    const choices = ['a) ͵ͳͷ', 'b) ͵ʹͲ', 'c) ͵ʹͷ', 'd) ͵͵Ͳ', 'e) ͵͵ͷ'];
+    const key: Gabarito = new Map([
+      [1, 'B'],
+      [2, 'E'],
+    ]);
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { top: 40, left: 34, text: '01', bold: true, font: 1, width: 15 },
+          ...col(34, 70, [stem, ...choices]),
+          { top: 260, left: 34, text: '02', bold: true, font: 1, width: 15 },
+          ...col(34, 290, [stem, ...choices.slice(0, 4), 'e) ͷ', '͵']),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', key, pages, true, true);
+    expect(questions[0]?.alternatives.map((a) => a.text)).toEqual([
+      '315',
+      '320',
+      '325',
+      '330',
+      '335',
+    ]);
+    expect(questions[0]?.warnings).toEqual([]);
+    expect(questions[1]?.warnings).toContain(
+      'fórmula/símbolos: representação pode estar incompleta',
+    );
+  });
+
   const gabText = `
       PROVA DE CONHECIMENTOS GERAIS
       GABARITO
@@ -263,6 +310,24 @@ CORRESPONDÊNCIA`;
     expect(questions[2]?.alternatives[0]?.text).toBe('A primeira alternativa continua à direita.');
   });
 
+  it('mantém em revisão a questão cuja última alternativa recebe texto de um bloco anterior', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { top: 100, left: 315, text: 'Célula direita da tabela anterior.' },
+          { top: 300, left: 34, text: '01', bold: true, font: 1, width: 15 },
+          ...col(34, 320, ['Enunciado da primeira questão.', ...alts5('Q1')]),
+          { top: 300, left: 315, text: '02', bold: true, font: 1, width: 15 },
+          ...col(315, 320, ['Enunciado da segunda questão.', ...alts5('Q2')]),
+        ]),
+      ]),
+    );
+    const [question] = extractFuvest('x.pdf', gab, pages, true);
+    expect(question?.alternatives.at(-1)?.text).toContain('Célula direita');
+    expect(question?.warnings).toContain('ordem de leitura: trecho anterior ao enunciado');
+  });
+
   it('não confunde o rodapé do caderno reserva com texto de largura total', () => {
     const marker = (text: string, left: number, top: number): T => ({
       text,
@@ -296,6 +361,58 @@ CORRESPONDÊNCIA`;
 });
 
 describe('UNICAMP', () => {
+  it('cadastra o caderno Q/Y de 2017 com 90 questões', async () => {
+    const [exam] = await unicampSource({ year: 2017 }).listExams();
+    expect(exam).toMatchObject({
+      sourceUrl: expect.stringMatching(/\/f12017QY\.pdf$/),
+      gabaritoUrl: expect.stringMatching(/\/gabarito2017\.pdf$/),
+      expectedQuestions: 90,
+    });
+  });
+  it('lê as questões 73–90 em cadernos antigos de duas colunas fixas', () => {
+    const key = parseUnicampGabarito('PROVAS Q e X\n89 A 90 D\n\fPROVAS R e W\n89 B 90 B', 90);
+    expect([...key]).toEqual([
+      [89, 'A'],
+      [90, 'D'],
+    ]);
+    const pages = parsePdfXml(
+      pdfXml([
+        ...Array.from({ length: 88 }, (_, i) =>
+          pageXml(i + 1, [{ top: 50, left: 34, bold: true, text: `QUESTÃO ${i + 1}` }]),
+        ),
+        pageXml(89, [
+          { top: 60, left: 309, bold: true, text: 'QUESTÃO 90' },
+          ...col(309, 78, [
+            'Enunciado direito.',
+            'Primeira linha.',
+            'Segunda linha.',
+            'a) A',
+            'b) B',
+            'c) C',
+            'd) D',
+            'Fim direito.',
+          ]),
+          { top: 170, left: 34, bold: true, text: 'QUESTÃO 89' },
+          { top: 188, left: 34, width: 290, text: 'Enunciado esquerdo que toca o vão.' },
+          ...col(34, 212, ['a) A', 'b) B', 'c) C', 'd) D']),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp('x.pdf', key, pages, { questions: 90, columnBands: false });
+    expect(
+      questions
+        .slice(-2)
+        .map(({ number, correctLetter, alternatives }) => [
+          number,
+          correctLetter,
+          alternatives.length,
+        ]),
+    ).toEqual([
+      [89, 'A', 4],
+      [90, 'D', 4],
+    ]);
+  });
+
   it('usa somente o caderno Q quando o PDF contém vários gabaritos', () => {
     expect([
       ...parseUnicampGabarito('PROVAS Q e X\n01 B\n02 *\n\fPROVAS R e W\n01 C\n02 D'),
@@ -422,7 +539,7 @@ describe('UNICAMP', () => {
             { top: 650, left: 309, bold: true, text: 'QUESTÃO 2' },
             ...col(309, 680, ['As fotos mostram opções de resposta.']),
           ],
-          [[28, 449, 118, 36]],
+          [[28, 449, 118, 46]],
         ),
         pageXml(
           2,
@@ -432,7 +549,7 @@ describe('UNICAMP', () => {
             ...col(309, 680, ['O enunciado continua na próxima página.']),
           ],
           [
-            [28, 28, 118, 36],
+            [28, 28, 118, 46],
             [110, 38, 110, 55],
             [190, 38, 110, 55],
             [270, 38, 110, 55],
@@ -446,7 +563,7 @@ describe('UNICAMP', () => {
             ...col(309, 500, ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']),
           ],
           [
-            [28, 449, 118, 36],
+            [28, 449, 118, 46],
             [41, 52, 152, 100],
           ],
         ),
@@ -591,6 +708,13 @@ describe('qualidade por instituição', () => {
 });
 
 describe('classifyVestibular', () => {
+  it('classifica geometria pelo vocabulário matemático mesmo fora do ENEM', () => {
+    const geometry = classifyVestibular({
+      text: 'Um deltaedro é um poliedro cujas faces são triângulos equiláteros. Quantas faces tem um deltaedro convexo com 8 vértices?',
+    });
+    expect(geometry.subject).toBe('Matemática');
+    expect(geometry.confidence).toBeGreaterThanOrEqual(0.5);
+  });
   it('matéria conhecida pela posição: só infere assuntos', () => {
     const c = classifyVestibular({
       text: 'Uma partícula tem velocidade e aceleração constantes. Calcule a força resultante.',

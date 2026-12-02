@@ -1,7 +1,7 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion } from '../pdf/question.js';
+import { buildQuestion, splitAlternatives } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 /**
@@ -160,6 +160,7 @@ export function extractFuvest(
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
   archived = false,
+  legacyIntegerChoices = false,
 ): ExtractedQuestion[] {
   const content = archived ? pages.slice(1) : pages;
   const whiteMarkers =
@@ -271,11 +272,53 @@ export function extractFuvest(
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 90) continue;
-    const built = buildQuestion(file, raw, {
-      altRe: alternative,
-      expectedAlternatives: 5,
-      figures: { images: raw.images, pages: figurePages, tiled: true },
+    const mixedColumns = raw.lines.some((flow, index) => {
+      const previous = raw.lines[index - 1];
+      return (
+        previous?.line.page === flow.line.page &&
+        previous.col === 0 &&
+        flow.col === 1 &&
+        flow.line.page === raw.page &&
+        flow.line.top < raw.lines[0]!.line.top - 3
+      );
     });
+    const choices = legacyIntegerChoices
+      ? splitAlternatives(
+          raw.lines.map(({ line }) => line),
+          alternative,
+        ).alts
+      : [];
+    const integers =
+      choices.length === 5 &&
+      choices.every(
+        ({ lines }) =>
+          lines.length === 1 &&
+          /^[\u0372-\u0379]+$/.test(lines[0]!.text.replace(alternative, '').trim()),
+      )
+        ? new Set(choices.map(({ lines }) => lines[0]))
+        : new Set<PdfLine>();
+    const lines = raw.lines.map((flow) =>
+      integers.has(flow.line)
+        ? {
+            ...flow,
+            line: {
+              ...flow.line,
+              text: flow.line.text.replace(/[\u0372-\u0379]/g, (digit) =>
+                String(digit.charCodeAt(0) - 0x0372),
+              ),
+            },
+          }
+        : flow,
+    );
+    const built = buildQuestion(
+      file,
+      { ...raw, lines },
+      {
+        altRe: alternative,
+        expectedAlternatives: 5,
+        figures: { images: raw.images, pages: figurePages, tiled: true },
+      },
+    );
     const g = gabarito.get(raw.number);
     out.push({
       number: raw.number,
@@ -284,7 +327,11 @@ export function extractFuvest(
       correctLetter: g && g !== 'ANULADA' ? g : undefined,
       annulled: g === 'ANULADA',
       images: built.images,
-      warnings: [...built.warnings, ...(g ? [] : ['sem gabarito'])],
+      warnings: [
+        ...built.warnings,
+        ...(mixedColumns ? ['ordem de leitura: trecho anterior ao enunciado'] : []),
+        ...(g ? [] : ['sem gabarito']),
+      ],
     });
   }
   return out;
@@ -324,7 +371,8 @@ export function fuvestSource(
       const version = opts.version ?? ed?.version ?? 'V1';
       const key = parseFuvestGabarito(pdfToText(gab), version);
       const archived = year < 2023 && ed !== undefined;
-      const questions = extractFuvest(file, key, undefined, archived);
+      const official2012Booklet = pdfUrl === FUVEST_EDITIONS[2012]?.prova;
+      const questions = extractFuvest(file, key, undefined, archived, official2012Booklet);
       if (
         (archived || year === 2026) &&
         (questions.length !== ref.expectedQuestions || key.size !== ref.expectedQuestions)

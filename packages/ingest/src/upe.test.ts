@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { col, pageXml, pdfXml } from './pdf/fixtures.js';
+import { parsePdfXml } from './pdf/layout.js';
+import { extractUpe, parseUpeKey, upeSource } from './sources/upe.js';
+
+const key2027 = [
+  'GABARITO DEFINITIVO',
+  '3ª FASE – 1º DIA',
+  ...Array.from({ length: 17 }, (_, i) => `${i + 1}   A   ${i + 24}   B`),
+  ...Array.from({ length: 6 }, (_, i) => `${i + 18}   ${i === 2 ? 'DE' : 'C'}   D`),
+  ...Array.from({ length: 5 }, (_, i) => `${i + 41}   B`),
+].join('\n');
+
+describe('UPE SSA3', () => {
+  it('usa o diretório oficial dos cadernos e gabaritos de 2026', async () => {
+    const exams = await upeSource(2026).listExams();
+    expect(exams).toHaveLength(2);
+    for (const exam of exams) {
+      for (const url of [exam.sourceUrl, exam.gabaritoUrl]) {
+        expect(new URL(url!).pathname).toMatch(/^\/arquivos\/ssa3_2026\/[^/]+\.pdf$/);
+      }
+    }
+  });
+
+  it('valida as duas variantes de língua e preserva a natureza das respostas não singulares', () => {
+    const key = parseUpeKey(key2027, 2027, 1);
+    expect(key.ingles.get(20)).toBe('multiple');
+    expect(key.espanhol.get(20)).toBe('D');
+    expect(key.common.size).toBe(39);
+    expect(() => parseUpeKey(key2027, 2027, 2)).toThrow(/incompatível/);
+    expect(() => parseUpeKey(key2027.replace('20   DE   D', '20   DE'), 2027, 1)).toThrow(/20/);
+    const oldKey = [
+      '3ª FASE - 2024',
+      'GABARITO DEFINITIVO- 2º DIA',
+      ...Array.from({ length: 58 }, (_, i) => `${i + 1}  ${i === 21 ? 'E ANULADA' : 'A'}`),
+    ].join('\n');
+    expect(parseUpeKey(oldKey, 2024, 2).common.get(22)).toBe('annulled');
+    expect(() => parseUpeKey(oldKey, 2023, 2)).toThrow(/incompatível/);
+  });
+
+  it('exclui a variante com duas respostas sem perder a outra língua ou a questão seguinte', () => {
+    const question = (n: number) => [
+      `${n} . Enunciado completo para a questão.`,
+      'a) Primeira',
+      'b) Segunda',
+      'c) Terceira',
+      'd) Quarta',
+      'e) Última',
+    ];
+    const lines = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => question(from + i)).flat();
+    const content = [
+      lines(1, 8),
+      [
+        ...question(9),
+        '10. Considere o retângulo ABCD representado na imagem.',
+        ...question(10).slice(1),
+        ...lines(11, 15),
+        'Utilize as informações a seguir para resolver as questões 16 e 17.',
+        'As áreas dos desertos estão em milhares de quilômetros quadrados.',
+        ...lines(16, 17),
+      ],
+      [
+        'Questões de 18 a 23 (Opção Inglês)',
+        'Text for questions 18 and 19.',
+        'Referência em inglês.',
+        ...lines(18, 22),
+        ...question(23),
+        'Source: example.org. Accessed on: May 7th, 2026.',
+      ],
+      ['Questões de 18 a 23 (Opção Espanhol)', ...lines(18, 23)],
+      lines(24, 31),
+      lines(32, 40),
+      [
+        '41. A energia é E = (− 13,6 Z 2 /n 2 ) eV.',
+        ...question(41).slice(1),
+        '42. Observe os dados no quadro a seguir.',
+        'Elemento Características Descoberto em 1940.',
+        'Neptúnio Sua obtenção original consta no quadro.',
+        ...question(42).slice(1),
+        ...lines(43, 45),
+        'RASCUNHO',
+      ],
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, col(40, 30, ['SSA – 3ª FASE 1º DIA'])),
+        pageXml(3, []),
+        pageXml(4, []),
+        ...content.map((rows, i) =>
+          pageXml(i + 5, [
+            ...col(40, 39, ['SSA', '3ª FASE (2024-2026) 1º DIA'], 0),
+            ...col(40, 55, rows, 11),
+          ]),
+        ),
+        pageXml(12, col(40, 45, ['INSTRUÇÕES FORA DA PROVA'])),
+      ]),
+    );
+    const rows = extractUpe('unused.pdf', parseUpeKey(key2027, 2027, 1), 2027, 1, pages);
+    expect(rows).toHaveLength(50);
+    expect(rows.find((row) => row.externalId === 'ingles-20')).toBeUndefined();
+    expect(rows.find((row) => row.externalId === 'espanhol-20')?.correctLetter).toBe('D');
+    expect(rows.find((row) => row.externalId === 'ingles-21')?.correctLetter).toBe('C');
+    expect(rows.find((row) => row.externalId === 'ingles-23')?.warnings).toContain(
+      'texto de referência misturado às alternativas',
+    );
+    expect(rows.find((row) => row.number === 15)?.alternatives.at(-1)?.text).toBe('Última');
+    expect(rows.find((row) => row.number === 10)?.warnings).toContain(
+      'figura sem recorte confiável',
+    );
+    for (const number of [16, 17])
+      expect(rows.find((row) => row.number === number)?.statement).toContain(
+        'As áreas dos desertos estão em milhares de quilômetros quadrados.',
+      );
+    expect(rows.find((row) => row.number === 41)?.warnings).toContain(
+      'fórmula/símbolos: posição de índices ou expoentes não verificada',
+    );
+    expect(rows.find((row) => row.number === 42)?.warnings).toContain(
+      'quadro/tabela: estrutura não preservada',
+    );
+    for (const row of rows) expect(row.statement).not.toContain('3ª FASE');
+    expect(rows.at(-1)?.alternatives.at(-1)?.text).toBe('Última');
+  });
+});

@@ -126,12 +126,17 @@ export function bodySize(lines: PdfLine[]): number {
 const FIGURE_CUE =
   /\b(figura|figuras|gr[aá]fico|gr[aá]ficos|tabela|tabelas|mapa|mapas|charge|tirinha|tirinhas|ilustra[cç][aã]o|esquema|diagrama|infogr[aá]fico|cartum|histograma|fluxograma|organograma)\b/i;
 const MATH_GLYPHS = /[√∑∫∞≤≥≠≈±×÷∆Δπθλμωαβγ→⇌⇄]|⁄/;
+const MATH_ENCODING_ARTIFACTS =
+  /[\u0372-\u0379\p{Script=Syriac}\p{Script=Oriya}\p{Script=Malayalam}\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u;
+
+export const EMPHASIS_REFERENCE =
+  /\b(?:em\s+(?:destaque|negrito|it[aá]lico|caixa alta)|destacad[oa]s?|grifad[oa]s?|sublinhad[oa]s?|realçad[oa]s?|negritad[oa]s?)\b/i;
 
 const needsFigure = (text: string) =>
   FIGURE_CUE.test(text.replace(/figuras? de (linguagem|palavra|pensamento|sintaxe)/gi, ''));
 
 function hasFormula(slices: Slice[], text: string): boolean {
-  if (MATH_GLYPHS.test(text)) return true;
+  if (MATH_GLYPHS.test(text) || MATH_ENCODING_ARTIFACTS.test(text)) return true;
   const lines = slices.flatMap((s) => s.lines);
   const body = bodySize(lines);
   return (
@@ -305,7 +310,7 @@ export function buildQuestion(
       opts.figures.images,
       opts.figures.pages,
       needsFigure(stemPlain) ||
-        /\b(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)\b/i.test(
+        /\b(?:(?:imagem|fotografia|p[oô]ster) (?:a seguir|abaixo|acima|mostra|ilustra)|(?:nas?|pelas?) (?:imagem|imagens|fotografias?))\b/i.test(
           stemPlain,
         ),
       opts.figures.tiled,

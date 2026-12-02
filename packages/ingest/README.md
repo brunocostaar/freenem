@@ -68,15 +68,24 @@ pnpm --filter @freenem/ingest run import:enem-inep --application regular --years
 - Fora do manifesto: PPL 2010 e 2021 (extração incompleta ou texto ilegível), terceira aplicação de 2014 (texto corrompido),
   segunda aplicação de 2016, dia 1 (questão não extraída) e digital 2020 (extração incompleta).
 
-## Vestibulares (FUVEST, UFRGS, UNICAMP) — sempre rascunho
+## Vestibulares (FUVEST, UERJ, UFMG, UFPR, UFRGS, UNICAMP, UNESP) — sempre rascunho
 
 ```bash
-pnpm ingest:vestibulares                                        # todos os anos conhecidos das 3 instituições
+pnpm ingest:vestibulares                                        # todos os anos cadastrados
 pnpm ingest:vestibulares --archive --dry-run                    # edições novas, sem recontar as já publicadas
 pnpm ingest:vestibulares --archive                              # grava somente questões inéditas como rascunho
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2025 # 1ª fase, 90 questões (A–E)
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2025 # dias 1 e 2 (A–E)
 pnpm --filter @freenem/ingest run import:unicamp -- --year 2025 # 1ª fase, 72 questões (a–d)
+pnpm --filter @freenem/ingest run import:uerj --archive        # exames objetivos de qualificação (A–D)
+pnpm --filter @freenem/ingest run import:uece --archive        # 1ª fase: caderno 1 e três idiomas (A–D)
+pnpm --filter @freenem/ingest run import:ufmg --archive        # Seriado UFMG, etapa objetiva (A–D)
+pnpm --filter @freenem/ingest run import:ufpr --archive        # etapa objetiva, caderno com gabarito definitivo (A–E)
+pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)
+pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1); sem itens com mais de uma resposta aceita
+pnpm --filter @freenem/ingest run import:uel --archive         # Conhecimentos Gerais 2026–2027; inglês e espanhol
+pnpm --filter @freenem/ingest run import:ufsm --archive        # Vestibular 2025, provas 1, 2 e 3
+pnpm --filter @freenem/ingest run import:ufu --archive         # Vestibular 2026-2, caderno tipo 1 e francês
 # arquivos manuais (site bloqueou o download etc.):
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2026 --pdf prova.pdf --gabarito gab.pdf --version V1
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2027 --pdf dia1.pdf --pdf2 dia2-ingles.pdf --gabarito gabaritos.html

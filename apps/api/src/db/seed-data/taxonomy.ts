@@ -505,10 +505,40 @@ export const institutionsSeed = [
     websiteUrl: 'https://vestibular.unesp.br',
   },
   {
+    slug: 'uece',
+    name: 'UECE',
+    fullName: 'Universidade Estadual do Ceará (CEV/UECE)',
+    websiteUrl: 'https://www.cev.uece.br',
+  },
+  {
     slug: 'uerj',
     name: 'UERJ',
     fullName: 'Universidade do Estado do Rio de Janeiro',
     websiteUrl: 'https://www.vestibular.uerj.br',
+  },
+  {
+    slug: 'uel',
+    name: 'UEL',
+    fullName: 'Universidade Estadual de Londrina',
+    websiteUrl: 'https://www.cops.uel.br',
+  },
+  {
+    slug: 'ufsm',
+    name: 'UFSM',
+    fullName: 'Universidade Federal de Santa Maria',
+    websiteUrl: 'https://www.ufsm.br',
+  },
+  {
+    slug: 'ufu',
+    name: 'UFU',
+    fullName: 'Universidade Federal de Uberlândia',
+    websiteUrl: 'https://www.portalselecao.ufu.br',
+  },
+  {
+    slug: 'upe',
+    name: 'UPE',
+    fullName: 'Universidade de Pernambuco',
+    websiteUrl: 'https://processodeingresso.upe.pe.gov.br',
   },
   {
     slug: 'ufpr',
