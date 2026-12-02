@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "entries": {
+    "ufmg-2025-seriado-1-11": {
+      "sha256": "729e16131b25b92e5d9cbc4ffcb5935c9876503966f48f7ad875b6114cdaa00b",
+      "subject": "artes",
+      "topics": ["musica-e-danca--elementos-da-musica"],
+      "confidence": 0.85,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "ufmg-2025-seriado-1-26": {
+      "sha256": "b4dc277d6d3e62998d16c40ea0b4ea993bccaf4d202f01ba6ea3935f93307dba",
+      "subject": "biologia",
+      "topics": ["bioquimica-celular--agua-e-sais-minerais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-27": {
+      "sha256": "599d9d0594411d5c44fd300859c118b0c259f13242574ee6b19a273cd587e7b1",
+      "subject": "biologia",
+      "topics": ["bioquimica-celular"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-30": {
+      "sha256": "642478a12cf0ed5672f55589795558b73b5fe2fe4d4c9864badfb2fdcb366ab0",
+      "subject": "fisica",
+      "topics": ["mecanica--cinematica-mu-e-muv"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-31": {
+      "sha256": "7c178945ec795d7d0c8102d169bbc041fef30dfeb4c16a9953ccfe669b7e55f5",
+      "subject": "fisica",
+      "topics": ["hidrostatica--empuxo-e-arquimedes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-40": {
+      "sha256": "73e418683c0622f3c8499517768fd759362f4678419bdec9f63b1017c31054eb",
+      "subject": "historia",
+      "topics": ["idade-media", "idade-moderna"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-42": {
+      "sha256": "b659b9cce83d180a7532a4726c9b3034cd70fab8ad36785ab945db584b984c04",
+      "subject": "artes",
+      "topics": ["teatro-e-cultura-popular--arte-indigena-e-afro-brasileira"],
+      "confidence": 0.87,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-44": {
+      "sha256": "28e8c56cd937db1b77425b893d7333e09b87736c518ba0248b84a7a7e2699fef",
+      "subject": "historia",
+      "topics": ["historia-antiga--grecia-e-roma"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-45": {
+      "sha256": "481cbf1d35884b6a4c564fae28adcfdfffc545d57813b3cbb313ad74438b78b3",
+      "subject": "historia",
+      "topics": ["brasil-colonia--povos-indigenas"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-7": {
+      "sha256": "3468da84d14b038333d7ad91466671b91d47c48fb3c4747b7180dc6db8786225",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--narrativa-foco-e-elementos"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufmg-2025-seriado-1-8": {
+      "sha256": "be5031ef4dd49ae162906adab6940fdfb4a29b69a87be896550419a25248786c",
+      "subject": "literatura",
+      "topics": ["escolas-literarias-brasileiras--quinhentismo-barroco-e-arcadismo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}

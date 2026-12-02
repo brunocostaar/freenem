@@ -4,6 +4,7 @@ import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layou
 import { buildQuestion } from '../pdf/question.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
+import { unicampBookletSubject } from './unicamp-disciplines.js';
 
 /**
  * UNICAMP (Comvest) — 1ª fase: prova de Conhecimentos Gerais, 72 ou 90 questões de múltipla escolha com
@@ -86,7 +87,18 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   /^UNICAMP VESTIBULAR/i.test(l.text) ||
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
-const UNVERIFIED_FIGURES: Record<number, ReadonlySet<number>> = { 2017: new Set([44]) };
+const UNVERIFIED_FIGURES: Partial<Record<number, Record<number, string>>> = {
+  2017: { 44: 'texto do enunciado no recorte' },
+  2020: { 46: 'gráfico de pressão não preservado' },
+  2026: { 34: 'legenda do mapa não preservada', 66: 'ilustrações dos domínios incompletas' },
+};
+const EXTERNAL_LITERATURE =
+  /(?:^No (?:conto|romance|livro) [“"‘]|\bconjunto d[ao] (?:romance|livro|obra|peça)\b|\b(?:primeiro|segundo|terceiro|quarto|quinto) ato da peça\b|\bperipécias vividas por\b)/i;
+
+export function unicampLiteratureWarning(subject: string | undefined, statement: string) {
+  if (subject === 'Literatura' && EXTERNAL_LITERATURE.test(statement.trim()))
+    return 'obra de referência fora do caderno';
+}
 
 function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
   if (!line.bold || !/^QUEST[ÃA]O\s+\d{1,2}$/i.test(line.text) || line.left >= page.width / 2)
@@ -222,10 +234,18 @@ export function unicampSource(
       const questions = extractUnicamp(file, key, undefined, ed);
       if (pdfUrl === ed?.prova) {
         for (const question of questions) {
-          if (UNVERIFIED_FIGURES[year]?.has(question.number)) {
+          question.bookletSubject = unicampBookletSubject(year, question.number);
+          const literatureWarning = unicampLiteratureWarning(
+            question.bookletSubject,
+            question.statement,
+          );
+          if (literatureWarning)
+            question.warnings = [...(question.warnings ?? []), literatureWarning];
+          const figureWarning = UNVERIFIED_FIGURES[year]?.[question.number];
+          if (figureWarning) {
             question.warnings = [
               ...(question.warnings ?? []),
-              'figura sem recorte confiável: texto do enunciado no recorte',
+              `figura sem recorte confiável: ${figureWarning}`,
             ];
           }
         }

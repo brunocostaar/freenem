@@ -157,6 +157,13 @@ const expectedQuestions = (year: number) =>
   60 + languageNumbers(year).length * (includeFrench(year) ? 2 : 1);
 const SECTION =
   /^(texto base|linguagens(?:\s+(inglês|espanhol|francês))?|língua portuguesa e literatura|espanhol|francês|inglês|matemática|biologia|física|química|geografia|história|ciências da natureza|ciências humanas)$/i;
+const DISCIPLINE_HEADERS = new Map([
+  ['biologia', 'Biologia'],
+  ['física', 'Física'],
+  ['química', 'Química'],
+  ['geografia', 'Geografia'],
+  ['história', 'História'],
+]);
 const spec: FlowSpec = {
   questionStart({ line }) {
     return line.headText && /^QUESTÃO \d{2}$/.test(line.headText)
@@ -301,6 +308,7 @@ export function extractUerj(
       const built = buildQuestion(file, raw, {
         altRe: ALT,
         expectedAlternatives: 4,
+        recoverRenderedFigures: true,
         softHyphen: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       });
@@ -313,6 +321,9 @@ export function extractUerj(
               raw.context.some(({ line }) => /\b(?:conto|romance|livro|obra)\b/i.test(line.text))
             ? 'obra de referência fora do caderno'
             : undefined;
+      const missingVisual =
+        !built.images.length &&
+        /\b(?:climograma|observe\s+(?:abaixo|a seguir)\s+a representação)\b/i.test(built.statement);
       found.set(id, {
         number: raw.number,
         externalId: french || language === 'espanhol' ? id : undefined,
@@ -322,12 +333,14 @@ export function extractUerj(
         warnings: [
           ...built.warnings,
           ...(literatureWarning ? [literatureWarning] : []),
+          ...(missingVisual ? ['figura sem recorte confiável'] : []),
           ...(french ? ['classificação de francês ainda indisponível'] : []),
         ],
         correctLetter: answer !== 'ANULADA' ? answer : undefined,
         annulled: answer === 'ANULADA',
         language,
         subject: french ? 'Francês' : section === 'matemática' ? 'Matemática' : undefined,
+        bookletSubject: DISCIPLINE_HEADERS.get(section),
       });
     }
   }

@@ -90,7 +90,9 @@ describe('UERJ', () => {
           { top, left: 30, text: 'QUESTÃO' },
           { top, left: 20, bold: true, text: String(number).padStart(2, '0') },
           ...col(85, top, [
-            'Enunciado da questão deste caderno.',
+            number === 60
+              ? 'Observe abaixo a representação desse sistema.'
+              : 'Enunciado da questão deste caderno.',
             ...(number === 1 ? [...options.slice(0, 3), '(d) Quarta'] : options),
           ]),
           ...(heading === 'CIÊNCIAS HUMANAS' && number === 6
@@ -118,9 +120,14 @@ describe('UERJ', () => {
     const language = [23, 24, 25, 26, 27];
     const pages = parsePdfXml(
       pdfXml([
-        section(1, 'CIÊNCIAS HUMANAS', common),
+        section(
+          1,
+          'CIÊNCIAS HUMANAS',
+          common.filter((number) => number !== 60),
+        ),
         section(2, 'LINGUAGENS INGLÊS', language),
         section(3, 'LINGUAGENS ESPANHOL', language),
+        section(4, 'BIOLOGIA', [60]),
       ]),
     ).map((page) => ({
       ...page,
@@ -139,6 +146,11 @@ describe('UERJ', () => {
       pages,
     );
     expect(questions[0]?.statement).toBe('Enunciado da questão deste caderno.');
+    expect(questions[0]?.bookletSubject).toBeUndefined();
+    expect(questions.find(({ number }) => number === 60)?.bookletSubject).toBe('Biologia');
+    expect(questions.find(({ number }) => number === 60)?.warnings).toContain(
+      'figura sem recorte confiável',
+    );
     expect(questions[0]?.alternatives).toHaveLength(4);
     expect(questions[0]?.alternatives.at(-1)).toMatchObject({ letter: 'D', text: 'Quarta' });
     expect(questions.find(({ number }) => number === 60)?.alternatives.at(-1)).toMatchObject({
@@ -281,7 +293,8 @@ describe('UFPR', () => {
           ]),
           marker('02', 195),
           ...col(35, 215, options),
-          marker('03', 300),
+          { top: 281, left: 265, bold: true, text: 'LITERATURA' },
+          { ...marker('03', 300), text: '03 - Com base na leitura integral do livro, responda.' },
           ...col(35, 320, options),
         ]),
         pageXml(4, [
@@ -339,6 +352,8 @@ describe('UFPR', () => {
     expect(common?.alternatives.at(-1)?.text).toBe('Quinta');
     expect(portuguese?.statement).toContain('Uma leitura compartilhada.');
     expect(portugueseNext?.statement).toContain('Uma leitura compartilhada.');
+    expect(portugueseNext?.subject).toBe('Literatura');
+    expect(portugueseNext?.warnings).toContain('obra de referência fora do caderno');
     expect(english?.statement).toContain('A shared passage for two questions.');
     expect(next?.statement).toContain('A shared passage for two questions.');
     expect(next?.alternatives.at(-1)?.text).toBe('Quinta');

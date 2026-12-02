@@ -9,7 +9,13 @@ import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
 import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
-import { extractUnicamp, parseUnicampGabarito, unicampSource } from './sources/unicamp.js';
+import {
+  extractUnicamp,
+  parseUnicampGabarito,
+  unicampLiteratureWarning,
+  unicampSource,
+} from './sources/unicamp.js';
+import { unicampBookletSubject } from './sources/unicamp-disciplines.js';
 
 const L = (letter: string, text: string) => `(${letter}) ${text}`;
 const ucol = (left: number, top: number, texts: string[]) => col(left, top, texts, 12, 200);
@@ -361,6 +367,27 @@ CORRESPONDÊNCIA`;
 });
 
 describe('UNICAMP', () => {
+  it('bloqueia referências à obra completa, mas não uma leitura autocontida do excerto', () => {
+    expect(
+      unicampLiteratureWarning(
+        'Literatura',
+        'Com base no excerto e no conjunto do romance, responda.',
+      ),
+    ).toBe('obra de referência fora do caderno');
+    expect(
+      unicampLiteratureWarning('Literatura', 'Com base no excerto acima, responda.'),
+    ).toBeUndefined();
+  });
+  it('aplica os limites de cada caderno Q e não supõe a disciplina de questões interdisciplinares', () => {
+    expect([27, 28, 38, 39].map((n) => unicampBookletSubject(2017, n))).toEqual([
+      'Matemática',
+      undefined,
+      undefined,
+      'Biologia',
+    ]);
+    expect([41, 42].map((n) => unicampBookletSubject(2026, n))).toEqual(['Biologia', 'Matemática']);
+    expect(unicampBookletSubject(2021, 42)).toBeUndefined();
+  });
   it('cadastra o caderno Q/Y de 2017 com 90 questões', async () => {
     const [exam] = await unicampSource({ year: 2017 }).listExams();
     expect(exam).toMatchObject({
@@ -708,6 +735,20 @@ describe('qualidade por instituição', () => {
 });
 
 describe('classifyVestibular', () => {
+  it('usa a disciplina do caderno sem substituir evidência contrária no texto', () => {
+    expect(
+      classifyVestibular({ text: 'Assinale a alternativa correta.', bookletSubject: 'Física' }),
+    ).toMatchObject({ subject: 'Física', how: 'posicao' });
+    const text =
+      'A fotossíntese ocorre nos cloroplastos das células vegetais e produz glicose. A respiração celular ocorre nas mitocôndrias.';
+    expect(classifyVestibular({ text, bookletSubject: 'Física' })).toEqual(
+      classifyVestibular({ text }),
+    );
+    expect(classifyVestibular({ text, bookletSubject: 'Biologia' })).toMatchObject({
+      subject: 'Biologia',
+      how: 'posicao',
+    });
+  });
   it('classifica geometria pelo vocabulário matemático mesmo fora do ENEM', () => {
     const geometry = classifyVestibular({
       text: 'Um deltaedro é um poliedro cujas faces são triângulos equiláteros. Quantas faces tem um deltaedro convexo com 8 vértices?',

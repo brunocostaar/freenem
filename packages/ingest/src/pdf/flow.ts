@@ -185,6 +185,7 @@ export interface RawQuestion {
   number: number;
   /** página do marcador da questão */
   page: number;
+  followingMarker?: FlowLine;
   /** linhas do texto-base compartilhado (se houver) */
   context: FlowLine[];
   lines: FlowLine[];
@@ -330,7 +331,7 @@ export function assembleQuestions(
   const pageMap = new Map(pages.map((p) => [p.number, p]));
   const ctxBlocks = blocks.filter((b) => b.kind === 'ctx');
   const out: RawQuestion[] = [];
-  for (const b of blocks) {
+  for (const [i, b] of blocks.entries()) {
     if (b.kind !== 'q' || b.number === undefined) continue;
     const ctxs = ctxBlocks.filter((c) => c.from! <= b.number! && b.number! <= c.to!);
     const ctxLines = ctxs.flatMap((c) => c.lines);
@@ -341,6 +342,7 @@ export function assembleQuestions(
     out.push({
       number: b.number,
       page: b.marker?.line.page ?? 0,
+      followingMarker: blocks[i + 1]?.marker,
       context: ctxLines,
       lines: b.lines,
       slices,

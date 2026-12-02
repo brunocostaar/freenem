@@ -316,6 +316,8 @@ export function extractFuvest(
       {
         altRe: alternative,
         expectedAlternatives: 5,
+        recoverRenderedFigures: true,
+        recoverRenderedChoices: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       },
     );
@@ -323,7 +325,7 @@ export function extractFuvest(
     out.push({
       number: raw.number,
       statement: built.statement,
-      alternatives: built.alternatives.map((a) => ({ letter: a.letter, text: a.text })),
+      alternatives: built.alternatives,
       correctLetter: g && g !== 'ANULADA' ? g : undefined,
       annulled: g === 'ANULADA',
       images: built.images,

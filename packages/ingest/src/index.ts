@@ -38,10 +38,11 @@ export interface ExtractedQuestion {
   number: number;
   sourceUrl?: string;
   statement: string;
-  alternatives: { letter: Letter; text: string }[];
+  alternatives: { letter: Letter; text: string; image?: Buffer }[];
   correctLetter?: Letter;
   /** matéria conhecida pela posição na prova (nome da taxonomia), quando houver */
   subject?: string;
+  bookletSubject?: string;
   language?: 'ingles' | 'espanhol';
   /** área do ENEM pela posição na prova (usa o classificador do ENEM em vez do de vestibulares) */
   area?: EnemArea;

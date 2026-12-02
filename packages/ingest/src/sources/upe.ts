@@ -62,6 +62,18 @@ const NUMBER = /^(\d{1,2})\s*\.{1,2}(?!\d)\s*/;
 const ANSWER = '(?:[A-E] +ANULAD[AO]|ANULAD[AO]|NULA|[A-E]{1,5})';
 const SECTION =
   /^(?:LÍNGUA PORTUGUESA|MATEMÁTICA(?: E SUAS TECNOLOGIAS)?|FILOSOFIA|BIOLOGIA|QUÍMICA|FÍSICA|HISTÓRIA|GEOGRAFIA|SOCIOLOGIA|CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS|CIÊNCIAS HUMANAS E SOCIAIS APLICADAS(?: E SUAS TECNOLOGIAS)?|LINGUAGENS(?: E SUAS TECNOLOGIAS)?)$/;
+const DISCIPLINES = new Map([
+  ['LÍNGUA PORTUGUESA', 'Português'],
+  ['MATEMÁTICA', 'Matemática'],
+  ['MATEMÁTICA E SUAS TECNOLOGIAS', 'Matemática'],
+  ['FILOSOFIA', 'Filosofia'],
+  ['BIOLOGIA', 'Biologia'],
+  ['QUÍMICA', 'Química'],
+  ['FÍSICA', 'Física'],
+  ['HISTÓRIA', 'História'],
+  ['GEOGRAFIA', 'Geografia'],
+  ['SOCIOLOGIA', 'Sociologia'],
+]);
 
 export function parseUpeKey(text: string, year: number, day: Day): Key {
   if (
@@ -122,13 +134,16 @@ const SPANISH = /^(?:ESPANHOL|Questões de \d+ a \d+ \(Opção Espanhol\))$/i;
 const ENGLISH =
   /^(?:(?:INGLÊS|Questões de \d+ a \d+ \(Opção Inglês\))$|As questões de 18 a 23 avaliam o conhecimento de língua estrangeira)/i;
 const CONTEXT =
-  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
+  /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir|O enunciado a seguir refere-se às).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
 const NUMBERED_TEXT = /^(?:Textos?|Texts?|Texto-base|Texto verbal)\s+(\d+)\s*[:.–-]?\s*$/i;
 const NUMBERED_CONTEXT =
   /^(?:Textos?|Texts?)\s+(\d+)\s*\((?:for question|para [ao]s? quest(?:ão|ões))\s+(\d+[^)]*)\)$/i;
 const TEXT_MIXED_IN_CHOICE =
   /\b(?:Disponível em:|Acesso em:|Source:|Accessed on:|Fuente:|Acceso en:|Vol\s+\d+\..*\bEd\.|(?:Vamos|Conti\w+|Leia, então|Sobre esse aspecto).{0,70}\bTexto\s+\d+|Text(?:o)?\s+\d+\s*\(for question|RASCUNHO\b|Dados:\s*(?:Considere|valor da))/i;
-const FLATTENED_FORMULA = /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=/i;
+const FLATTENED_FORMULA =
+  /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=|\(\s*,\s*\d|\b(?:Adote|Considere(?:\s+e)?|de comprimento|abscissa|variável|imagem de)\s+(?:[.,?]|=\s*\d)/i;
+const DISPLACED_CONTEXT =
+  /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
 const TABLE_REFERENCE =
   /\b(?:(?:quadros?|tabelas?)\s+(?:a seguir|abaixo|acima|anteriores?)|(?:n[oa]s?|pel[oa]s?)\s+(?:quadros?|tabelas?))\b/i;
 
@@ -156,11 +171,21 @@ export function extractUpe(
     isJunk: (line, page) =>
       (line.top < 50 && /^(?:SSA(?:\s*[–-]?\s*3ª FASE)?|3ª FASE\b)/i.test(line.text)) ||
       /^[12][º°]\s+DIA$|^Questões de \d+ a \d+$|^R\s*A\s*S\s*C\s*U\s*N\s*H\s*O$/i.test(line.text) ||
-      SECTION.test(line.text) ||
       (line.top > page.height - 75 && /^\d+$/.test(line.text) && line.left > page.width * 0.8),
   });
-  const first = flow.findIndex(({ line }) => ENGLISH.test(line.text));
-  const second = flow.findIndex(({ line }) => SPANISH.test(line.text));
+  const subjects = new Map<FlowLine, string>();
+  let subject: string | undefined;
+  for (const entry of flow) {
+    const { text } = entry.line;
+    if (SECTION.test(text) || ENGLISH.test(text) || SPANISH.test(text)) {
+      subject = DISCIPLINES.get(text);
+    } else if (subject) {
+      subjects.set(entry, subject);
+    }
+  }
+  const body = flow.filter(({ line }) => !SECTION.test(line.text));
+  const first = body.findIndex(({ line }) => ENGLISH.test(line.text));
+  const second = body.findIndex(({ line }) => SPANISH.test(line.text));
   if (day === 1 && (first < 0 || second <= first))
     throw new Error('UPE: seções de idiomas não encontradas');
   const marker = ({ line }: FlowLine) => {
@@ -175,41 +200,66 @@ export function extractUpe(
   };
   const after =
     day === 1
-      ? flow.findIndex((line, i) => i > second && marker(line)?.number === lastLanguage + 1)
+      ? body.findIndex((line, i) => i > second && marker(line)?.number === lastLanguage + 1)
       : -1;
   if (day === 1 && after < 0) throw new Error('UPE: fim da seção de espanhol não encontrado');
   const runs =
     day === 1
       ? [
-          { lines: flow.slice(0, first), from: 1, to: firstLanguage - 1 },
+          { lines: body.slice(0, first), from: 1, to: firstLanguage - 1 },
           {
-            lines: flow.slice(first + 1, second),
+            lines: body.slice(first + 1, second),
             from: firstLanguage,
             to: lastLanguage,
             language: 'ingles' as const,
           },
           {
-            lines: flow.slice(second + 1, after),
+            lines: body.slice(second + 1, after),
             from: firstLanguage,
             to: lastLanguage,
             language: 'espanhol' as const,
           },
-          { lines: flow.slice(after), from: lastLanguage + 1, to: last },
+          { lines: body.slice(after), from: lastLanguage + 1, to: last },
         ]
-      : [{ lines: flow, from: 1, to: last }];
+      : [{ lines: body, from: 1, to: last }];
   const figurePages = new Map(content.map((page) => [page.number, page]));
   const questions: ExtractedQuestion[] = [];
   for (const { lines, from, to, language } of runs) {
     const starts = new Map<FlowLine, number[]>();
+    const bookletSubjects = new Map<number, string>();
+    const displacedContext = new Set<number>();
     const numberedPreambles = new Set<number>();
     let next = from;
-    for (const f of lines) {
+    let pageStart = 0;
+    for (const [i, f] of lines.entries()) {
+      if (lines[pageStart]?.line.page !== f.line.page) pageStart = i;
       const hit = marker(f);
       if (hit?.number === next && next <= to) {
+        const heading = subjects.get(f);
+        if (heading) bookletSubjects.set(next, heading);
         next++;
         continue;
       }
       const context = NUMBERED_CONTEXT.exec(f.line.text)?.[2] ?? CONTEXT.exec(f.line.text)?.[1];
+      const displaced = DISPLACED_CONTEXT.exec(f.line.text)?.[1];
+      if (displaced) {
+        const numbers = displaced.match(/\d+/g)!.map(Number);
+        if (numbers[0] === next && numbers.every((n) => n <= to)) {
+          const subsequent = lines[i + 1];
+          const opening = lines.slice(pageStart, i);
+          if (
+            !context &&
+            opening.length > 0 &&
+            opening.length <= 12 &&
+            opening.every((entry) => !marker(entry) && !ALT.test(entry.line.text)) &&
+            marker(subsequent ?? f)?.number === next
+          ) {
+            starts.set(opening[0]!, numbers);
+          } else if (!context) {
+            numbers.forEach((n) => displacedContext.add(n));
+          }
+        }
+      }
       if (context) {
         const numbers = context.match(/\d+/g)!.map(Number);
         if (numbers[0] === next && numbers.every((n) => n >= next && n <= to))
@@ -227,7 +277,7 @@ export function extractUpe(
         accept: (n, prior) => n === (prior || from - 1) + 1 && n <= to,
         preambleStart: (line) => starts.get(line) ?? null,
       },
-      flow,
+      body,
     );
     if (raws.length !== to - from + 1)
       throw new Error(
@@ -261,6 +311,7 @@ export function extractUpe(
         correctLetter: answer === 'annulled' ? undefined : answer,
         annulled: answer === 'annulled',
         language,
+        bookletSubject: bookletSubjects.get(raw.number),
         subject:
           language === 'ingles' ? 'Inglês' : language === 'espanhol' ? 'Espanhol' : undefined,
         externalId: language ? `${language}-${raw.number}` : undefined,
@@ -269,7 +320,13 @@ export function extractUpe(
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
             : []),
-          ...(missingContext ? ['texto de referência não verificado'] : []),
+          ...(/\bmalha quadriculada\s+(?:ao lado|a seguir|abaixo|acima)\b/i.test(built.statement) &&
+          !built.images.length
+            ? ['malha quadriculada de referência não preservada']
+            : []),
+          ...(missingContext || displacedContext.has(raw.number)
+            ? ['texto de referência não verificado']
+            : []),
           ...(EMPHASIS_REFERENCE.test(built.statement)
             ? ['destaque tipográfico necessário não preservado']
             : []),

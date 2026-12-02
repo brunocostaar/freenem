@@ -25,6 +25,7 @@
     "import:ufu": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufu",
     "import:vestibulares": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts vestibulares",
     "classify:llm": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts classify-llm",
+    "classify:reviewed": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts classify-reviewed",
     "quality:report": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts quality",
     "review:auto": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts auto-review",
     "classify:report": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts report"

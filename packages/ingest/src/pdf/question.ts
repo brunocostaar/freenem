@@ -1,5 +1,6 @@
-import type { Letter } from '../index.js';
+import type { ExtractedQuestion, Letter } from '../index.js';
 import { renderInepFigures } from './inep-figures.js';
+import { betweenLines, renderAuditedRegion } from './rendered-region.js';
 import {
   cropPng,
   joinParagraphs,
@@ -125,6 +126,8 @@ export function bodySize(lines: PdfLine[]): number {
 
 const FIGURE_CUE =
   /\b(figura|figuras|gr[aá]fico|gr[aá]ficos|tabela|tabelas|mapa|mapas|charge|tirinha|tirinhas|ilustra[cç][aã]o|esquema|diagrama|infogr[aá]fico|cartum|histograma|fluxograma|organograma)\b/i;
+const FIGURE_BELOW =
+  /\b(?:figur[as]|gr[áa]fic[oa]|diagram[as]|imagem|mapa|ilustraç[ãa]o)\s+(?:a seguir|abaixo)\b/i;
 const MATH_GLYPHS = /[√∑∫∞≤≥≠≈±×÷∆Δπθλμωαβγ→⇌⇄]|⁄/;
 const MATH_ENCODING_ARTIFACTS =
   /[\u0372-\u0379\p{Script=Syriac}\p{Script=Oriya}\p{Script=Malayalam}\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u;
@@ -268,7 +271,7 @@ export function stemMarkdown(
 
 export interface BuiltQuestion {
   statement: string;
-  alternatives: { letter: Letter; text: string }[];
+  alternatives: ExtractedQuestion['alternatives'];
   images: Buffer[];
   warnings: string[];
 }
@@ -276,12 +279,19 @@ export interface BuiltQuestion {
 /** Monta enunciado, alternativas e figuras de uma questão a partir das linhas/trechos. */
 export function buildQuestion(
   file: string,
-  raw: { context: { line: PdfLine }[]; lines: { line: PdfLine }[]; slices: Slice[] },
+  raw: {
+    context: { line: PdfLine }[];
+    lines: { line: PdfLine }[];
+    slices: Slice[];
+    followingMarker?: { line: PdfLine };
+  },
   opts: {
     altRe: RegExp;
     expectedAlternatives: number;
     softHyphen?: boolean;
     figures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage>; tiled?: boolean };
+    recoverRenderedFigures?: boolean;
+    recoverRenderedChoices?: boolean;
   },
 ): BuiltQuestion {
   const qLines = normalizeGrid(
@@ -293,7 +303,7 @@ export function buildQuestion(
   // alternativa que é uma figura (rótulos de eixo etc.): o texto extraído seria lixo
   const figLike = (a: AlternativeLines) =>
     a.lines.filter((l) => l.text.replace(/\s/g, '').length <= 3).length >= 3;
-  const alts = split.alts.map((a) => ({
+  const alts: BuiltQuestion['alternatives'] = split.alts.map((a) => ({
     letter: a.letter,
     text: figLike(a) ? '' : altText(a, opts.altRe, opts),
   }));
@@ -305,6 +315,22 @@ export function buildQuestion(
   }
   const stemPlain = stemLines.map((l) => l.text).join(' ');
   if (opts.figures) {
+    const { pages } = opts.figures;
+    if (opts.recoverRenderedChoices && alts.length === opts.expectedAlternatives) {
+      for (const [i, choice] of alts.entries()) {
+        if (choice.text.trim()) continue;
+        const first = split.alts[i]?.lines[0];
+        const next = split.alts[i + 1]?.lines[0] ?? raw.followingMarker?.line;
+        const page = first && pages.get(first.page);
+        const slice = first && raw.slices.find(({ lines }) => lines.includes(first));
+        if (!first || !next || !page || !slice || first.text.replace(opts.altRe, '').trim())
+          continue;
+        const startsInSameLane = Math.abs(first.left - next.left) < 26;
+        if (!startsInSameLane || first.page !== next.page) continue;
+        const box = betweenLines(page, { ...slice, lines: [...slice.lines, next] }, first, next);
+        if (box) choice.image = renderAuditedRegion(file, first.page, box);
+      }
+    }
     const { images, warnings: imageWarnings } = renderInepFigures(
       file,
       opts.figures.images,
@@ -317,6 +343,55 @@ export function buildQuestion(
     );
     if (hasFormula(raw.slices, [stemPlain, ...alts.map((a) => a.text)].join('\n')))
       warnings.push('fórmula/símbolos: representação pode estar incompleta');
+    const after = split.alts[0]?.lines[0];
+    if (
+      opts.recoverRenderedFigures &&
+      !images.length &&
+      !opts.figures.images.length &&
+      !warnings.length &&
+      imageWarnings.length === 1 &&
+      imageWarnings[0] === 'figura sem recorte confiável' &&
+      after
+    ) {
+      const crops = split.stem.flatMap((before, i) => {
+        const next = split.stem[i + 1] ?? after;
+        const preceding = split.stem.slice(Math.max(0, i - 2), i + 1);
+        if (
+          !FIGURE_BELOW.test(
+            preceding
+              .filter((l) => l.page === before.page)
+              .map((l) => l.text)
+              .join(' '),
+          )
+        )
+          return [];
+        const page = pages.get(before.page);
+        const slice = raw.slices.find(
+          ({ lines }) => lines.includes(before) && lines.includes(next),
+        );
+        const box =
+          page &&
+          slice &&
+          betweenLines(
+            page,
+            {
+              ...slice,
+              box: {
+                ...slice.box,
+                x0: Math.max(slice.box.x0, Math.min(before.left, next.left) - 6),
+              },
+            },
+            before,
+            next,
+          );
+        const crop = box && renderAuditedRegion(file, before.page, box);
+        return crop ? [crop] : [];
+      });
+      if (crops.length === 1) {
+        images.push(crops[0]!);
+        imageWarnings.pop();
+      }
+    }
     return {
       statement: stemMarkdown(stemLines, new Set(), opts),
       alternatives: alts,

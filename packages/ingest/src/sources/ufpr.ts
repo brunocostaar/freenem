@@ -9,6 +9,8 @@ const Q = /^(\*{1,2})?\s*(\d{2})\s*[-–](?:\s+|$)/;
 const ALT = /^(?:►\s*)?([A-E])\)(?:\s+|$)/i;
 const LANGUAGES = /^(ALEMÃO|ESPANHOL|FRANCÊS|INGLÊS|ITALIANO|JAPONÊS|POLONÊS)$/;
 const ANNULMENT = /^(\*{1,2})\s*Questão anulada\b/i;
+const EXTERNAL_LITERATURE =
+  /\b(?:leitura integral|integridade d[ao] (?:livro|obra)|histórias envolvendo .{1,80}personagens mencionad[oa]s na abertura|considere as seguintes afirmativas:\s*1\. A obra\b)/i;
 const SUBJECTS = new Map([
   ['MATEMÁTICA', 'Matemática'],
   ['FÍSICA', 'Física'],
@@ -17,6 +19,7 @@ const SUBJECTS = new Map([
   ['GEOGRAFIA', 'Geografia'],
   ['HISTÓRIA', 'História'],
   ['LÍNGUA PORTUGUESA', 'Português'],
+  ['LITERATURA', 'Literatura'],
   ['LITERATURA BRASILEIRA', 'Literatura'],
   ['FILOSOFIA', 'Filosofia'],
   ['SOCIOLOGIA', 'Sociologia'],
@@ -172,19 +175,23 @@ export function extractUfpr(
       const answer = answers.get(raw.number);
       const text = [built.statement, ...built.alternatives.map((a) => a.text)].join('\n');
       const unverifiedGlyph = /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text);
+      const subject = subjects.get(raw.number);
+      const outsideLiterature =
+        subject === 'Literatura' && EXTERNAL_LITERATURE.test(built.statement.replace(/\s+/g, ' '));
       out.push({
         number: raw.number,
         externalId: section === 'espanhol' ? `es-${raw.number}` : undefined,
         correctLetter: answer !== 'ANULADA' ? answer : undefined,
         annulled: answer === 'ANULADA',
         language: section === 'common' ? undefined : section,
-        subject: subjects.get(raw.number),
+        subject,
         statement: built.statement,
         alternatives: built.alternatives,
         images: built.images,
         warnings: [
           ...built.warnings,
           ...(unverifiedGlyph ? ['fórmula/símbolos: glifos não verificados'] : []),
+          ...(outsideLiterature ? ['obra de referência fora do caderno'] : []),
         ],
       });
     }
