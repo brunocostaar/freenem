@@ -30,6 +30,8 @@ Comandos (via scripts do pacote):
   classify:llm  --measure <relatório.json>         Mede concordância em 100 questões publicadas
   classify:llm  --apply <relatório.json> [--limit 200]
                                                     Recupera classificação de rascunhos íntegros
+  classify:reviewed --apply <arquivo.json> [--dry-run]
+                                                    Aplica classificações revisadas a rascunhos
   quality:report [--dry-run]                        Checa qualidade das questões; rebaixa suspeitas publicadas para draft
   review:auto   [--dry-run] [--institution <slug>]
                                                     Publica rascunhos íntegros (regras determinísticas, sem LLM)
@@ -124,6 +126,13 @@ try {
         measure: arg('measure'),
         agreement: arg('apply'),
       });
+      break;
+    }
+    case 'classify-reviewed': {
+      const file = arg('apply');
+      if (!file || file.startsWith('--')) throw new Error('Use --apply <arquivo.json>.');
+      const { applyReviewedClassifications } = await import('./classify-reviewed.js');
+      await applyReviewedClassifications(file, flag('dry-run'));
       break;
     }
     case 'report': {

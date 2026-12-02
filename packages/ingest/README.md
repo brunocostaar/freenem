@@ -32,6 +32,13 @@ pnpm --filter @freenem/ingest run import:enem --years 2022,2023
 ~/llm-agreement.json --limit 200`. O lote só remove avisos de classificação de rascunhos sem outro
   bloqueio, com matéria e assuntos válidos, confiança ≥ 0,9 e todos os critérios de integridade
   satisfeitos. Não publica: valide com `pnpm ingest:review --dry-run`.
+- Para aplicar decisões revisadas sem um provedor de IA, use
+  `pnpm --filter @freenem/ingest run classify:reviewed --apply <arquivo.json> --dry-run`.
+  O arquivo tem a forma `{ "version": 1, "entries": { "<external_id>": { ... } } }`.
+  Cada decisão contém `sha256` (enunciado e alternativas, calculado por `reviewedContentHash`),
+  `subject` e `topics` (slugs da taxonomia), `confidence` e os cinco critérios de `integrity`.
+  Remova `--dry-run` para gravar: só rascunhos sem revisão humana são alterados, e a aplicação
+  não publica. Rode `pnpm ingest:review --dry-run` depois para medir a elegibilidade.
 
 ## ENEM — parâmetros TRI
 
