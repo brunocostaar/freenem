@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "entries": {
+    "ufu-2026-2-tipo1-13": {
+      "sha256": "dbf1535999d6b7ebb7da3fd15fde17e0e2cd631b5bf7c0e55f3e2c3057634435",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--teatro-e-cronica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-28": {
+      "sha256": "fd450220819fe0b5cbe0daab4772a0c79d7e990efcf14ccb9a7c8f488775ab59",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-38": {
+      "sha256": "2cada23049093bfec900e54901908ec3ae66d74c5cad359cb9c39ee038e32d05",
+      "subject": "fisica",
+      "topics": ["eletromagnetismo--ondas-eletromagneticas"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-43": {
+      "sha256": "c229141d3df2b05d30993e53f225d4bd4b9e7bbe40c146a3245575e947447aee",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-50": {
+      "sha256": "557f374937d739052e92282ffbb67182fe906ea0a6af805961a2aa3ef7e0e6a9",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-51": {
+      "sha256": "9fd96c0e4f94349227e0c7dfba2f3d7557669bd89b88534e0875d56c40e7064a",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-52": {
+      "sha256": "085b06ac779feea259811fb615e0a6fe945339320a1e85547817dbfc2b3c70bb",
+      "subject": "historia",
+      "topics": ["seculo-xx--segunda-guerra-mundial"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-6": {
+      "sha256": "89556f10053f50b446d71e868b802eb78940d35d43336312b5c64bbb1b73a3db",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--tipologia-e-generos-textuais"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-61": {
+      "sha256": "94bf372cc0688cc3b3effa1bc47e3a83e5c3ddec14e5b2914f40ca1bf11f508d",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade--identidade-e-etnocentrismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-frances-16": {
+      "sha256": "056ea528761ae53da3c5c509722141e2b994ee1d99d611167af5717f4784d868",
+      "subject": null,
+      "topics": [],
+      "confidence": 0.0,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-frances-17": {
+      "sha256": "b0490eb8b5ec58c44d2e7271366188fb9c8c0b7d7051c223731d7d2647e11641",
+      "subject": null,
+      "topics": [],
+      "confidence": 0.0,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-frances-18": {
+      "sha256": "f366e29c8e2abccdf820b0a6f5827878535ca86027d7eed0a7d1e16bf5268614",
+      "subject": null,
+      "topics": [],
+      "confidence": 0.0,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufu-2026-2-tipo1-frances-20": {
+      "sha256": "12100438441e1ca3972bef5d2d860f26421795f2eba1bb336c18f3ff3d0d76ba",
+      "subject": null,
+      "topics": [],
+      "confidence": 0.0,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}
