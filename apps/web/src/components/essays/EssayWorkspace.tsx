@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, Loader2, Send, TriangleAlert } from 'lucide-react';
 import {
@@ -11,6 +11,7 @@ import {
 import { Badge, Button, Card, Dialog, useToast } from '@/components/ui';
 import { RichText } from '@/components/RichText';
 import { ApiError } from '@/lib/api';
+import { essayOpenRouterStatusQuery } from '@/lib/essay-openrouter';
 import {
   correctEssay,
   createEssayDraft,
@@ -61,6 +62,8 @@ export function EssayWorkspace({
   const navigate = useNavigate();
   const qc = useQueryClient();
   const quota = useQuery(essayQuotaQuery);
+  const openRouter = useQuery(essayOpenRouterStatusQuery);
+  const connected = openRouter.data?.connected ?? false;
 
   const [carried] = useState(() => (essayId ? handoff.get(essayId) : undefined));
   const startText = carried?.current ?? initialText;
@@ -152,11 +155,11 @@ export function EssayWorkspace({
   );
 
   const submit = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (provider: 'free' | 'openrouter') => {
       if (dirtyTimer.current) clearTimeout(dirtyTimer.current);
       const id = await save();
       if (!id) throw new ApiError(0, 'SAVE_FAILED', 'Não foi possível salvar o rascunho.');
-      return correctEssay(id);
+      return correctEssay(id, provider);
     },
     onSuccess: (res) => {
       qc.setQueryData(essayQuery(res.id).queryKey, res);
@@ -168,6 +171,12 @@ export function EssayWorkspace({
     },
     onError: (e) => {
       setConfirmOpen(false);
+      if (
+        e instanceof ApiError &&
+        (e.code === 'OPENROUTER_RECONNECT' || e.code === 'CORRECTION_PROVIDER_CHANGED')
+      ) {
+        void qc.invalidateQueries({ queryKey: essayOpenRouterStatusQuery.queryKey });
+      }
       if (e instanceof ApiError && e.code === 'DAILY_LIMIT') {
         const next = (e.details as { nextAvailableAt?: string } | undefined)?.nextAvailableAt;
         toast.error(next ? `Limite diário atingido. Volte em ${formatDateTime(next)}.` : e.message);
@@ -183,8 +192,9 @@ export function EssayWorkspace({
   const tooShort = chars < ESSAY_MIN_CHARS;
   const tooLong = chars > ESSAY_MAX_CHARS;
   const overSheet = lines > ESSAY_SHEET_LINES;
-  const quotaOk = quota.data?.availableToday ?? true;
-  const canSubmit = !tooShort && !tooLong && quotaOk && chars <= ESSAY_DRAFT_MAX_CHARS;
+  const quotaOk = connected || (quota.data?.availableToday ?? true);
+  const canSubmit =
+    !tooShort && !tooLong && quotaOk && !openRouter.isLoading && chars <= ESSAY_DRAFT_MAX_CHARS;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -304,9 +314,9 @@ export function EssayWorkspace({
         </Card>
 
         <Card className="flex flex-col gap-3">
-          {quota.data && !quota.data.availableToday && quota.data.nextAvailableAt && (
+          {!connected && quota.data && !quota.data.availableToday && quota.data.nextAvailableAt && (
             <p role="status" className="text-sm text-danger">
-              Você já usou sua correção de hoje. Próxima em{' '}
+              Você já usou sua correção gratuita de hoje. Próxima em{' '}
               {formatDateTime(quota.data.nextAvailableAt)}.
             </p>
           )}
@@ -314,8 +324,16 @@ export function EssayWorkspace({
             <Send className="size-5" aria-hidden /> Enviar para correção
           </Button>
           <p className="text-xs text-muted">
-            Você tem 1 correção por dia. Depois de enviada, a redação não pode mais ser editada.
+            {connected
+              ? 'Esta correção usará seus créditos no OpenRouter.'
+              : 'Você tem 1 correção gratuita por dia.'}{' '}
+            Depois de corrigida, a redação não pode mais ser editada.
           </p>
+          {openRouter.data?.enabled && !connected && (
+            <Link to="/redacao" target="_blank" rel="noopener" className="text-sm underline">
+              Conectar OpenRouter (abre em outra aba)
+            </Link>
+          )}
         </Card>
       </aside>
 
@@ -325,11 +343,19 @@ export function EssayWorkspace({
         title="Enviar para correção?"
       >
         <div className="flex flex-col gap-4">
-          <p>
-            Você tem direito a <strong>1 correção por dia</strong>. Ao enviar, o limite de hoje será
-            usado e a redação ficará bloqueada para edição.
-          </p>
-          {quota.data && !quota.data.aiEnabled && (
+          {connected ? (
+            <p>
+              Seu texto será enviado ao OpenRouter e ao provedor do modelo. A correção usará{' '}
+              <strong>seus créditos no OpenRouter</strong>, não sua cota gratuita. Depois de
+              corrigida, a redação ficará bloqueada para edição.
+            </p>
+          ) : (
+            <p>
+              Você tem direito a <strong>1 correção gratuita por dia</strong>. Se a correção for
+              concluída, a cota de hoje será usada e a redação ficará bloqueada para edição.
+            </p>
+          )}
+          {!connected && quota.data && !quota.data.aiEnabled && (
             <p className="rounded-xl border-2 border-line bg-highlight p-3 text-sm text-[#14213d]">
               Este servidor está em modo demonstração: a correção será uma estimativa simples, sem
               IA.
@@ -343,7 +369,10 @@ export function EssayWorkspace({
             >
               Voltar e revisar
             </Button>
-            <Button loading={submit.isPending} onClick={() => submit.mutate()}>
+            <Button
+              loading={submit.isPending}
+              onClick={() => submit.mutate(connected ? 'openrouter' : 'free')}
+            >
               Enviar agora
             </Button>
           </div>

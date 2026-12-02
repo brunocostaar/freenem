@@ -27,6 +27,7 @@ Ou passo a passo:
 pnpm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
+# Configure uma chave de correção de redação ou habilite o modo demo em apps/api/.env.
 docker compose up -d          # Postgres em 127.0.0.1:5442
 pnpm db:migrate
 pnpm db:seed                  # instituições, matérias, assuntos, temas de redação, admin
@@ -35,7 +36,9 @@ pnpm dev                      # API em :3340 e web em :5173
 
 Acesse http://localhost:5173. Usuário admin do seed: `admin@freenem.local` / `freenem-admin` (apenas em desenvolvimento; defina `ADMIN_PASSWORD` em produção).
 
-Sem chaves externas tudo funciona: e-mails são impressos no console da API, o login com Google fica escondido e a IA de redação usa modo mock.
+Para iniciar a API, configure `DEEPSEEK_API_KEY` ou `ANTHROPIC_API_KEY` em `apps/api/.env`. Para desenvolver sem chaves de IA, defina `ESSAY_DEMO_MODE=true`: a correção de demonstração só é usada quando ambas as chaves estão ausentes. Se `./dev.sh` criar o arquivo pela primeira vez, edite-o antes de reiniciar a API.
+
+Sem as chaves opcionais de e-mail e Google, os e-mails são impressos no console da API e o login com Google fica escondido.
 
 ## Comandos
 

@@ -34,10 +34,29 @@ export function buildDeepSeekRequest(
   };
 }
 
-interface ChatCompletion {
+export interface ChatCompletion {
   model?: string;
   choices?: { finish_reason?: string; message?: { content?: string | null } }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number };
+}
+
+export function readChatCompletion(body: ChatCompletion, model: string): CorrectorResult {
+  const choice = body.choices?.[0];
+  if (choice?.finish_reason === 'content_filter') throw new CorrectionRefusedError();
+  let raw: unknown;
+  if (choice?.finish_reason !== 'length') {
+    try {
+      raw = JSON.parse(choice?.message?.content ?? '');
+    } catch {
+      raw = undefined;
+    }
+  }
+  return {
+    raw,
+    model: body.model ?? model,
+    inputTokens: body.usage?.prompt_tokens ?? null,
+    outputTokens: body.usage?.completion_tokens ?? null,
+  };
 }
 
 /** DeepSeek (API compatível com OpenAI) via fetch. Sem ferramentas e sem histórico. */
@@ -65,25 +84,12 @@ export class DeepSeekCorrector implements EssayCorrector {
     }
     const body = (await res.json()) as ChatCompletion;
     const choice = body.choices?.[0];
-    const base = {
-      model: body.model ?? this.model,
-      inputTokens: body.usage?.prompt_tokens ?? null,
-      outputTokens: body.usage?.completion_tokens ?? null,
-    };
     if (choice?.finish_reason === 'content_filter') {
       console.error('[essays] correção bloqueada pelo filtro do DeepSeek');
-      throw new CorrectionRefusedError();
     }
     if (choice?.finish_reason === 'length') {
       console.error('[essays] saída truncada (finish_reason=length); tentando de novo');
-      return { raw: undefined, ...base };
     }
-    let raw: unknown;
-    try {
-      raw = JSON.parse(choice?.message?.content ?? '');
-    } catch {
-      raw = undefined; // validação falha -> retry no pipeline
-    }
-    return { raw, ...base };
+    return readChatCompletion(body, this.model);
   }
 }

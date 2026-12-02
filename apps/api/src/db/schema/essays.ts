@@ -60,7 +60,7 @@ export const essayCorrections = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     /**
      * data (America/Sao_Paulo) usada para limitar 1 correção por dia; null = fora do limite
-     * (admin). O índice único ignora nulls.
+     * (OpenRouter; correções antigas de admin também usam null). O índice único ignora nulls.
      */
     correctionDate: date('correction_date'),
     c1: integer('c1'),
@@ -79,3 +79,10 @@ export const essayCorrections = pgTable(
   },
   (t) => [uniqueIndex('essay_corrections_user_date_idx').on(t.userId, t.correctionDate)],
 );
+
+export const essayOpenRouterConnections = pgTable('essay_openrouter_connections', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  encryptedKey: text('encrypted_key').notNull(),
+});

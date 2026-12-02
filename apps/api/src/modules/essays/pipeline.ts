@@ -1,5 +1,5 @@
 import { scanForInjection, type InjectionScan } from './injection.js';
-import type { EssayCorrector } from './corrector.js';
+import type { CorrectorInput, EssayCorrector } from './corrector.js';
 import { sanitizeEssayText } from './sanitize.js';
 import { finalizeCorrection, validateModelOutput, type FinalizedCorrection } from './validate.js';
 
@@ -39,7 +39,7 @@ export interface PipelineResult extends FinalizedCorrection {
  */
 export async function runCorrectionPipeline(
   corrector: EssayCorrector,
-  input: { theme: string; text: string },
+  input: CorrectorInput,
 ): Promise<PipelineResult> {
   const sanitized = sanitizeEssayText(input.text);
   const scan = scanForInjection(sanitized.text, sanitized);
@@ -50,7 +50,7 @@ export async function runCorrectionPipeline(
   let outputTokens = 0;
   let model = 'unknown';
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await corrector.correct({ theme: input.theme, text: sanitized.text });
+    const res = await corrector.correct({ ...input, text: sanitized.text });
     model = res.model;
     inputTokens += res.inputTokens ?? 0;
     outputTokens += res.outputTokens ?? 0;
