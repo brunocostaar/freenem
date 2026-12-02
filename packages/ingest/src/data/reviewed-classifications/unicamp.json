@@ -1,0 +1,1370 @@
+{
+  "version": 1,
+  "entries": {
+    "unicamp-2017-1f-13": {
+      "sha256": "4dbed8d597348aaa8f967a25120e12df3b6a6d0e33fef86f2c089fcb80e0f541",
+      "subject": "literatura",
+      "topics": ["literatura-portuguesa--romantismo-portugues"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2017-1f-14": {
+      "sha256": "80dcfad7043bab8e342f8cd8ed5f71ce7fb3009c933c3d4ec2a9afcc4427b3bc",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-15": {
+      "sha256": "1f4f47da5fb1a434bafd06d2efc3c62ec63e9b36876b9b13b21aa6946f44d162",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-28": {
+      "sha256": "7de324a96da23dfbae0605482717cd120d92b088f7af6966947e81cec7e09d73",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--texto-verbal-e-nao-verbal"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-29": {
+      "sha256": "9ce89a9f5875d54f2495cd81e9689ace9c2b692573e2fa9f50f3974e8bbfd742",
+      "subject": "quimica",
+      "topics": ["equilibrio-quimico--constante-de-equilibrio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-30": {
+      "sha256": "033c10291d34a543e1f28e726309d235d8d01bf808105d2883d6872a789b851a",
+      "subject": "historia",
+      "topics": ["brasil-republica"],
+      "confidence": 0.85,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-32": {
+      "sha256": "af36294f3503c118d4717d4fda9fe0377c24f5834b62f844ff989f4111e56b66",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.85,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-41": {
+      "sha256": "ec3a95b791629b7ef9a174212023e8902ad27cbec7db807eaba9dfa63c6c6685",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-5": {
+      "sha256": "33b1a1a6a74f25b0c87bdaeaef9e46d72710fe5c637b7080657fbcbe4a256247",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-51": {
+      "sha256": "211ee54ebecbc0fbd5857cc09c554cceb114fddfcc5740df9b7cfbf64aef685c",
+      "subject": "historia",
+      "topics": ["brasil-imperio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-66": {
+      "sha256": "ceae314a0d8a1b08f0199de662e5d7f8d5c6680638068ba951e0d40d330ce142",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--migracoes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-67": {
+      "sha256": "03fed9c3f820bc50a4683e9cf5af9c111a47988cf4428add71f4b077775c8d64",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-69": {
+      "sha256": "54c882e82ec3b72bc001b9e662cea6e2a02acd21e335bf27f7134f5c530fea33",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-7": {
+      "sha256": "80c2511080c5b84884612d8e14ac9f8201031e6606babff21116c0afb65d5417",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-80": {
+      "sha256": "7c74a7f31ef550ca39bc358944b84d42470135c65b3a88b42514b060a3fbfde5",
+      "subject": "fisica",
+      "topics": ["termologia--calorimetria-e-mudancas-de-estado"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-81": {
+      "sha256": "615e0ff67ecfad0248a4dddabaa9441a31fc0649c528f8611d6ada9390442ebc",
+      "subject": "quimica",
+      "topics": ["quimica-geral"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-84": {
+      "sha256": "96958f09b0758b8a6e1e25379b659cdd696b8a3f422cd0c6c1039ca88699bcf4",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-86": {
+      "sha256": "f37d014338e4e14015edffbb7b55d3fdc96d8bc6b63c1e4dee962933810550f3",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-88": {
+      "sha256": "42f6c0fb87f7901c549eaab01377a9cf94cd08af228c329f0bfee181c0c26458",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2017-1f-89": {
+      "sha256": "55012909bcbb41bd15d98f3e32269101bcebece1015c4d178dfa51ef2e300f1e",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-1": {
+      "sha256": "30c0c85f1711501d7b8f40ae45440a3ce51e4873a4d8aa2d75b3446aa3873308",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-12": {
+      "sha256": "4bd587a99634d9c75964a2df82c4f7f1f121b392b7c3a997818919d9658eedea",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-14": {
+      "sha256": "0f0161553e849b748ec59d56aad46e0c6569e38dc0bdc9427e294e36b96c69e3",
+      "subject": "biologia",
+      "topics": ["seres-vivos", "evolucao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-2": {
+      "sha256": "d10f4c71032df702b85f8036dd8d541c0ba98da4d20a1181a1921538ac71c49c",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-20": {
+      "sha256": "c7f16dcc499ce7c9cc93f4f0bad04b16f3346b685d2df4d8af9c881ce0713cea",
+      "subject": "biologia",
+      "topics": ["citologia--metabolismo-energetico", "evolucao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-21": {
+      "sha256": "64bf2614b62c0558a7678cc6191e33b1eb35e9759043c621531b5fbd8d225703",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-22": {
+      "sha256": "12181cbafb7b2ff11bac34a3f6cdcbec217bf2cc398e64827080c5f46d91e38e",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--migracoes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-23": {
+      "sha256": "bc4261fff5bf44fba734a126bb92c0f60fd94936df7df4b0501151cf3068f8a3",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-27": {
+      "sha256": "12c42d09b7cbe9a0190e34517e6fc1b6db8155c93fab80ae22200ad27e3d2790",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-29": {
+      "sha256": "6219a5c5fed1b55d2997f2211533d3cb0473b0b31643d81e148977c30152959d",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-3": {
+      "sha256": "463953f8dcad53569ac8c5f1f0775da808d5f0bf50e1c7f35400caf21069568f",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-30": {
+      "sha256": "c8ef5841fc2542622fe2aaa7b13ff24d6ef7f9683b4b6adf3eb34a1f5600eba0",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-33": {
+      "sha256": "69711c716b98a708aef5725d7b40c4284c1cf378cc11b937420a27edaaa3fce3",
+      "subject": "matematica",
+      "topics": ["analise-combinatoria--permutacoes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-47": {
+      "sha256": "df8fd33f7a39024005a0f29b17f65f50b02c4a41e1135e11e054b05234ad60e7",
+      "subject": "quimica",
+      "topics": ["quimica-geral"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-5": {
+      "sha256": "e31479df510276d94be23b4d712cc0dd0c6b96b46ea5f8f7e54d8bcfa0b1f118",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--generos-textuais-em-ingles"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-54": {
+      "sha256": "e9275a28a95fd43d03021c6e4464e45f681dd5ad7bb708c9e3dd7144812fbd5e",
+      "subject": "quimica",
+      "topics": ["eletroquimica--corrosao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-55": {
+      "sha256": "daf0f20b2d5080e9e7f16c714cd08e84fbc0ecce9317f8dfc3a97e6d9ed730e2",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.85,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-57": {
+      "sha256": "905f9f9f38e78ebaee4f72ca713b00b64ec02ec3ef41054357f1208a34d7c078",
+      "subject": "literatura",
+      "topics": ["escolas-literarias-brasileiras--quinhentismo-barroco-e-arcadismo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2020-1f-61": {
+      "sha256": "de81343a712b936b8ab76d254b177a66bfbb1ef900aa5321f2e25c555d3ce92d",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2020-1f-66": {
+      "sha256": "46d1955499c8bcf967200903edc328f1aa962facc41f3c5ae895af19ad821ada",
+      "subject": "portugues",
+      "topics": ["gramatica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2020-1f-90": {
+      "sha256": "a3a73ab60392c8054e298d123b517b05e75ace719a2841a029c3b7cbc7a03bed",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-1": {
+      "sha256": "cb30ec6ff2ceae279d48901245c0ca2a79b774e684e7e04c22a53f384ad329db",
+      "subject": "literatura",
+      "topics": ["modernismo--literatura-contemporanea"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2021-1f-10": {
+      "sha256": "4a55698e1c11af013eed9b33878045bf3d454940d5b06157992df32acb0cf60a",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--intertextualidade"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-11": {
+      "sha256": "fbce32c1f827d4797788923c107bd49326777a6a30ac376b66f7498ff472db56",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-13": {
+      "sha256": "b607a0c59d85f4576778f3001f9b1c8b8636c65edcd993db12ea5c29fe23281f",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-14": {
+      "sha256": "d58b7b57ecc9971c554b0f8e30a008a18d1d68c4c71f028988de802233528eae",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-18": {
+      "sha256": "118d6126e5a628a30ce150cb01fcee6153e90b87b92619393928079d8d7b9fc3",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--generos-textuais-em-ingles"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-2": {
+      "sha256": "599facfc450e49c1e2accfca57e606a708abbd4a54ace0654c6c0c09a396de47",
+      "subject": "literatura",
+      "topics": ["literatura-portuguesa"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2021-1f-23": {
+      "sha256": "050bf2126d8a7397fe9e5461204e42b59194e1052b5faa4a1bac62777a90b14f",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-24": {
+      "sha256": "20b15169b29cdabfbf3fb36bfbdcf4f2a9d769a0ab1aefadc4fd937c96af7db9",
+      "subject": "biologia",
+      "topics": ["evolucao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-25": {
+      "sha256": "1cdf7be5eff98e0a84c84ffe9da38f07b09184155da71ab40320a9f55f0adec5",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-37": {
+      "sha256": "2865949aed67c9ee215dc1ace44f5cc1b00c601334312fbb89e54be0e706cf3d",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-39": {
+      "sha256": "689ca964f29bab3d181a1963fd0f8b7a394cb4ce2fa934710a36d66071865183",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-43": {
+      "sha256": "712b0245edeca85dc4a1a6891461c59096475735f32bd8717521edbaee309df0",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-58": {
+      "sha256": "57072064bb1f1f03cbb8faa356594aaf7918fb085a7cdb7b5d9d01a06d6616cc",
+      "subject": "historia",
+      "topics": ["idade-moderna"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-6": {
+      "sha256": "00af33575418e0101e9a45bd9ea35f961106232b78fac8571d7cd649d65d5298",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "unicamp-2021-1f-60": {
+      "sha256": "8a5b7a7c0612f148cb2fb986bc5233dde591b5a6015155ab247979e7af1623f9",
+      "subject": "historia",
+      "topics": ["brasil-colonia"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-63": {
+      "sha256": "858c9be6e305acb623b9185f451f00da94f6dd2df8be5d4a2eb4184822ea3851",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-64": {
+      "sha256": "97d1af043500b675ac392bd6dfa31c7de59af8f7c1318547e20199f449914b7d",
+      "subject": "historia",
+      "topics": ["brasil-republica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-66": {
+      "sha256": "a81aa16cf5d1e149bf250966984439c9edc77ddc5b687243eaa6554a1fe36905",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-67": {
+      "sha256": "452c00a8896149abe9cda20c385125410d9d23a9c73b633c274fd42c3308c0b8",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-69": {
+      "sha256": "5daa1f8f4a4e039ec0d251106db19bbac35a33c4a8c54aef8b449f88ec785a7a",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-7": {
+      "sha256": "cde0104f83d3749f975e862bfb564ae7348e585b76c09aed16d515b1f77cf8d2",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-71": {
+      "sha256": "86bc2221c7260aeae1d2508eaae2608f1c71a0c0d331ed7d6145fb130e15093e",
+      "subject": "geografia",
+      "topics": ["geografia-fisica"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-72": {
+      "sha256": "418ea706329e6d3ec420f6c629c6f814f1dadc2b99f5b6794b17ee1fc8b86659",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade--identidade-e-etnocentrismo"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2021-1f-8": {
+      "sha256": "d8c7ccb3b39b55e0569390f76b6626b56b68f3f6a116459412d9195c3e733624",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-11": {
+      "sha256": "c1d2b9973d80e347fa6d050f91623c9c43a413ea8954d255989ffae033781f14",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-13": {
+      "sha256": "5a533620f23b32bc10c1dfff0cf17f4939a39a5c156ed2957c0f2938fa2f1785",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-21": {
+      "sha256": "d8b8eb83a40057a2c5b32baf59e416941a123b841ca6297011cd185cf9ca3fc6",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-28": {
+      "sha256": "659b17bbfc5d1c4ec9757b5a3db6078c249910404fb5f5c4c6e06ea317605553",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--estrategias-de-leitura"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-32": {
+      "sha256": "1e2b61af37557714f7e2f9b9250c2b7c29072e1310ba852d00acbfb8a9ce8523",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-43": {
+      "sha256": "f141336db65bcb5d9b946550d0b4efb5380adb2490796134c6013b7b2c2fe4be",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-44": {
+      "sha256": "2d94d6d1c0c5c1042897d0a76cd1955a0ac8b52b86894bb335e254ce3dcd8de5",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-46": {
+      "sha256": "929692d6257ed089be66fd7b4a4353396ef43dae5dd0cbaa238ad679cacf610b",
+      "subject": "geografia",
+      "topics": ["geografia-do-brasil--questao-agraria"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-51": {
+      "sha256": "69577e3ead6e3412a6543ac5ecda9fd0d81d6b1a3d342dc6c939c63bc326f643",
+      "subject": "historia",
+      "topics": ["historia-da-africa-e-america"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-68": {
+      "sha256": "e046417f406dfec2888cacba18693df895ec129ddfbc06fb00f68f2b13ce29fb",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2022-1f-72": {
+      "sha256": "da4b10ae1b15adfeef270228ce3d7b9bbf6912f91c0c25cbb0a6ff2140f96fc0",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-1": {
+      "sha256": "474bb903e1bdc0803ba53a2c8c4bb5d55ad779b81de0861aa65c8b914e04acd2",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-12": {
+      "sha256": "2bd630240d5a2669b10ebf2157bc3d715d04407aea8de85abb5bed7d5ac77883",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-13": {
+      "sha256": "1b051c17145c895a1c350a471b63e99f39d39c1ea80ec682f50b438ac1327af1",
+      "subject": "historia",
+      "topics": ["idade-media"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-16": {
+      "sha256": "55821a8e3f4641a388cfc3981e22f5cd1441c1c1e235cdd5fb31247a19223eb2",
+      "subject": "historia",
+      "topics": ["revolucoes-e-contemporaneidade"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-18": {
+      "sha256": "42dbe875c775d541ed54eb92a0727a03f5afd05da38585e74c6f984ea1aa3139",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-19": {
+      "sha256": "be0a6dec0f2385e3d98f078f01c5ab34b6d983e5a0304582fba7c22621cf51d2",
+      "subject": "historia",
+      "topics": ["revolucoes-e-contemporaneidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-20": {
+      "sha256": "16763135dc7fd64fada86e05348dc5d96d1fe264ae49c8dd19d50f4c8f14f526",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--leitura-de-tabelas-e-graficos"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-21": {
+      "sha256": "25be2cd8bee2db0672b277c21c211c5b02a4e0afd7f8c485ba6f11fb124a0574",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-27": {
+      "sha256": "ae276eed37dc8eab38e21e7e5821300333ec8f0487b8d8fe408ebd559d7bc05e",
+      "subject": "geografia",
+      "topics": ["geografia-do-brasil--questao-agraria"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-28": {
+      "sha256": "887199157d2d1e9a261aaa461a2b565105d4ac864abe998e88cc558f78316003",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--geologia-e-relevo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-43": {
+      "sha256": "97a1dbfbb1db2c0797a636238f7c52a7e5bd38e89cb5fa462372e6ca43b43e00",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-50": {
+      "sha256": "4e573fcd9db1d87e086d8f0bc5d45f798bcf413d4c18d0b4cd5bc16680bdc12d",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-55": {
+      "sha256": "9f55895be490d9033de0eb22009da9924b0aa86387eecfddbabf3f8fb98131a7",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-56": {
+      "sha256": "2b6a79c0a7a6a201676dc329f816078591cb61003966d2fea3dd5abbae71e985",
+      "subject": "matematica",
+      "topics": ["algebra"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-6": {
+      "sha256": "c15ccfc20db8f9a0554e387f30761157ee8957d1e6777f6ea6a61b3caa5fa795",
+      "subject": "literatura",
+      "topics": ["modernismo--literatura-contemporanea"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-62": {
+      "sha256": "3dbf1a7af274b51307b6729dabb9674f6ec81e3b1b26f07e7bd0b8a1b45fb0d6",
+      "subject": "matematica",
+      "topics": ["algebra--sequencias-pa-e-pg"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-68": {
+      "sha256": "5cbff8d4b94dda431c3917f5c8e55ee0be712e347ef79b23926d6b28a80b4010",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2024-1f-70": {
+      "sha256": "602d9a9d276f99879d3b59eacc74fc911fb9c04ca48d96f74279fd7a77f9b24b",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-24": {
+      "sha256": "e7c909067551b7d9ada23a1fb57ae55350bb2f71b8aa11c61d058f614865fbd9",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--genero-e-sexualidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-26": {
+      "sha256": "173e99c3615ff6da1f5f3a28da376a4208f3148cf072fce2a9a381b19775e532",
+      "subject": "filosofia",
+      "topics": ["filosofia-contemporanea--marx-e-o-materialismo"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-28": {
+      "sha256": "737622608b3ab4cd374084213c0d72e022ce587e425c0daedc989995756d2ce8",
+      "subject": "historia",
+      "topics": ["brasil-colonia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-3": {
+      "sha256": "8fbf6ec6def01e1eec51a53da8e3ada67a48a199844e9f6068a5f610e7ab4172",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-4": {
+      "sha256": "c8a5267deb758402269c8f340798b409f502084cf777d2644bfe7085df580991",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-5": {
+      "sha256": "d72af4c76b42583e0dc08ba30dd850ccd715367d0527211f21e2a708b7a041b7",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-57": {
+      "sha256": "444094865bb27dab96f4b2218aee178ae8f93bf94336abb5da6658f8363ae316",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-61": {
+      "sha256": "7afadb485f7bd85e15c02bd475913628485507042f87d3407bb14a3903ac389f",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--poesia-versificacao-e-figuras"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-63": {
+      "sha256": "2e9e0e3e3dd6110422fc104b4e94cb8d47013ea5488f79a341cd19085ac35372",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unicamp-2026-1f-7": {
+      "sha256": "9bc275008897841b5c2060bb66d3b5d975fafcb28e0fb3a3b2d159061bbf8af9",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}
