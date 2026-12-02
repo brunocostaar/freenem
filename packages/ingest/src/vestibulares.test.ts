@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { PNG } from 'pngjs';
+import { describe, expect, it, vi } from 'vitest';
 import { classifyVestibular, detectLanguage } from './classify-vestibular.js';
 import { assembleQuestions, flowLines } from './pdf/flow.js';
 import { col, pageXml, pdfXml, type T } from './pdf/fixtures.js';
+import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
 import { splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
@@ -122,6 +124,29 @@ GABARITO DE CORRESPONDÊNCIA
     expect(() => parseFuvestGabarito(gabText, 'V9')).toThrow(/Vers/);
   });
 
+  it('lê gabaritos do acervo com prefixo, hífen e anulação por asterisco', () => {
+    const archived = `Prova V       Prova K
+V 01‐C V 46-B      K 01-A K 46-D
+V 02‐* V 47 - E    K 02-E K 47-A
+CORRESPONDÊNCIA`;
+    expect([...parseFuvestGabarito(archived, 'V')]).toEqual([
+      [1, 'C'],
+      [46, 'B'],
+      [2, 'ANULADA'],
+      [47, 'E'],
+    ]);
+  });
+
+  it('mapeia a resposta usando a coluna do grupo escolhido', () => {
+    const grouped = `RESPOSTA GRUPO GRUPO RESPOSTA GRUPO GRUPO
+            V K                      V K
+      C    01 02               *    46 47`;
+    expect([...parseFuvestGabarito(grouped, 'K')]).toEqual([
+      [2, 'C'],
+      [47, 'ANULADA'],
+    ]);
+  });
+
   const page1: T[] = [
     { top: 40, left: 34, text: '01', bold: true, font: 1, width: 15 },
     ...col(34, 70, [
@@ -185,9 +210,101 @@ GABARITO DE CORRESPONDÊNCIA
     const raws = assembleQuestions(pages, flows, fuvestSpec);
     expect(raws.map((r) => r.number)).toEqual([1, 2, 3, 4]);
   });
+
+  it('lê marcadores brancos e retoma a coluna esquerda após o bloco da direita', () => {
+    const question = (number: string, left: number, top: number): T[] => [
+      { text: number, left, top, width: 9, bold: true, font: 2 },
+      ...col(left, top + 20, [`Enunciado da questão ${number}.`, ...alts5(number)]),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question('01', 56, 40),
+          ...question('03', 56, 300),
+          ...question('02', 316, 42),
+          ...col(316, 150, ['Linha após a última alternativa.', 'Fim da segunda questão.']),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions.map((q) => q.number)).toEqual([1, 2, 3]);
+    expect(questions[1]?.statement).toBe('Enunciado da questão 02.');
+    expect(questions[2]?.alternatives[0]?.text).toBe('03 alternativa A');
+  });
+
+  it('reúne o texto corrido que ocupa as duas colunas depois do último marcador', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { top: 45, left: 54, width: 9, text: '01', bold: true, font: 2 },
+          ...col(34, 70, ['Enunciado esquerdo.', ...alts5('Q1')]),
+          { top: 45, left: 316, width: 9, text: '02', bold: true, font: 2 },
+          ...col(312, 70, [
+            'Enunciado direito.',
+            'Texto direito.',
+            'Mais texto direito.',
+            ...alts5('Q2'),
+          ]),
+          { top: 300, left: 54, width: 9, text: '03', bold: true, font: 2 },
+          { top: 324, left: 34, width: 271, text: 'A migração tem alcance' },
+          { top: 324, left: 308, width: 103, text: 'global.' },
+          { top: 350, left: 34, width: 270, text: '(A) A primeira alternativa' },
+          { top: 350, left: 308, width: 113, text: 'continua à direita.' },
+          ...col(34, 365, alts5('Q3').slice(1)),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions.map((q) => q.number)).toEqual([1, 2, 3]);
+    expect(questions[1]?.alternatives.at(-1)?.text).toBe('Q2 alternativa E');
+    expect(questions[2]?.statement).toBe('A migração tem alcance global.');
+    expect(questions[2]?.alternatives[0]?.text).toBe('A primeira alternativa continua à direita.');
+  });
+
+  it('não confunde o rodapé do caderno reserva com texto de largura total', () => {
+    const marker = (text: string, left: number, top: number): T => ({
+      text,
+      left,
+      top,
+      width: 9,
+      bold: true,
+      font: 2,
+    });
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          marker('01', 55, 40),
+          ...col(34, 65, ['Enunciado da primeira questão.', ...alts5('Q1')]),
+          marker('02', 316, 40),
+          ...col(312, 65, ['Enunciado da segunda questão.', 'Segunda linha.', ...alts5('Q2')]),
+          marker('03', 55, 620),
+          ...col(34, 645, ['Enunciado da última questão.', 'Escolha uma alternativa.']),
+          ...col(312, 622, alts5('Q3')),
+          { top: 780, left: 270, width: 73, text: 'PAG 02/26 V' },
+          { top: 794, left: 269, width: 75, text: 'Caderno Reserva' },
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', gab, pages, true);
+    expect(questions[2]?.alternatives.map((choice) => choice.text)).toEqual(
+      ['A', 'B', 'C', 'D', 'E'].map((letter) => `Q3 alternativa ${letter}`),
+    );
+  });
 });
 
 describe('UNICAMP', () => {
+  it('usa somente o caderno Q quando o PDF contém vários gabaritos', () => {
+    expect([
+      ...parseUnicampGabarito('PROVAS Q e X\n01 B\n02 *\n\fPROVAS R e W\n01 C\n02 D'),
+    ]).toEqual([
+      [1, 'B'],
+      [2, 'ANULADA'],
+    ]);
+  });
+
   it('parseia o gabarito (tabela em 4 colunas, "*" = anulada)', () => {
     const g = parseUnicampGabarito(`GABARITO - 1ª FASE
              01   B      19    C        37   A   55   D
@@ -202,6 +319,44 @@ describe('UNICAMP', () => {
   });
 
   const lower = (p: string) => ['a', 'b', 'c', 'd'].map((l) => `${l})  ${p} ${l}`);
+  it('lê as duas colunas de alternativas antes do marcador de largura total', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [{ top: 50, left: 34, text: 'QUESTÃO 1', bold: true }]),
+        pageXml(2, [
+          { top: 80, left: 34, text: 'Enunciado que continua na página seguinte.', width: 505 },
+          ...col(34, 120, ['a) Esquerda A', 'b) Esquerda B']),
+          ...col(309, 120, ['c) Direita C', 'd) Direita D', 'Fim da direita D.']),
+          { top: 160, left: 34, text: 'QUESTÃO 2', bold: true },
+          { top: 175, left: 34, text: 'Enunciado que ocupa toda a página.', width: 505 },
+          ...col(34, 210, ['a) Segunda A', 'b) Segunda B']),
+          ...col(309, 210, [
+            'c) Segunda C',
+            'd) Segunda D',
+            'Continuação da segunda D.',
+            'Mais texto da segunda D.',
+            'Último trecho da segunda D.',
+          ]),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp(
+      'x.pdf',
+      new Map([
+        [1, 'C'],
+        [2, 'B'],
+      ]),
+      pages,
+    );
+    expect(questions[0]?.alternatives.map((a) => a.text)).toEqual([
+      'Esquerda A',
+      'Esquerda B',
+      'Direita C',
+      'Direita D Fim da direita D.',
+    ]);
+    expect(questions[1]?.statement).toBe('Enunciado que ocupa toda a página.');
+    expect(questions[1]?.alternatives[2]?.text).toBe('Segunda C');
+  });
   const page: T[] = [
     { top: 48, left: 31, text: 'QUESTÃO 1', bold: true, font: 1, width: 66 },
     ...col(31, 70, [
@@ -241,6 +396,81 @@ describe('UNICAMP', () => {
     expect(qs[1]?.annulled).toBe(true);
     expect(qs[1]?.statement).not.toContain('RASCUNHO');
     expect(qs[0]?.warnings ?? []).toEqual([]);
+  });
+
+  it('ignora logotipos na margem do cabeçalho antes de atribuir figuras', () => {
+    const pages = parsePdfXml(pdfXml([pageXml(1, page, [[14, 434, 130, 28]])]));
+    const questions = extractUnicamp(
+      'x.pdf',
+      new Map([
+        [1, 'A'],
+        [2, 'B'],
+      ]),
+      pages,
+    );
+    expect(questions).toHaveLength(2);
+    expect(questions.flatMap((q) => q.warnings)).not.toContain('figura sem recorte confiável');
+  });
+
+  it('remove cabeçalhos espelhados, mas preserva quatro fotos e outra figura perto do topo', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [
+            ...page.filter((line) => line.left === 31),
+            { top: 650, left: 309, bold: true, text: 'QUESTÃO 2' },
+            ...col(309, 680, ['As fotos mostram opções de resposta.']),
+          ],
+          [[28, 449, 118, 36]],
+        ),
+        pageXml(
+          2,
+          [
+            ...col(31, 100, lower('R2')),
+            { top: 650, left: 309, bold: true, text: 'QUESTÃO 3' },
+            ...col(309, 680, ['O enunciado continua na próxima página.']),
+          ],
+          [
+            [28, 28, 118, 36],
+            [110, 38, 110, 55],
+            [190, 38, 110, 55],
+            [270, 38, 110, 55],
+            [350, 38, 110, 55],
+          ],
+        ),
+        pageXml(
+          3,
+          [
+            ...col(31, 300, lower('R3')),
+            ...col(309, 500, ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']),
+          ],
+          [
+            [28, 449, 118, 36],
+            [41, 52, 152, 100],
+          ],
+        ),
+      ]),
+    );
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    try {
+      const questions = extractUnicamp(
+        'unused.pdf',
+        new Map([
+          [1, 'A'],
+          [2, 'B'],
+          [3, 'D'],
+        ]),
+        pages,
+      );
+      expect(questions.flatMap((q) => q.images)).toHaveLength(5);
+      expect(crop.mock.calls.map(([, , box]) => box.y0)).toEqual([110, 185, 265, 345, 36]);
+    } finally {
+      crop.mockRestore();
+    }
   });
 });
 

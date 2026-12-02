@@ -8,6 +8,7 @@ import { CACHE_DIR, db, getStorage, schema } from './db.js';
 import type { ExamRef, ExtractedQuestion, Source } from './index.js';
 import { inepFigureKey, isLegacyInepImage } from './inep-image-refs.js';
 import { checkQuality } from './quality.js';
+import { vestibularHash } from './vestibular-duplicates.js';
 
 /** Aviso de direitos: provas são das instituições; entram só como rascunho, com fonte e remoção a pedido. */
 export const VESTIBULAR_LICENSE =
@@ -22,6 +23,9 @@ export interface VestibularStats {
   skippedReviewed: number;
   withGabarito: number;
   published: number;
+  netNew: number;
+  duplicates: number;
+  clean: number;
   withImages: number;
   withSubject: number;
   /** questões com algum problema de qualidade/parser (todas ficam em draft de qualquer forma) */
@@ -31,6 +35,7 @@ export interface VestibularStats {
 export interface ImportOptions {
   /** só extrai e relata (não grava no banco nem no storage) */
   dryRun?: boolean;
+  dedup?: { ids: Set<string>; hashes: Set<string> };
   refreshLegacyInepDrafts?: boolean;
 }
 
@@ -84,6 +89,9 @@ export async function importVestibular(
       skippedReviewed: 0,
       withGabarito: 0,
       published: 0,
+      netNew: 0,
+      duplicates: 0,
+      clean: 0,
       withImages: 0,
       withSubject: 0,
       flagged: 0,
@@ -125,6 +133,21 @@ export async function importVestibular(
       const externalId = q.externalId
         ? `${ex.externalPrefix ?? `${ex.institution}-${ex.year}`}-${q.externalId}`
         : `${ex.externalPrefix ?? `${ex.institution}-${ex.year}`}-${q.number}`;
+      if (q.correctLetter) stats.withGabarito++;
+      if (opts.dedup) {
+        const hash = vestibularHash(
+          q.statement,
+          q.alternatives.map((a) => a.text),
+          ex.expectedAlternatives ?? 5,
+        );
+        if (opts.dedup.ids.has(externalId) || (hash && opts.dedup.hashes.has(hash))) {
+          stats.duplicates++;
+          return;
+        }
+        opts.dedup.ids.add(externalId);
+        if (hash) opts.dedup.hashes.add(hash);
+        stats.netNew++;
+      }
 
       const imageUrls: string[] = [];
       for (const png of q.images ?? []) {
@@ -176,7 +199,7 @@ export async function importVestibular(
           : 'draft';
       const flagged = reasons.length > 0;
       if (flagged) stats.flagged++;
-      if (q.correctLetter) stats.withGabarito++;
+      if (!flagged && q.correctLetter) stats.clean++;
       if (imageUrls.length) stats.withImages++;
       if (c.subject) stats.withSubject++;
       csv.push(
@@ -209,7 +232,7 @@ export async function importVestibular(
         sourceUrl: q.sourceUrl ?? ex.sourceUrl ?? null,
         sourceLicense: ex.license ?? VESTIBULAR_LICENSE,
         externalId,
-        importWarnings: q.warnings ?? [],
+        importWarnings: reasons,
         updatedAt: new Date(),
       };
       const imported = await db.transaction(async (tx) => {

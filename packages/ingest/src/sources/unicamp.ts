@@ -1,6 +1,6 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
-import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
+import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
@@ -11,6 +11,10 @@ import { fetchPdf, pdfToText } from './pdf.js';
  * (ou Q e Y). Questões anuladas (marcadas com "*") não são importadas.
  */
 export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string }> = {
+  2022: {
+    prova: 'https://www.comvest.unicamp.br/vest2022/F1/f12022Q_X.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2021/11/gabarito_2022_DIVULGA.pdf',
+  },
   2024: {
     prova: 'https://www.comvest.unicamp.br/vest2024/F1/f12024Q_Y.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2023/10/Q_Y.pdf',
@@ -20,6 +24,10 @@ export const UNICAMP_EDITIONS: Record<number, { prova: string; gabarito: string 
     gabarito:
       'https://www.comvest.unicamp.br/wp-content/uploads/2024/10/QZ_gabarito_2025_FINAL_site.pdf',
   },
+  2026: {
+    prova: 'https://www.comvest.unicamp.br/vest2026/F1/f12026Q_X.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2025/10/Q_X-gabarito.pdf',
+  },
 };
 
 export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
@@ -27,6 +35,12 @@ export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
 /** Gabarito em tabela "01  B   19  A   37  D   55  B"; `*` marca questão anulada. */
 export function parseUnicampGabarito(text: string): Gabarito {
   const out: Gabarito = new Map();
+  const booklets = [...text.matchAll(/^\s*PROVAS?\s+([A-Z])\s+E\s+[A-Z]\s*$/gim)];
+  if (booklets.length > 1) {
+    const index = booklets.findIndex((match) => match[1]?.toUpperCase() === 'Q');
+    if (index < 0) throw new Error('Caderno Q não encontrado no gabarito da UNICAMP');
+    text = text.slice(booklets[index]!.index, booklets[index + 1]?.index);
+  }
   for (const line of text.split('\n')) {
     for (const m of line.matchAll(/(?<![\d])(\d{1,2})\s+([A-D]|\*)(?![A-Za-z])/g)) {
       const n = Number(m[1]);
@@ -54,19 +68,79 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
   /^UNICAMP VESTIBULAR/i.test(l.text) ||
   (/^\d{1,2}$/.test(l.text) && !l.bold && l.top > page.height - 70);
 
+function startsFullWidthQuestion(line: PdfLine, page: PdfPage): boolean {
+  if (!line.bold || !/^QUEST[ÃA]O\s+\d{1,2}$/i.test(line.text) || line.left >= page.width / 2)
+    return false;
+  const firstBodyLine = page.lines
+    .filter(
+      (candidate) =>
+        candidate.top >= line.top + line.height - 2 &&
+        candidate.top <= line.top + line.height + 14 &&
+        Math.abs(candidate.left - line.left) <= 12,
+    )
+    .sort((a, b) => a.top - b.top)[0];
+  return !!firstBodyLine && firstBodyLine.left + firstBodyLine.width > page.width * 0.72;
+}
+
+function recurringMarginImages(pages: PdfPage[]): Set<PdfImage> {
+  const candidates = pages.flatMap((page) =>
+    page.images.flatMap((image) => {
+      const top = image.top;
+      const bottom = page.height - top - image.height;
+      if (Math.min(top, bottom) + image.height > page.height * 0.08) return [];
+      return [
+        {
+          image,
+          edge: top < bottom ? 'top' : 'bottom',
+          inset: Math.min(top, bottom),
+          side: Math.min(image.left, page.width - image.left - image.width),
+        },
+      ];
+    }),
+  );
+  const near = (a: number, b: number) => Math.abs(a - b) <= 3;
+  return new Set(
+    candidates
+      .filter(
+        (a) =>
+          new Set(
+            candidates
+              .filter(
+                (b) =>
+                  a.edge === b.edge &&
+                  near(a.inset, b.inset) &&
+                  near(a.side, b.side) &&
+                  near(a.image.width, b.image.width) &&
+                  near(a.image.height, b.image.height),
+              )
+              .map(({ image }) => image.page),
+          ).size >= 3,
+      )
+      .map(({ image }) => image),
+  );
+}
+
 export function extractUnicamp(
   file: string,
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
 ): ExtractedQuestion[] {
-  const flows = flowLines(pages, {
-    topMargin: 20,
+  const topMargin = 20;
+  const decoration = recurringMarginImages(pages);
+  const content = pages.map((page) => ({
+    ...page,
+    images: page.images.filter((image) => image.top >= topMargin && !decoration.has(image)),
+  }));
+  const flows = flowLines(content, {
+    topMargin,
     bottomMargin: 10,
     isJunk,
+    startsFullWidthBand: startsFullWidthQuestion,
     splitBefore: /^([a-d])\)(?:\s|$)/,
     altMarker: /^([a-d])\)(?:\s|$)/,
   });
-  const raws = assembleQuestions(pages, flows, unicampSpec);
+  const raws = assembleQuestions(content, flows, unicampSpec);
+  const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 72) continue;
@@ -74,6 +148,7 @@ export function extractUnicamp(
       altRe: /^([a-d])\)(?:\s+|$)/,
       expectedAlternatives: 4,
       softHyphen: true,
+      figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const g = gabarito.get(raw.number);
     out.push({
@@ -120,7 +195,14 @@ export function unicampSource(
     async extract() {
       const file = await fetchPdf(pdfUrl, `unicamp-${year}-prova.pdf`);
       const gab = await fetchPdf(gabUrl, `unicamp-${year}-gabarito.pdf`);
-      return extractUnicamp(file, parseUnicampGabarito(pdfToText(gab)));
+      const key = parseUnicampGabarito(pdfToText(gab));
+      const questions = extractUnicamp(file, key);
+      if ((year === 2022 || year === 2026) && (questions.length !== 72 || key.size !== 72)) {
+        throw new Error(
+          `UNICAMP ${year}: ${questions.length}/72 questões, ${key.size}/72 respostas`,
+        );
+      }
+      return questions;
     },
   };
 }

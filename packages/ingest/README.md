@@ -72,6 +72,8 @@ pnpm --filter @freenem/ingest run import:enem-inep --application regular --years
 
 ```bash
 pnpm ingest:vestibulares                                        # todos os anos conhecidos das 3 instituições
+pnpm ingest:vestibulares --archive --dry-run                    # edições novas, sem recontar as já publicadas
+pnpm ingest:vestibulares --archive                              # grava somente questões inéditas como rascunho
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2025 # 1ª fase, 90 questões (A–E)
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2025 # dias 1 e 2 (A–E)
 pnpm --filter @freenem/ingest run import:unicamp -- --year 2025 # 1ª fase, 72 questões (a–d)
@@ -98,10 +100,10 @@ e `STORAGE_DIR=<.../apps/api/storage>`.
   Cabeçalhos/rodapés, marcadores brancos (`{ 02}`, `#####`) e a numeração de linhas do UFRGS são descartados.
 - **Gabarito oficial** é lido do PDF/HTML (FUVEST por versão do caderno; UNICAMP `*` = anulada; UFRGS
   `ANULADA`) e marca a alternativa correta. **Questões anuladas não são importadas.**
-- **Figuras**: imagens embutidas viram recortes PNG (`pdftoppm -x -y -W -H`); gráficos vetoriais (rótulos de
-  eixo), fórmulas (glifos matemáticos/sobrescritos) e alternativas que são figuras geram o recorte da
-  questão inteira; quando uma figura citada não é encontrada, a questão fica sinalizada para revisão
-  sem anexar o enunciado como imagem. Os PNG vão para o storage (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
+- **Figuras**: os recortes PNG usam os limites das imagens embutidas. Recortes com texto da questão,
+  fora da página, estreitos ou quase vazios são descartados. Figuras e fórmulas sem representação
+  confiável ficam sinalizadas no relatório; não se anexa a questão inteira. Os PNG vão para o storage
+  (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
   `questions.image_urls`.
 - **Matéria/assunto** (`classify-vestibular.ts`): UFRGS usa a posição (banner de cada matéria no caderno);
   as demais usam palavras-chave entre todas as matérias (`classify.ts` aceita `subjects` no lugar das áreas
@@ -109,13 +111,15 @@ e `STORAGE_DIR=<.../apps/api/storage>`.
 - **Idempotência**: `external_id` = `fuvest-2025-1f-12`, `unicamp-2025-1f-12`, `ufrgs-2025-d1-01`,
   `ufrgs-2025-d2-ingles-01`. Reimportar atualiza texto/alternativas/imagens, **nunca muda `status`** e pula
   questões já revisadas (`reviewed_by`).
+  Com `--archive`, também ignora questões com enunciado e alternativas equivalentes no banco ou no
+  mesmo lote. O resumo distingue inéditas, duplicadas e inéditas sem avisos.
 - **Atribuição**: `source_name` = "FUVEST 2025 · 1ª fase — prova oficial (fuvest.br)", `source_url` = PDF da prova,
   `source_license` = direitos da instituição, uso educacional, remoção a pedido.
 - **Qualidade**: `quality.ts` com nº de alternativas por instituição (`EXPECTED_ALTERNATIVES`: UNICAMP = 4).
   Problemas e avisos do parser (figura incerta, fórmula, alternativa vazia, sem gabarito…) vão para
   `.cache/vestibulares-report.csv` (coluna `motivos`); como tudo é `draft`, a revisão em `/admin/revisao` decide.
-- **Limitações conhecidas**: fórmulas e quadros (tabelas) saem como texto bagunçado — por isso a questão
-  inteira vai como imagem; alternativas em tabela cruzando colunas (UFRGS) dependem de heurística; só
+- **Limitações conhecidas**: fórmulas e quadros vetoriais podem exigir transcrição manual;
+  alternativas em tabela cruzando colunas (UFRGS) dependem de heurística; só
   Inglês/Espanhol do UFRGS são importados (Francês/Italiano/Alemão não têm matéria na taxonomia); o caderno
   importado é o V1/V (FUVEST) e Q (UNICAMP).
 - Testes: `src/vestibulares.test.ts` (fixtures XML mínimas, sem PDFs reais).

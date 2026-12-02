@@ -1,8 +1,11 @@
+import { eq } from 'drizzle-orm';
+import { db, schema } from './db.js';
 import { importVestibular, writeReport, type VestibularStats } from './import-vestibular.js';
 import type { Source } from './index.js';
 import { fuvestSource, FUVEST_YEARS } from './sources/fuvest.js';
 import { ufrgsSource, UFRGS_YEARS } from './sources/ufrgs.js';
 import { unicampSource, UNICAMP_YEARS } from './sources/unicamp.js';
+import { vestibularHash } from './vestibular-duplicates.js';
 
 export interface RunOptions {
   /** anos a importar (padrão: todos os anos conhecidos da instituição) */
@@ -13,9 +16,44 @@ export interface RunOptions {
   version?: string;
   languages?: ('ingles' | 'espanhol')[];
   dryRun?: boolean;
+  archive?: boolean;
 }
 
 type Kind = 'fuvest' | 'ufrgs' | 'unicamp' | 'vestibulares';
+
+const ARCHIVE_YEARS = {
+  fuvest: FUVEST_YEARS.filter((year) => year < 2023 || year > 2025),
+  ufrgs: [2022, 2023],
+  unicamp: [2022, 2026],
+};
+
+async function existingQuestions() {
+  const { questions, alternatives } = schema;
+  const rows = await db
+    .select({
+      id: questions.id,
+      externalId: questions.externalId,
+      statement: questions.statement,
+      text: alternatives.text,
+    })
+    .from(questions)
+    .leftJoin(alternatives, eq(alternatives.questionId, questions.id));
+  const ids = new Set<string>();
+  const grouped = new Map<string, { statement: string; options: string[] }>();
+  for (const row of rows) {
+    if (row.externalId) ids.add(row.externalId);
+    const question = grouped.get(row.id) ?? { statement: row.statement, options: [] };
+    if (row.text !== null) question.options.push(row.text);
+    grouped.set(row.id, question);
+  }
+  const hashes = new Set<string>();
+  for (const { statement, options } of grouped.values()) {
+    if (options.length !== 4 && options.length !== 5) continue;
+    const hash = vestibularHash(statement, options, options.length);
+    if (hash) hashes.add(hash);
+  }
+  return { ids, hashes };
+}
 
 function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[] {
   const custom = o.pdf !== undefined;
@@ -44,16 +82,30 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
 
 /** Executa um ou todos os importadores de vestibular e imprime o resumo + caminho do relatório. */
 export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> {
+  if (
+    o.archive &&
+    (o.pdf || o.pdf2 || o.gabarito || o.version) &&
+    (kind === 'vestibulares' || o.years?.length !== 1 || !Number.isInteger(o.years[0]))
+  ) {
+    throw new Error(
+      '--archive com arquivos personalizados exige exatamente um ano e um importador específico',
+    );
+  }
   const kinds: Exclude<Kind, 'vestibulares'>[] =
     kind === 'vestibulares' ? ['fuvest', 'ufrgs', 'unicamp'] : [kind];
   const csv: string[] = [];
   const all: VestibularStats[] = [];
+  const dedup = o.archive ? await existingQuestions() : undefined;
   for (const k of kinds) {
     // com --pdf/--gabarito personalizados só faz sentido um ano por vez
-    const opts = kind === 'vestibulares' ? { dryRun: o.dryRun } : o;
+    const opts = o.archive
+      ? { ...(kind === 'vestibulares' ? {} : o), years: o.years ?? ARCHIVE_YEARS[k] }
+      : kind === 'vestibulares'
+        ? { dryRun: o.dryRun }
+        : o;
     for (const source of sourcesFor(k, opts)) {
       try {
-        const r = await importVestibular(source, { dryRun: o.dryRun });
+        const r = await importVestibular(source, { dryRun: o.dryRun, dedup });
         all.push(...r.stats);
         csv.push(...r.csv);
       } catch (e) {
@@ -75,6 +127,7 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
       figuras: s.withImages,
       materia: s.withSubject,
       avisos: s.flagged,
+      ...(dedup ? { duplicadas: s.duplicates, novas: s.netNew, sem_avisos: s.clean } : {}),
     })),
   );
   console.log(`Relatório de avisos por questão: ${file}`);

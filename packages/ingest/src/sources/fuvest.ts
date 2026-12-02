@@ -1,6 +1,6 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
-import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
-import { readPdf, type PdfPage } from '../pdf/layout.js';
+import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
+import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
@@ -12,8 +12,29 @@ import { fetchPdf, pdfToText } from './pdf.js';
  */
 const BASE = 'https://www.fuvest.br/wp-content/uploads';
 
+const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
+  prova: `${BASE}/${prova}.pdf`,
+  gabarito: `${BASE}/${gabarito}.pdf`,
+  version,
+});
+
 export const FUVEST_EDITIONS: Record<number, { prova: string; gabarito: string; version: string }> =
   {
+    ...Object.fromEntries(
+      [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017].map((year) => [
+        year,
+        archivedEdition(`fuvest_${year}_1fase_prova_V`, `fuvest_${year}_1fase_prova_gab`),
+      ]),
+    ),
+    2019: archivedEdition('fuvest_2019_primeira_fase', 'fuv2019.gabarito.oficial'),
+    2020: archivedEdition(
+      'fuvest_2020_primeira_fase_prova_V',
+      'fuvest_2020_primeira_fase_gabaritos',
+    ),
+    2022: archivedEdition(
+      'fuvest_2022_primeira_fase_tipo_V',
+      'fuvest_2022_primeira_fase_gabarito_retificado',
+    ),
     2023: {
       prova: `${BASE}/fuvest2023_primeira_fase_prova_V.pdf`,
       gabarito: `${BASE}/fuvest2023_gabarito_primeira_fase.pdf`,
@@ -29,6 +50,7 @@ export const FUVEST_EDITIONS: Record<number, { prova: string; gabarito: string; 
       gabarito: `${BASE}/fuvest2025_gabarito_primeira_fase.pdf`,
       version: 'V1',
     },
+    2026: archivedEdition('fuvest2026-fase1-prova-V1', 'fuvest2026-fase1-gabarito', 'V1'),
   };
 
 export const FUVEST_YEARS = Object.keys(FUVEST_EDITIONS).map(Number);
@@ -41,20 +63,42 @@ export type Gabarito = Map<number, Letter | 'ANULADA'>;
  */
 export function parseFuvestGabarito(text: string, version: string): Gabarito {
   const out: Gabarito = new Map();
-  const cut = text.search(/CORRESPOND[ÊE]NCIA/i);
-  const body = cut > 0 ? text.slice(0, cut) : text;
-  const lines = body.split('\n');
+  const lines = text.toUpperCase().split('\n');
+  const grouped = lines.findIndex((line) => /RESPOSTA\s+GRUPO(?:\s+GRUPO)+/.test(line));
+  if (grouped !== -1) {
+    const labels = lines[grouped + 1]?.trim().split(/\s+/) ?? [];
+    const groups = labels.slice(0, labels.length / 2);
+    const column = groups.indexOf(version);
+    if (column < 0) throw new Error(`Versão ${version} não está no gabarito agrupado`);
+    const stride = groups.length + 1;
+    for (const line of lines.slice(grouped + 2)) {
+      const cells = line.trim().split(/\s+/);
+      if (cells.length !== stride * 2) continue;
+      for (const offset of [0, stride]) {
+        const letter = cells[offset]!;
+        const number = Number(cells[offset + column + 1]);
+        if (!Number.isInteger(number) || number < 1) continue;
+        if (/^[A-E]$/.test(letter)) out.set(number, letter as Letter);
+        else if (/^(?:ANULAD[AO]|\*)$/.test(letter)) out.set(number, 'ANULADA');
+      }
+    }
+    return out;
+  }
   const headIdx = lines.findIndex((l) => /PROVA\s+[A-Z0-9]+\s+PROVA\s+[A-Z0-9]+/.test(l));
   const versions = [...(lines[headIdx] ?? '').matchAll(/PROVA\s+([A-Z0-9]+)/g)].map((m) => m[1]!);
   const vi = versions.indexOf(version);
   if (vi < 0) throw new Error(`Versão ${version} não está no gabarito (${versions.join(', ')})`);
   for (const line of lines.slice(headIdx + 1)) {
-    const pairs = [...line.matchAll(/(\d{1,2})\s+(ANULAD[AO]|[A-E])\b/g)];
+    if (/CORRESPOND[ÊE]NCIA/.test(line)) break;
+    const pairs = [...line.matchAll(/(\d{1,2})(?:\s+|\s*[-‐‑–]\s*)(ANULAD[AO]|[A-E]|\*)(?!\w)/g)];
     if (pairs.length !== versions.length * 2) continue;
     for (const j of [vi * 2, vi * 2 + 1]) {
       const p = pairs[j]!;
       const letter = p[2]!;
-      out.set(Number(p[1]), letter.startsWith('ANULAD') ? 'ANULADA' : (letter as Letter));
+      out.set(
+        Number(p[1]),
+        letter === '*' || letter.startsWith('ANULAD') ? 'ANULADA' : (letter as Letter),
+      );
     }
   }
   return out;
@@ -73,19 +117,165 @@ export const fuvestSpec: FlowSpec = {
   },
 };
 
-const isJunk = (l: { text: string }) => /^Concurso Vestibular FUVEST/i.test(l.text);
+const isJunk = (l: PdfLine, page: PdfPage) =>
+  /^Concurso Vestibular FUVEST/i.test(l.text) ||
+  (l.top > page.height * 0.9 &&
+    (/^(?:PAG\s+\d+\s*\/\s*\d+(?:\s+[A-Z0-9]+)?|Caderno Reserva)$/i.test(l.text) ||
+      (Math.abs(l.left - page.width / 2) < 10 && l.width <= 5 && /^[A-Z]$/i.test(l.text))));
+const alternative = /^\(?([A-E])\)\s*/i;
+
+function spansGutterBelow(page: PdfPage, top: number, opts: FlowOptions): boolean {
+  const center = page.width / 2;
+  const nearGutter = page.lines.filter(
+    (l) =>
+      l.top > top &&
+      l.left < center + 24 &&
+      l.left + l.width > center - 24 &&
+      l.top + l.height <= page.height - opts.bottomMargin &&
+      !opts.isJunk?.(l, page) &&
+      l.color.toLowerCase() !== '#ffffff',
+  );
+  const crossings: number[] = [];
+  for (const left of nearGutter) {
+    const end = left.left + left.width;
+    if (left.left >= center || crossings.some((y) => Math.abs(y - left.top) <= 3)) continue;
+    if (
+      end > center + 8 ||
+      nearGutter.some(
+        (right) =>
+          right.left >= center &&
+          Math.abs(right.top - left.top) <= 3 &&
+          right.left >= end - 6 &&
+          right.left <= end + 9,
+      )
+    ) {
+      crossings.push(left.top);
+    }
+  }
+  return crossings.length >= 2;
+}
 
 export function extractFuvest(
   file: string,
   gabarito: Gabarito,
   pages: PdfPage[] = readPdf(file),
+  archived = false,
 ): ExtractedQuestion[] {
-  const flows = flowLines(pages, { topMargin: 30, bottomMargin: 20, isJunk });
-  const raws = assembleQuestions(pages, flows, fuvestSpec);
+  const content = archived ? pages.slice(1) : pages;
+  const whiteMarkers =
+    archived &&
+    content.some((page) =>
+      page.lines.some(
+        (line) =>
+          line.color.toLowerCase() === '#ffffff' &&
+          line.bold &&
+          line.width <= 12 &&
+          /^\d{2}$/.test(line.text),
+      ),
+    );
+  const flowOptions: FlowOptions = {
+    topMargin: 30,
+    bottomMargin: 20,
+    columnBands: !archived,
+    isJunk: (line, page) => isJunk(line, page) || (archived && line.size === 0),
+    keepWhite: whiteMarkers
+      ? (line) => line.bold && line.width <= 12 && /^\d{2}$/.test(line.text)
+      : undefined,
+    splitBefore: whiteMarkers ? /^\d{2}$/ : undefined,
+  };
+  const flows = flowLines(content, flowOptions);
+  const spec: FlowSpec = archived
+    ? {
+        ...fuvestSpec,
+        questionStart({ line }) {
+          if (whiteMarkers && line.color.toLowerCase() !== '#ffffff') return null;
+          const head = line.headText ?? line.text;
+          return /^\d{2}$/.test(head)
+            ? { number: Number(head), rest: line.text.slice(head.length).trim() }
+            : null;
+        },
+        accept: (n, last) => n === last + 1,
+      }
+    : fuvestSpec;
+  if (archived) {
+    for (const page of content) {
+      const start = flows.findIndex((flow) => flow.line.page === page.number);
+      if (start === -1) continue;
+      const rows = flows.slice(start).filter((flow) => flow.line.page === page.number);
+      const right = rows.findIndex((flow) => flow.col === 1);
+      if (right === -1) continue;
+      const rightMarkers = rows
+        .slice(right)
+        .map(spec.questionStart)
+        .filter((marker) => marker);
+      if (!rightMarkers.length) continue;
+      const first = rightMarkers[0]!.number;
+      const last = rightMarkers.at(-1)!.number;
+      if (rightMarkers.some((marker, i) => marker!.number !== first + i)) continue;
+      const tail = rows.findIndex(
+        (flow, i) => i < right && spec.questionStart(flow)?.number === last + 1,
+      );
+      if (tail === -1) continue;
+      const leftMarkers = rows
+        .slice(0, right)
+        .map(spec.questionStart)
+        .filter((marker) => marker);
+      if (
+        (leftMarkers.length > 1 && leftMarkers.at(-2)?.number !== first - 1) ||
+        leftMarkers.at(-1)?.number !== last + 1
+      )
+        continue;
+      const tailTop = rows[tail]!.line.top;
+      const rightRows = rows.slice(right);
+      if (spansGutterBelow(page, tailTop, flowOptions)) {
+        const fullWidthTail = flowLines(
+          [{ ...page, lines: page.lines.filter((l) => l.top >= tailTop) }],
+          { ...flowOptions, singleColumn: true },
+        ).map((flow) => ({ ...flow, col: 2 as const, band: 1 }));
+        flows.splice(
+          start,
+          rows.length,
+          ...rows.slice(0, tail),
+          ...rightRows.filter((flow) => flow.line.top < tailTop),
+          ...fullWidthTail,
+        );
+        continue;
+      }
+      const rightChoices = rightRows.flatMap(({ line }, index) => {
+        const letter = alternative.exec(line.text)?.[1]?.toUpperCase();
+        return letter ? [{ letter, index, top: line.top }] : [];
+      });
+      const tailChoices = rightChoices.findIndex(
+        ({ top }, i) =>
+          Math.abs(top - tailTop) <= 4 &&
+          rightChoices[i - 1]?.letter === 'E' &&
+          rightChoices
+            .slice(i)
+            .map(({ letter }) => letter)
+            .join('') === 'ABCDE',
+      );
+      const split = rightChoices[tailChoices]?.index ?? rightRows.length;
+      flows.splice(
+        start,
+        rows.length,
+        ...rows.slice(0, tail),
+        ...rightRows.slice(0, split),
+        ...rows.slice(tail, right),
+        ...rightRows.slice(split),
+      );
+    }
+    flows.forEach((flow, seq) => (flow.seq = seq));
+  }
+  const raws = assembleQuestions(content, flows, spec);
+  const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
     if (raw.number < 1 || raw.number > 90) continue;
-    const built = buildQuestion(file, raw, { altRe: /^\(([A-E])\)\s*/, expectedAlternatives: 5 });
+    const built = buildQuestion(file, raw, {
+      altRe: alternative,
+      expectedAlternatives: 5,
+      figures: { images: raw.images, pages: figurePages, tiled: true },
+    });
     const g = gabarito.get(raw.number);
     out.push({
       number: raw.number,
@@ -132,7 +322,18 @@ export function fuvestSource(
       const file = await fetchPdf(pdfUrl, `fuvest-${year}-prova.pdf`);
       const gab = await fetchPdf(gabUrl, `fuvest-${year}-gabarito.pdf`);
       const version = opts.version ?? ed?.version ?? 'V1';
-      return extractFuvest(file, parseFuvestGabarito(pdfToText(gab), version));
+      const key = parseFuvestGabarito(pdfToText(gab), version);
+      const archived = year < 2023 && ed !== undefined;
+      const questions = extractFuvest(file, key, undefined, archived);
+      if (
+        (archived || year === 2026) &&
+        (questions.length !== ref.expectedQuestions || key.size !== ref.expectedQuestions)
+      ) {
+        throw new Error(
+          `FUVEST ${year}: ${questions.length}/${ref.expectedQuestions} questões, ${key.size}/${ref.expectedQuestions} respostas`,
+        );
+      }
+      return questions;
     },
   };
 }

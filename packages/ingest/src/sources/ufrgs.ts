@@ -20,6 +20,20 @@ export interface UfrgsEdition {
 }
 
 export const UFRGS_EDITIONS: Record<number, UfrgsEdition> = {
+  2022: {
+    d1: `${COPERSE}/2022/03/PROVAS-1o-DIA.pdf`,
+    d2: {
+      ingles: `${COPERSE}/2022/03/PROVAS-2o-DIA-INGLES.pdf`,
+      espanhol: `${COPERSE}/2022/03/PROVAS-2o-DIA-ESPANHOL.pdf`,
+    },
+  },
+  2023: {
+    d1: `${COPERSE}/2023/03/CV-23-CADERNO-1o-DIA.pdf`,
+    d2: {
+      ingles: `${COPERSE}/2023/03/CV-23-CADERNO-2o-DIA-INGLES.pdf`,
+      espanhol: `${COPERSE}/2023/03/CV-23-CADERNO-2o-DIA-ESPANHOL.pdf`,
+    },
+  },
   2024: {
     d1: `${COPERSE}/2023/12/1o-DIA-PROVA-2024.pdf`,
     d2: {
@@ -45,7 +59,9 @@ export const UFRGS_EDITIONS: Record<number, UfrgsEdition> = {
 
 export const UFRGS_YEARS = Object.keys(UFRGS_EDITIONS).map(Number);
 export const ufrgsGabaritoUrl = (year: number) =>
-  `https://vestibular.ufrgs.br/cv${year}/gabaritos/`;
+  year === 2022 || year === 2023
+    ? `https://www.ufrgs.br/vestibular/cv${year}/gabaritos/`
+    : `https://vestibular.ufrgs.br/cv${year}/gabaritos/`;
 
 /** Nome da matéria no gabarito -> nome na taxonomia do banco. */
 const GABARITO_SUBJECTS: [RegExp, string][] = [
@@ -167,6 +183,7 @@ export function extractUfrgs(
 ): ExtractedQuestion[] {
   const flows = flowLines(pages, { topMargin: 25, bottomMargin: 30, isJunk, detectTables: true });
   const raws = assembleQuestions(pages, flows, ufrgsSpec);
+  const figurePages = new Map(pages.map((page) => [page.number, page]));
   const sections = sectionStarts(pages);
   const subjectOf = (page: number): string | null | undefined =>
     [...sections].reverse().find((s) => s.page <= page)?.subject;
@@ -178,7 +195,11 @@ export function extractUfrgs(
     const isLang = LANGS.includes(subject);
     if (opts.languageOnly && !isLang) continue;
     const g = gabarito.get(subject)?.get(raw.number);
-    const built = buildQuestion(file, raw, { altRe: /^\(([A-E])\)\s*/, expectedAlternatives: 5 });
+    const built = buildQuestion(file, raw, {
+      altRe: /^\(([A-E])\)\s*/,
+      expectedAlternatives: 5,
+      figures: { images: raw.images, pages: figurePages, tiled: true },
+    });
     const lang = subject === 'Inglês' ? 'ingles' : subject === 'Espanhol' ? 'espanhol' : undefined;
     out.push({
       number: raw.number,
@@ -263,6 +284,7 @@ export function ufrgsSource(
     },
   ];
   const expected = new Map<string, number>();
+  let answerKey: Promise<UfrgsGabarito> | undefined;
   return {
     async listExams() {
       return opts.pdf2 === undefined && !ed ? exams.slice(0, 1) : exams;
@@ -271,7 +293,7 @@ export function ufrgsSource(
       return expected.get(exam.key ?? '');
     },
     async extract(exam) {
-      const gab = parseUfrgsGabarito(await fetchText(gabUrl));
+      const gab = await (answerKey ??= fetchText(gabUrl).then(parseUfrgsGabarito));
       if (exam.key === 'd1') {
         const file = await fetchPdf(d1, `ufrgs-${year}-d1.pdf`);
         const pages = readPdf(file);

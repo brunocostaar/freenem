@@ -6,6 +6,39 @@ import * as layout from './layout.js';
 import { parsePdfXml } from './layout.js';
 
 describe('recortes de figuras do INEP', () => {
+  it('reúne blocos adjacentes e dá margem sem alcançar o texto exterior', () => {
+    const [page] = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [{ top: 208, left: 80, text: 'Texto do enunciado fora da figura.' }],
+          [
+            [80, 80, 170, 64],
+            [143, 80, 170, 64],
+          ],
+        ),
+      ]),
+    );
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    try {
+      const result = renderInepFigures(
+        'unused.pdf',
+        page!.images,
+        new Map([[1, page!]]),
+        true,
+        true,
+      );
+      expect(result.images).toHaveLength(1);
+      expect(result.warnings).toEqual([]);
+      expect(crop).toHaveBeenCalledOnce();
+      expect(crop).toHaveBeenCalledWith('unused.pdf', 1, { x0: 75, x1: 255, y0: 75, y1: 208 });
+    } finally {
+      crop.mockRestore();
+    }
+  });
   it('usa os limites completos da figura, sem unir imagens ou limitar à coluna', () => {
     const [page] = parsePdfXml(
       pdfXml([
@@ -104,6 +137,35 @@ describe('recortes de figuras do INEP', () => {
         images: [],
         warnings: ['figura fragmentada: recorte requer revisão'],
       });
+    } finally {
+      crop.mockRestore();
+    }
+  });
+
+  it('mantém cinco fotografias separadas e verificadas', () => {
+    const [page] = parsePdfXml(
+      pdfXml([
+        pageXml(
+          1,
+          [],
+          [100, 220, 340, 460, 580].map((top) => [top, 70, 106, 91]),
+        ),
+      ]),
+    );
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    try {
+      const result = renderInepFigures(
+        'unused.pdf',
+        page!.images,
+        new Map([[1, page!]]),
+        true,
+        true,
+      );
+      expect(result.images).toHaveLength(5);
+      expect(result.warnings).toEqual([]);
     } finally {
       crop.mockRestore();
     }
