@@ -6,6 +6,7 @@ import { classify } from './classify.js';
 import { classifyVestibular } from './classify-vestibular.js';
 import { CACHE_DIR, db, getStorage, schema } from './db.js';
 import type { ExamRef, ExtractedQuestion, Source } from './index.js';
+import { inepFigureKey, isLegacyInepImage } from './inep-image-refs.js';
 import { checkQuality } from './quality.js';
 
 /** Aviso de direitos: provas são das instituições; entram só como rascunho, com fonte e remoção a pedido. */
@@ -30,6 +31,7 @@ export interface VestibularStats {
 export interface ImportOptions {
   /** só extrai e relata (não grava no banco nem no storage) */
   dryRun?: boolean;
+  refreshLegacyInepDrafts?: boolean;
 }
 
 function csvCell(v: string | number | null): string {
@@ -43,7 +45,8 @@ export const REPORT_HEADER =
 /**
  * Importa uma `Source` de vestibular. Regras:
  *  - TUDO entra como `draft` (decisão de direitos autorais pendente); reimportar não mexe no status
- *    nem em questões já revisadas por humanos (`reviewed_by`);
+ *    nem em questões já revisadas por humanos (`reviewed_by`). Preserva questões publicadas
+ *    com imagens se o novo parse tiver avisos ou perder imagens e a questão continuar publicada;
  *  - atribuição completa (`source_name`, `source_url`, `source_license`);
  *  - problemas de qualidade (checkQuality com o nº de alternativas da instituição) e avisos do
  *    parser vão para `.cache/vestibulares-report.csv`;
@@ -126,7 +129,10 @@ export async function importVestibular(
       const imageUrls: string[] = [];
       for (const png of q.images ?? []) {
         const hash = createHash('sha1').update(png).digest('hex').slice(0, 16);
-        const key = `vestibulares/${ex.institution}/${ex.year}/${hash}.png`;
+        const key =
+          ex.institution === 'enem' && ex.publishable
+            ? inepFigureKey(ex.year, hash)
+            : `vestibulares/${ex.institution}/${ex.year}/${hash}.png`;
         if (storage) {
           await storage.put(key, png, 'image/png');
           imageUrls.push(storage.ref(key));
@@ -164,10 +170,10 @@ export async function importVestibular(
       }
       if (!c.subject) reasons.push('matéria não identificada');
       if (c.how === 'palavras-chave' && c.confidence < 0.5) reasons.push('classificação incerta');
-      // ENEM PPL: avisos de figura não impedem a publicação (a figura vai anexada)
-      const blocking = reasons.filter((r) => !/^(possível figura|figura vetorial)/.test(r));
       const status: 'draft' | 'published' =
-        ex.publishable && blocking.length === 0 && q.correctLetter ? 'published' : 'draft';
+        ex.publishable && !opts.refreshLegacyInepDrafts && reasons.length === 0 && q.correctLetter
+          ? 'published'
+          : 'draft';
       const flagged = reasons.length > 0;
       if (flagged) stats.flagged++;
       if (q.correctLetter) stats.withGabarito++;
@@ -192,16 +198,6 @@ export async function importVestibular(
       if (status === 'published') stats.published++;
       if (opts.dryRun) return;
 
-      const [existing] = await db
-        .select({ reviewedBy: schema.questions.reviewedBy })
-        .from(schema.questions)
-        .where(eq(schema.questions.externalId, externalId))
-        .limit(1);
-      if (existing?.reviewedBy) {
-        stats.skippedReviewed++;
-        return;
-      }
-
       const sid = c.subject ? (subjectId.get(c.subject) ?? null) : null;
       const base = {
         examId,
@@ -210,12 +206,43 @@ export async function importVestibular(
         statement: q.statement,
         imageUrls,
         sourceName: ex.attribution ?? `${ex.label} — prova oficial`,
-        sourceUrl: ex.sourceUrl ?? null,
+        sourceUrl: q.sourceUrl ?? ex.sourceUrl ?? null,
         sourceLicense: ex.license ?? VESTIBULAR_LICENSE,
         externalId,
+        importWarnings: q.warnings ?? [],
         updatedAt: new Date(),
       };
-      await db.transaction(async (tx) => {
+      const imported = await db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select({
+            reviewedBy: schema.questions.reviewedBy,
+            status: schema.questions.status,
+            imageUrls: schema.questions.imageUrls,
+          })
+          .from(schema.questions)
+          .where(eq(schema.questions.externalId, externalId))
+          .limit(1)
+          .for('update');
+        if (existing?.reviewedBy) {
+          stats.skippedReviewed++;
+          return false;
+        }
+        if (
+          opts.refreshLegacyInepDrafts &&
+          (existing?.status !== 'draft' ||
+            !existing.imageUrls.some(isLegacyInepImage) ||
+            imageUrls.length === 0)
+        ) {
+          return false;
+        }
+        if (
+          existing?.status === 'published' &&
+          existing.imageUrls.length > 0 &&
+          (!ex.publishable || status === 'published') &&
+          (flagged || imageUrls.length < existing.imageUrls.length)
+        ) {
+          return false;
+        }
         // vestibulares: `status` só entra no INSERT (draft): reimportar nunca rebaixa/promove nada.
         // ENEM PPL (`publishable`): o status acompanha a validação, exceto questões revisadas (puladas acima).
         const [row] = await tx
@@ -251,8 +278,9 @@ export async function importVestibular(
             .insert(schema.questionTopics)
             .values([...ids].map((topicIdValue) => ({ questionId: qid, topicId: topicIdValue })));
         }
+        return true;
       });
-      stats.imported++;
+      if (imported) stats.imported++;
     }
 
     allStats.push(stats);

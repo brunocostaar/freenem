@@ -9,6 +9,7 @@
     "test": "vitest run",
     "import:enem": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts enem",
     "import:enem-ppl": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts enem-ppl",
+    "import:enem-inep": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts enem-inep",
     "import:tri": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts tri",
     "import:fuvest": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts fuvest",
     "import:ufrgs": "tsx --env-file-if-exists=../../apps/api/.env src/cli.ts ufrgs",
@@ -23,11 +24,13 @@
     "@anthropic-ai/sdk": "^1.3.0",
     "@freenem/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
+    "pngjs": "^7.0.0",
     "postgres": "^3.4.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vitest": "^5.0.5"

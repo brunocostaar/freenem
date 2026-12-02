@@ -113,6 +113,10 @@ export const questions = pgTable(
     sourceLicense: text('source_license'),
     /** chave natural p/ importação idempotente (ex.: "enem-2023-azul-91") */
     externalId: text('external_id').unique(),
+    importWarnings: text('import_warnings')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     reviewedBy: text('reviewed_by'),
     reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     search: tsvector('search').generatedAlwaysAs(

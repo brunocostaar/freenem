@@ -31,6 +31,7 @@ export interface Issue {
  * então 4 alternativas são válidas, só não são o padrão do ENEM.
  */
 export const EXPECTED_ALTERNATIVES: Record<string, number> = { unicamp: 4 };
+
 export const expectedAlternativesOf = (institutionSlug: string | null | undefined): number =>
   (institutionSlug && EXPECTED_ALTERNATIVES[institutionSlug]) || 5;
 

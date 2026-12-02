@@ -43,24 +43,30 @@ Mapeamento: caderno AZUL, área (`SG_AREA`), posição (`CO_POSICAO`, com a nume
 variantes por ano) e língua (`TP_LINGUA`). Só gravamos `irt_a/b/c` quando `TX_GABARITO` coincide com o
 gabarito da nossa questão; itens abandonados (sem parâmetros) ficam em branco.
 
-## ENEM PPL (2ª aplicação) — PDFs oficiais do INEP
+## ENEM — PDFs oficiais do INEP
 
 ```bash
-pnpm ingest:ppl                                                  # 2020–2024
-pnpm --filter @freenem/ingest run import:enem-ppl --years 2022 --dry-run
+pnpm ingest:inep --dry-run                                       # todas as edições do manifesto
+pnpm ingest:ppl                                                 # apenas PPL
+pnpm --filter @freenem/ingest run import:enem-inep --application regular --years 2024,2025 --dry-run
 ```
 
-- **Fonte:** `download.inep.gov.br/enem/provas_e_gabaritos/<ano>_PV_reaplicacao_PPL_D1_CD1.pdf` (dia 1) e `..._D2_CD7.pdf`
-  (dia 2) + `<ano>_GB_...` (gabarito); caderno azul. Download com a cadeia TLS completa (`downloadInep` em
-  `remote-zip.ts`, mesmo intermediário do TRI). Os PDFs de 2016–2019 não estão neste padrão de URL e **não foram
-  importados**; o de **2021 tem fonte sem mapeamento Unicode** (texto ilegível, sem OCR) e é ignorado.
-- Parser em `src/sources/enem-ppl.ts` (reusa `pdf/flow.ts`): marcador `QUESTÃO NN` em negrito, letra da alternativa
-  como elemento solto (duplicado no PDF), marca d'água/rodapé descartados; inglês/espanhol (1–5) separados por
-  cabeçalho. `external_id`: `enem-ppl-2022-50`, `enem-ppl-2022-1-ingles`. Exam `ENEM PPL <ano> · Dia N` na instituição `enem`.
-- Classificação pelo classificador do ENEM (área pela posição). Status `published` sem problemas de
-  parser/qualidade e com gabarito; fórmulas/alternativas-figura ficam `draft` (veja `.cache/enem-ppl-report.csv`).
-  Anuladas não entram; reimportar não mexe em questões revisadas.
-- **TRI:** não mapeado para PPL (os `CO_PROVA` dos cadernos PPL não são tratados em `tri.ts`).
+- **Fonte:** manifesto em `src/sources/inep-editions.ts`, por aplicação, ano e dia. Requer Poppler (`sudo apt-get install -y poppler-utils`).
+  O parser em `src/sources/enem-ppl.ts` separa as questões e as duas opções de língua estrangeira, extrai as alternativas e cruza o gabarito oficial.
+  IDs antigos como `enem-ppl-2022-50` e `enem-ppl-2022-1-ingles` são preservados.
+- A simulação consulta o banco sem gravar no banco ou no storage. Contabiliza questões extraídas, com gabarito, anuladas, já existentes pelo ID,
+  duplicadas por hash do enunciado e alternativas ou código do item (quando os microdados identificam o caderno), e novas.
+  O relatório por questão nova fica em `.cache/enem-inep-report.csv`.
+- Cadernos incompletos, questões anuladas ou sem as cinco alternativas identificadas não entram. Questões com avisos de qualidade
+  que impedem publicação ficam em `draft`. Por padrão, questões já existentes não são alteradas. A importação não grava parâmetros TRI.
+- Para substituir recortes legados, execute `pnpm ingest:ppl --years 2020,2022,2023,2024 --refresh-drafts`
+  (adicione `--dry-run` para simular). Esse modo não insere questões novas nem altera as publicadas ou revisadas;
+  os registros atualizados continuam em rascunho. O auto-review bloqueia referências a recortes antigos
+  (`legacy_inep_image`), mesmo quando o arquivo existe no storage.
+- Figuras do INEP são recortadas pelas coordenadas das imagens no PDF, sem usar páginas, colunas ou enunciados como substitutos.
+  Figuras sem limites confiáveis (incluindo vetores não identificados) e fórmulas possivelmente incompletas exigem revisão manual.
+- Fora do manifesto: PPL 2010 e 2021 (extração incompleta ou texto ilegível), terceira aplicação de 2014 (texto corrompido),
+  segunda aplicação de 2016, dia 1 (questão não extraída) e digital 2020 (extração incompleta).
 
 ## Vestibulares (FUVEST, UFRGS, UNICAMP) — sempre rascunho
 
@@ -94,8 +100,8 @@ e `STORAGE_DIR=<.../apps/api/storage>`.
   `ANULADA`) e marca a alternativa correta. **Questões anuladas não são importadas.**
 - **Figuras**: imagens embutidas viram recortes PNG (`pdftoppm -x -y -W -H`); gráficos vetoriais (rótulos de
   eixo), fórmulas (glifos matemáticos/sobrescritos) e alternativas que são figuras geram o recorte da
-  questão inteira; na dúvida (palavra "figura/gráfico/tabela/mapa/charge…" no enunciado) anexa o recorte do
-  enunciado. Os PNG vão para o storage (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
+  questão inteira; quando uma figura citada não é encontrada, a questão fica sinalizada para revisão
+  sem anexar o enunciado como imagem. Os PNG vão para o storage (`vestibulares/<inst>/<ano>/<hash>.png`, deduplicados) e para
   `questions.image_urls`.
 - **Matéria/assunto** (`classify-vestibular.ts`): UFRGS usa a posição (banner de cada matéria no caderno);
   as demais usam palavras-chave entre todas as matérias (`classify.ts` aceita `subjects` no lugar das áreas

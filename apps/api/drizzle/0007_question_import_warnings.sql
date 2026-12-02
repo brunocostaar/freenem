@@ -1,0 +1,1 @@
+ALTER TABLE "questions" ADD COLUMN "import_warnings" text[] DEFAULT '{}'::text[] NOT NULL;

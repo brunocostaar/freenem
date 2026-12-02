@@ -18,6 +18,7 @@ export interface FlowLine {
 export interface FlowOptions {
   topMargin: number;
   bottomMargin: number;
+  singleColumn?: boolean;
   /** descarta cabeçalhos, rodapés, números de página e marcadores invisíveis */
   isJunk?: (l: PdfLine, page: PdfPage) => boolean;
   /** elementos que iniciam linha nova (marcadores de alternativa em grade) */
@@ -79,7 +80,7 @@ export function flowLines(pages: PdfPage[], opts: FlowOptions): FlowLine[] {
   const altMarker = opts.altMarker ?? /^\(([A-E])\)/;
   for (const page of pages) {
     const els = kept(page);
-    const twoCols = rts !== null && isNormal(page);
+    const twoCols = !opts.singleColumn && rts !== null && isNormal(page);
     const half = page.width * 0.5;
     const rightEls = els.filter((l) => l.left >= half && l.width < page.width * 0.6);
     page.col1Lo = twoCols
@@ -183,6 +184,7 @@ export interface RawQuestion {
   context: FlowLine[];
   lines: FlowLine[];
   slices: Slice[];
+  images: PdfImage[];
 }
 
 function sliceOf(
@@ -201,8 +203,8 @@ function sliceOf(
     const [pageNo, , colS] = k.split('|').map(Number) as [number, number, number];
     const page = pages.get(pageNo)!;
     const cb = colBounds(page);
-    const lo = colS === 1 ? cb.col1Lo : 0;
-    const hi = colS === 0 ? cb.col0Hi : page.width;
+    const lo = colS === 1 && page.col1Lo !== undefined ? cb.col1Lo : 0;
+    const hi = colS === 0 && page.col0Hi !== undefined ? cb.col0Hi : page.width;
     const own = images.filter((i) => i.page === pageNo);
     const x0 = Math.max(lo, Math.min(...fs.map((f) => f.line.left)) - 6);
     const x1 = Math.min(hi, Math.max(...fs.map((f) => f.line.left + f.line.width)) + 6);
@@ -239,11 +241,14 @@ function ownerOfImages(
   pages: PdfPage[],
   flows: FlowLine[],
   blockOf: Map<FlowLine, Block>,
+  figureFlow?: FlowLine[],
 ): Map<Block, PdfImage[]> {
   const res = new Map<Block, PdfImage[]>();
   for (const page of pages) {
     const cb = colBounds(page);
-    const here = flows.filter((f) => f.line.page === page.number && blockOf.has(f));
+    const here = (figureFlow ?? flows).filter(
+      (f) => f.line.page === page.number && (figureFlow || blockOf.has(f)),
+    );
     for (const img of page.images) {
       if (img.width * img.height < 900) continue;
       const cx = img.left + img.width / 2;
@@ -252,15 +257,27 @@ function ownerOfImages(
         img.left < page.width * 0.5 - 10 &&
         img.left + img.width > cb.col0Hi + 8;
       const same = here.filter(
-        (f) => spans || f.col === 2 || f.col === (cx < page.width * 0.5 ? 0 : 1),
+        (f) =>
+          page.col1Lo === undefined ||
+          spans ||
+          f.col === 2 ||
+          f.col === (cx < page.width * 0.5 ? 0 : 1),
       );
-      const cy = img.top + img.height / 2;
+      const cy = figureFlow ? img.top : img.top + img.height / 2;
       const above = same
-        .filter((f) => f.line.top + f.line.height <= cy + 2)
+        .filter((f) => (figureFlow ? f.line.top : f.line.top + f.line.height) <= cy + 2)
         .sort((a, b) => b.line.top - a.line.top)[0];
       const below = same.filter((f) => f.line.top > cy).sort((a, b) => a.line.top - b.line.top)[0];
-      const pick = above ?? below;
-      const block = pick ? blockOf.get(pick) : undefined;
+      let block = above ? blockOf.get(above) : undefined;
+      if (!above && below) {
+        const nextBlock = blockOf.get(below);
+        if (!figureFlow) block = nextBlock;
+        else if (nextBlock) {
+          const previous = figureFlow[below.seq - 1];
+          if (previous?.line.page === page.number - 1 && blockOf.get(previous) === nextBlock)
+            block = nextBlock;
+        }
+      }
       if (block) res.set(block, [...(res.get(block) ?? []), img]);
     }
   }
@@ -271,6 +288,7 @@ export function assembleQuestions(
   pages: PdfPage[],
   flows: FlowLine[],
   spec: FlowSpec,
+  figureFlow?: FlowLine[],
 ): RawQuestion[] {
   const accept = spec.accept ?? ((n: number, last: number) => n > last && n <= last + 3);
   const blocks: Block[] = [];
@@ -283,6 +301,7 @@ export function assembleQuestions(
       last = hit.number;
       cur = { kind: 'q', number: hit.number, marker: f, lines: [] };
       blocks.push(cur);
+      blockOf.set(f, cur);
       if (hit.rest) {
         const l = { ...f.line, text: hit.rest };
         const nf = { ...f, line: l };
@@ -302,7 +321,7 @@ export function assembleQuestions(
     blockOf.set(f, cur);
   }
 
-  const images = ownerOfImages(pages, flows, blockOf);
+  const images = ownerOfImages(pages, flows, blockOf, figureFlow);
   const pageMap = new Map(pages.map((p) => [p.number, p]));
   const ctxBlocks = blocks.filter((b) => b.kind === 'ctx');
   const out: RawQuestion[] = [];
@@ -320,6 +339,7 @@ export function assembleQuestions(
       context: ctxLines,
       lines: b.lines,
       slices,
+      images: [...ctxs.flatMap((c) => images.get(c) ?? []), ...(images.get(b) ?? [])],
     });
   }
   return out;
