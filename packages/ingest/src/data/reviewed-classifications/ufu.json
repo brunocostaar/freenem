@@ -55,8 +55,8 @@
     },
     "ufu-2026-2-tipo1-50": {
       "sha256": "557f374937d739052e92282ffbb67182fe906ea0a6af805961a2aa3ef7e0e6a9",
-      "subject": "biologia",
-      "topics": ["ecologia"],
+      "subject": "geografia",
+      "topics": ["geografia-fisica--biomas-e-vegetacao"],
       "confidence": 0.98,
       "integrity": {
         "completeAndCoherent": true,
@@ -68,8 +68,8 @@
     },
     "ufu-2026-2-tipo1-51": {
       "sha256": "9fd96c0e4f94349227e0c7dfba2f3d7557669bd89b88534e0875d56c40e7064a",
-      "subject": "sociologia",
-      "topics": ["cultura-e-sociedade"],
+      "subject": "historia",
+      "topics": ["revolucoes-e-contemporaneidade"],
       "confidence": 0.98,
       "integrity": {
         "completeAndCoherent": true,

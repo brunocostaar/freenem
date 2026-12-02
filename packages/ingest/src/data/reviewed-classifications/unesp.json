@@ -114,7 +114,7 @@
         "completeAndCoherent": true,
         "noMojibake": true,
         "noMergedQuestions": true,
-        "noMissingReferences": true,
+        "noMissingReferences": false,
         "noExternalMaterial": true
       }
     },
