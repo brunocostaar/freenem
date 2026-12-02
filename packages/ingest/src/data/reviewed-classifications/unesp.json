@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "entries": {
+    "unesp-2022-1f-biologicas-1": {
+      "sha256": "b6f49ca1163a9f8226cbd9d74b4558df83e1840719bd726e4c5c725a9a0f3938",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--texto-verbal-e-nao-verbal"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-10": {
+      "sha256": "427a48ec18f024eab44f7df19c57605139a995db5806658e9b634c150ace7564",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-12": {
+      "sha256": "c7b7ba6cc7314262daa6fb65036606ad2b1e2b6b09541529681cdb63ed05d920",
+      "subject": "portugues",
+      "topics": ["gramatica--morfologia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-13": {
+      "sha256": "5fedd85ebdcbe243e5ef93d7715d835552af037ae10483bc732b6044e93d06ef",
+      "subject": "literatura",
+      "topics": ["escolas-literarias-brasileiras--realismo-e-naturalismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-14": {
+      "sha256": "2673580b1937b1bd50fac40fcb18f98994af4513bc26d4f92a4eb9961d8a4746",
+      "subject": "portugues",
+      "topics": ["variacao-linguistica--norma-culta-e-registros"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-15": {
+      "sha256": "c5befbcafafa01f8a1d1959231d40f050b484dc28fcf50513055f71cfbc33add",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-16": {
+      "sha256": "efc9bdab37e7e08eb697940aeeea66d7853806aa4d9361422de6a11f77478a1c",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-17": {
+      "sha256": "9d50b68496d9d0de9156fa19b71fb0b885e8efbf3630f9a387b6b1fb8fd8bcb4",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-18": {
+      "sha256": "a79cbf75bb6636e480df19f5161c6f2fa36543387add41528aefbc0eb4ca02b2",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia--conectivos-e-coesao"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-19": {
+      "sha256": "827a5b19200bcb362eb160581f8eebedb0ba9ad5902768e13c3b03b5be716614",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-2": {
+      "sha256": "7c0e6558ea5847aed91a9c3f106ff4a250a0a6fd9fa3c48f4cd240de56f8666a",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-30": {
+      "sha256": "847dae0968213ebb18c4098b35a83503e979dea44ebe1bf083f4109efbe600d1",
+      "subject": "ingles",
+      "topics": ["gramatica--verbos-modais"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-32": {
+      "sha256": "c7dcd910e9b49c631fa377d6591cf925c0ad25a66555ea6982aa5f326e2d53ba",
+      "subject": "historia",
+      "topics": ["idade-media"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-33": {
+      "sha256": "b4e6322a55d18b42c68aba8f9c7586a83f0708fbb49ecd19a6cf3543953b26ee",
+      "subject": "historia",
+      "topics": ["idade-moderna--expansao-maritima"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-34": {
+      "sha256": "f0b6d511618518ba32ba5bd30d24a0dfe67c72ff70ba11167cb6a255df5011a2",
+      "subject": "historia",
+      "topics": ["brasil-colonia--povos-indigenas"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-36": {
+      "sha256": "21f30a4363ffac0c88e3fe8c9e87ed8913aafc2bebb5d5d9581968cfd4b99090",
+      "subject": "historia",
+      "topics": ["idade-moderna--absolutismo-e-mercantilismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-39": {
+      "sha256": "deecad31df16f05e91f9ade9675da61f81d59922a294116bf450e1bb6927fabb",
+      "subject": "historia",
+      "topics": ["historia-da-africa-e-america"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-4": {
+      "sha256": "b07f079f4ef77fd3ae5dbdf0276a3378013c817dfdb3a4f99f13fb78f7f32ca1",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-40": {
+      "sha256": "52e83b91458472de99b0c3291cc959b3ee647bf00d8cfdf093e0432da1981b2b",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-41": {
+      "sha256": "40aab4e324a8c373e74499e22011cb874dc5b421fce5d7dbb8c63aec4d3f1721",
+      "subject": "historia",
+      "topics": ["brasil-republica--redemocratizacao-e-nova-republica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-43": {
+      "sha256": "dea0f0fa501858ef98bce45f73bb0f139914548e56f3a0567d25e00bd9c590de",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-45": {
+      "sha256": "f3aa96b61e0f663f7f6b1488c4c857caaaac7d901cd5b286fdb408d4a8f28655",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-48": {
+      "sha256": "52353729f64725da7d75412fcdd5603861e31b754eef509833592c9bc8e0ce92",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-49": {
+      "sha256": "31b5e0151f61613baf1701de546244c0d0edea3730bdb7ad43c5dd941de96388",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-5": {
+      "sha256": "5ca0f32577dedd673a94c13a1d28e28e0fd856401f36c8d708040d69dc880800",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-50": {
+      "sha256": "8a36e580ec723a09865f0828f1c3d1c3dcf17a8ebba52d242fdbb9ff2d8fe574",
+      "subject": "geografia",
+      "topics": ["geografia-fisica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-51": {
+      "sha256": "909e514c283229bc5ffa83e3eb78ae33199fea4979ff14cb708d19483dc5d2bb",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-56": {
+      "sha256": "332dcb8c311776139c8b3089c3a94760e4bc3be540da069a7adfc0ee28552215",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--teorias-do-estado"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-57": {
+      "sha256": "f7d3bbc3f92a7f440d57455e1f794eac523cccc0c21e7b4af9d05bd6b6a46fc9",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--cidadania-e-direitos-humanos"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-58": {
+      "sha256": "67ec825c6afbf756d6d4ab0236c9c8f3b91933f83241baa324e419dcb4df0798",
+      "subject": "filosofia",
+      "topics": ["filosofia-medieval-e-moderna--racionalismo-e-empirismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-6": {
+      "sha256": "f85e0730799fb64b2ce0dc47225ff7ea55dc517be15bbc6ea5d240fd7b472012",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-66": {
+      "sha256": "b116b691b00c137dc04c7b99a18af87c6190158312d4d4e3eea8599e9aa691de",
+      "subject": "biologia",
+      "topics": ["seres-vivos--botanica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-67": {
+      "sha256": "efe590e2a320351c8707fbfd7720ef7c561b2e5a1d2c563cced2941aa3942347",
+      "subject": "biologia",
+      "topics": ["genetica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-7": {
+      "sha256": "993c282a3fcf1c8b499d20c378df24647f09f935e4dc29fb9ad1db11235519ce",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-77": {
+      "sha256": "9953dc2196ce27a060da3b87b911a6670f0e458fefa0711b67a94c545799a513",
+      "subject": "fisica",
+      "topics": ["mecanica--movimento-circular"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-78": {
+      "sha256": "168e958a5ee1d88b39935fddc52d7a87f99dbd92f58ae9c737d2bb6ec4947207",
+      "subject": "fisica",
+      "topics": ["mecanica--trabalho-energia-e-potencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-83": {
+      "sha256": "00d10637c467e2d83b6c20300259ef3053d5e3a6b28cd32828097412da84ea9a",
+      "subject": "matematica",
+      "topics": ["razao-proporcao-e-porcentagem--grandezas-proporcionais"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-88": {
+      "sha256": "21df8bcf1aff69b0a63066869e00411231983100b0b081ae218fa608f884d501",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "unesp-2022-1f-biologicas-9": {
+      "sha256": "01d7b6ec51c4a49eb97ad362a136b5caf2151b6c06296e2dc1bb7bf52e520484",
+      "subject": "ingles",
+      "topics": ["compreensao-de-texto--inferencia-e-vocabulario-em-contexto"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}
