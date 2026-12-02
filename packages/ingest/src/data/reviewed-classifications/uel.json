@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "entries": {
+    "uel-2026-16": {
+      "sha256": "254eb3b38c1e3ed4d11765dd19afcbbea4a2a8467728a775fa39f3c8e6f00e53",
+      "subject": "fisica",
+      "topics": ["eletromagnetismo--inducao-eletromagnetica"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2026-24": {
+      "sha256": "5c8afd2279d1143495cd907878ad860ebef66062ac950bee5ec85f80b2236759",
+      "subject": "historia",
+      "topics": ["brasil-colonia--colonizacao-portuguesa"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2026-30": {
+      "sha256": "8da2539af8cb6afb76c3eeb637f03a7cdf8fc142c1a60cc131157bddc99af369",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2026-53": {
+      "sha256": "4a91e80c54d282d0a30bd600838888d2b06ff32668b7defed540244d178749f4",
+      "subject": "filosofia",
+      "topics": ["filosofia-medieval-e-moderna--racionalismo-e-empirismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2026-8": {
+      "sha256": "e61f53428ad801bd91d091fde571e28da5446bcb61b08f8566b2ebc6c474a576",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--narrativa-foco-e-elementos"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "uel-2027-10": {
+      "sha256": "dd6d9660e02f776c60688a769b2179fa07136cdaebfeb091af9bba32c9953567",
+      "subject": "filosofia",
+      "topics": ["filosofia-medieval-e-moderna--contratualismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-11": {
+      "sha256": "03cdf66f7307ca077cb8bfe5c0abb64c74256d37523fd6cd83a0463a5c122770",
+      "subject": "historia",
+      "topics": ["historia-antiga--grecia-e-roma"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-19": {
+      "sha256": "5d91d4107591930e66a20f379e6d981026d644c825a60cc92a3348d226d1c538",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--teorias-do-estado"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-32": {
+      "sha256": "61acbe6b3ff5ecb8ba2baab9475497f7db8bb2b2ad3e1fa565efb1fd76fc8045",
+      "subject": "biologia",
+      "topics": ["citologia--metabolismo-energetico"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-33": {
+      "sha256": "8f1c1f72058414f7641720f2ff85efa43400f358328ce5cd10ea95da4a41b20e",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-43": {
+      "sha256": "63b9d02f436869363eb05be5b18b28a57f5c7ecfacd5fa0e5c2a1905d07bd9c4",
+      "subject": "filosofia",
+      "topics": ["filosofia-antiga--socrates-platao-e-aristoteles"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-44": {
+      "sha256": "4a01320ba4402f150a5029d721c75e52873b81d51f648a44f911af6d166e120d",
+      "subject": "filosofia",
+      "topics": ["filosofia-medieval-e-moderna--racionalismo-e-empirismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-46": {
+      "sha256": "9c409304f7973ec8763e58cdbf1ac2f469e43d41de806450f582c1c99a37e2ab",
+      "subject": "literatura",
+      "topics": ["escolas-literarias-brasileiras--romantismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "uel-2027-47": {
+      "sha256": "e6f45e25107a274257b2e40df2fd24c0444e6307e2b460d25f787bc615d0436f",
+      "subject": "literatura",
+      "topics": ["escolas-literarias-brasileiras--romantismo"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-52": {
+      "sha256": "68f17f368c416d2ff2bdddb42a9a93a75024cbc3f5124ebb27bc01680abbc4b4",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--narrativa-foco-e-elementos"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "uel-2027-54": {
+      "sha256": "0b8c6e4a89a6f491ae028aa5aa01930441fbbb111721e4a359eed5b57837fce7",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uel-2027-8": {
+      "sha256": "9cee19d8ef053fc2a7b151a62bf85f663f4ec74c8f82c0e6cbb152da31321d96",
+      "subject": "filosofia",
+      "topics": ["filosofia-contemporanea"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}

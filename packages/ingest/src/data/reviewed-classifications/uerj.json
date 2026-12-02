@@ -1,0 +1,2637 @@
+{
+  "version": 1,
+  "entries": {
+    "uerj-2019-eq1-11": {
+      "sha256": "e4a244f924a1f245d71c7102f926c734cddf2d1a073e0bbd4bd70043acc736cb",
+      "subject": "quimica",
+      "topics": ["quimica-organica--isomeria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-12": {
+      "sha256": "0981699c04f12ad46c11d641fe5ee9ef8a81a2af62c8832d4f1057a284e77132",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-13": {
+      "sha256": "0b669f59710b91ab9ff2eccbb6f034a46e13d88e32f3ceb66d0dbe3ab08d3026",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-14": {
+      "sha256": "95b521940fbec3b616bd74ccf7e1ca9c969be1155b0df2ae29e362ada0d2f607",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--poesia-versificacao-e-figuras"],
+      "confidence": 0.91,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-15": {
+      "sha256": "dfd9fd57a24d5c7ca42eff9494a485962b699050fa958739864843201bd8d5e8",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-16": {
+      "sha256": "6ffcfd3dff8bb9d8de5a5e969a0d6b05708565e81292f737a789f20028924d49",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-18": {
+      "sha256": "95c77528dda46492aadf35f23baea4770a2c35957d478f62e9b6c3f92f045db2",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--poesia-versificacao-e-figuras"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-20": {
+      "sha256": "a838aeabe32bd5665a590616d976c740871ff6a257c3249ade1a6efe3041ba6a",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--poesia-versificacao-e-figuras"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-22": {
+      "sha256": "05731d44b495e3a8bd5318dc0d14074cd5be1e1ef150d3896bdc6577daed8506",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.91,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-44": {
+      "sha256": "903a9e969fc3737f4966c429b97dd2907e5ed36b6b1ee78a92cc3033395d0f7d",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-47": {
+      "sha256": "ad579da943ebb2be262d95022b12332da8d3e31e20ac74178a57186b34b5b353",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-48": {
+      "sha256": "4796e30505866c10b7f4f2e9500b0706b9f8141025176c77b942c696e3accf67",
+      "subject": "geografia",
+      "topics": ["geografia-fisica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-5": {
+      "sha256": "4713f286d36225a6cfae5b311afb607c08f7749ebdf70fbf5400d57850f93960",
+      "subject": "historia",
+      "topics": ["brasil-imperio"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-50": {
+      "sha256": "f2c0f8e96b0a467f128c4e805386732cdb89df1224b7b171c106e50b66821467",
+      "subject": "historia",
+      "topics": ["brasil-colonia--escravidao-e-resistencia"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-51": {
+      "sha256": "ef895166fbd166844f6ba8ab3ceba86e4718a071e7d0da3ba36bcaf82eeaec76",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-52": {
+      "sha256": "dfa0654eb4b19ce6b6fdb981d80eb8c0d368d5d859d15e1391b96a951a03f340",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-56": {
+      "sha256": "5546c3065ecf35478dbf5223bc909c4727be44344520b495221d6be61e460e87",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-57": {
+      "sha256": "9e531f22a96c5a78578785c2ed954edc966b899d8dd4b1f2a0416ab70974629c",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-58": {
+      "sha256": "2a04d73dcd24ed18c3cbfa56f5daaed7aa0baf7d2d3eff7ac12795e1f7308dc0",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-59": {
+      "sha256": "a89df607db2dacc6328448b1de8267012dc21277a99f388b87034d673cde3163",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-6": {
+      "sha256": "6cd5fb7dd6cd4c02b15960d86b8ff7c766196809a666ae9ee98f6e98c779a439",
+      "subject": "fisica",
+      "topics": ["mecanica--cinematica-mu-e-muv"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq1-9": {
+      "sha256": "35ddfd87841ea59f3c5a4d9fea97cfa18a9b303476cd329ecd1fdd999af7788f",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-11": {
+      "sha256": "671e5881d6e7b4543299d052319f96754b9439472810ab347c84813030503f49",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-12": {
+      "sha256": "306fa53723da98273441bba0c968ebdaa250cd1e39ecb10be4ab8ececf5f1baa",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-13": {
+      "sha256": "59a8a8a53f98b74469d2c520a92182858af7899406b59f1c1193a118f43eb85e",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-14": {
+      "sha256": "7e8de07882426aaaa754d01a0dac3bbf21867beeaee29d71cd2cc87e146a1744",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-15": {
+      "sha256": "0ed9efbfafb4b7c39af6a4b369eafdb8bfa5d592e37f11dce452906c470bab99",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-16": {
+      "sha256": "f5b14b880b1d632cea163a472ea5601c5b223fd5e7e8681054e6d29f4590bf7f",
+      "subject": "filosofia",
+      "topics": ["teoria-do-conhecimento--logica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-2": {
+      "sha256": "530228f0b89fa3dcc093ce8c99326e48d4ce0fde30429d71966f386d99e0be36",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-3": {
+      "sha256": "28b74e6e1628ec72f71e6717ed3fb287936349b5033aab44b7796882889c5a5d",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-35": {
+      "sha256": "59f6cdc48d3fda424044f58313c8beece1aa5c020e99b800616bbccf63c21211",
+      "subject": "biologia",
+      "topics": ["citologia"],
+      "confidence": 0.91,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-40": {
+      "sha256": "a9fea2542f0888021250775d885ba995444eeb329627e25596edbde56d58f54d",
+      "subject": "biologia",
+      "topics": ["evolucao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-46": {
+      "sha256": "58e72e806a936db126a98ce2fdc336b8799581c635910f2970f715fc45b87cf1",
+      "subject": "quimica",
+      "topics": ["quimica-geral--materia-e-suas-propriedades"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-47": {
+      "sha256": "d915f64040f8300f88093dcfe03fd5761e004fbf04061d96ba980e33e0e68841",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-48": {
+      "sha256": "32fbc53dbc78892bf8863e3a20124119c3aedc862d871fb76936b527cff785c4",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-49": {
+      "sha256": "91299d7ac703a3d5ef23f391c9c7f947dd31c0db5b9a53fa9748c6ffd1381b19",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-52": {
+      "sha256": "36adbf57eba9489facbac74d6a5c87b88d38bc9e70d9327600441f3ca424751a",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-53": {
+      "sha256": "b59e6f6a6f647551f0bec9d3febf067c6045c972137fa6d67aa8211277d56e3f",
+      "subject": "historia",
+      "topics": ["brasil-republica--redemocratizacao-e-nova-republica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-54": {
+      "sha256": "e0228bd72a1567af86517c8f4204e6f7179eeba4e5dfbcd49b7a1a44ba7fcfed",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-56": {
+      "sha256": "a565702cbbd93e8474794d5d231c0db818241b858a32b879a484bfec2f2749ad",
+      "subject": "geografia",
+      "topics": ["cartografia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-59": {
+      "sha256": "939507fafbb631cdef8e5afbc3f03671be604a657c98be8675af61f9ca704599",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.87,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-6": {
+      "sha256": "e52cfd5da021bd897d7d6b4732bb28d240653dbde1bbe3a0609e52a6e4842208",
+      "subject": "biologia",
+      "topics": ["evolucao--selecao-natural-e-especiacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2019-eq2-9": {
+      "sha256": "0685bb6270e3f76675741bfe9c7f68b065ba84be5e9e02f66844fd84a5edbd00",
+      "subject": "geografia",
+      "topics": ["geografia-economica--matriz-energetica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-10": {
+      "sha256": "ae1203b84af1fbd77dc615eca0ed5a5db8e6ec6b4c87ab56622a9f384ee9d8be",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-11": {
+      "sha256": "0a427144421f20810844e10c62738fbdda823c1ec538ca3dc77f1321c889b254",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-12": {
+      "sha256": "4afd9dbd070191c3f923ff32897fbf825f07ad1410f987b4f68366b0e500ef52",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-13": {
+      "sha256": "cd1fbc69d839643b440a24e579ae78e2abe16639fa563f7ca47f5732f31eb07d",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-14": {
+      "sha256": "15576a2b8ccc6aa76052a5c7bd3cd17f1bfb5c7b8d5d2b6ecdd7603796592844",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-17": {
+      "sha256": "dc83042f7f2c8bcb1b13694a0662cb709a6d1582a7b7b16a5e06a0a6e616bfbd",
+      "subject": "artes",
+      "topics": ["artes-visuais"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-19": {
+      "sha256": "9507bf36eb7e3a611c4fec320d70710bc0694b2bc4c0732232d0b2dad92469aa",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--narrativa-foco-e-elementos"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-21": {
+      "sha256": "8ca7889cd80793728e68fa597be11eb61825a84483b5984178eed4833f999126",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--narrativa-foco-e-elementos"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-22": {
+      "sha256": "a9823bba3b611a455070c72244a69a4b470abebe47cf13e556b4ed004caebacd",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-36": {
+      "sha256": "a5fb9dad1a09f6a80ba8c510da1a5f43c5931241557b536d5114260fa236147d",
+      "subject": "fisica",
+      "topics": ["mecanica--trabalho-energia-e-potencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-39": {
+      "sha256": "67aa8bbbef468d871c6ee7e789075c2950df98d800d95f2df9130490792ccb74",
+      "subject": "quimica",
+      "topics": ["quimica-geral--atomistica-e-modelos-atomicos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-40": {
+      "sha256": "3b34d7f2fa1327b37acb3bcc7435a8c5f5488f93b955ba1ab31613bb5e031356",
+      "subject": "quimica",
+      "topics": ["estequiometria--calculo-estequiometrico"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-43": {
+      "sha256": "350f19646ccd225ea06a69ee3e0c2d6437744604938a8892472ac082757e1c7a",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-47": {
+      "sha256": "cc59fce21f78cbf955ed9a10852dc9fb07bed7b4408e1523ee64585270cea780",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--globalizacao"],
+      "confidence": 0.86,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-48": {
+      "sha256": "1126e594d8b1c6983fcd47e4c1e8bb9e386aabc29af4a1cd26600072a5236c79",
+      "subject": "filosofia",
+      "topics": ["filosofia-contemporanea--existencialismo"],
+      "confidence": 0.86,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-50": {
+      "sha256": "e8ffe3141f4eb3c40c3216436a46a9e647f4d7d0a710f37cf5331daa888462f1",
+      "subject": "geografia",
+      "topics": ["geopolitica--blocos-economicos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-55": {
+      "sha256": "e2edcad324a558924d0e8cccd225fc19fd716f645bf8fc67fb247a8585955b76",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-56": {
+      "sha256": "73d7e385e6c91a829cb1c6c3d5ae68f8cc0ad85e0b1ad590640cc8e302b259f0",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-59": {
+      "sha256": "d0656fc01a80b6d17eb0c3f0876d7cb3334b603fb23ad8131c4686dec2cb1c40",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq1-60": {
+      "sha256": "ffd627dfcbbd438136b8eecd6d603a6abc4dbe836be82531fc2ab894829f78fd",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-12": {
+      "sha256": "d8e79a6726084e0e156baf5a247c2283784602ee4bfdd1e48303f63df9d44244",
+      "subject": "portugues",
+      "topics": ["funcoes-da-linguagem--figuras-de-linguagem"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-14": {
+      "sha256": "730bdb653a62f252cb6da4102f20b2a15a2d8a8c25f702ea9eccbae51addd348",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-15": {
+      "sha256": "ee9a52451af7b96624dfae8e1d57f0158d3f565b199de0b620dc4d0038c233b2",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-16": {
+      "sha256": "c272a7b0120e756c99b0a8801cbee6751d45f2029df9390e24351fc206a70f1a",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-17": {
+      "sha256": "87cc6a5576b0d08c762aed80c14793a0fecacfe15020215ad94be29d1699becd",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-18": {
+      "sha256": "5ab628f4b07104b7540003b2b651eb8c7e187f59c99a258b81880afbdd9edef9",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-20": {
+      "sha256": "b9ca59c1bc2274a3c983433173c226cf18df396ef2f17b557d930cacc91b2b89",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "uerj-2020-eq2-21": {
+      "sha256": "74f9599e2bc8ad7828c5f26491e56712029cff9397ba297ed6f0db4252ccee8b",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-42": {
+      "sha256": "d72ad99c148fda7d4a6cfa937a565c91ed51310092e4b31db61b6671a65df713",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-circulatorio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-45": {
+      "sha256": "179294ebee01567b4d56ae83297461f3b791f644a631e2a10401dc288ed62af0",
+      "subject": "biologia",
+      "topics": ["citologia"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-48": {
+      "sha256": "045deedea7f81965a98c515bfabe69b8f4a72bf23dbd03f0435ec9bb726304bc",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--trabalho-e-capitalismo"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-50": {
+      "sha256": "ff3e25a71ba3c94ee52961ad3063ebb1f1f45e71f6e373b6ae19dad7288b68c9",
+      "subject": "historia",
+      "topics": ["brasil-republica--era-vargas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-51": {
+      "sha256": "77fa3766e7f2f8c77a76c036d8bdc433040206413593a6244a558f6ecfaa7a4b",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--teorias-do-estado"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-52": {
+      "sha256": "d47e34457971ecf4411607c98f286f27e0f6fbd4d432fa4b3185e6e06fd9a082",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-53": {
+      "sha256": "42653c7f1ce11f127d9eabe2de6f8d6da6d6ff131661edbb8a3b3e6602a6a61e",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-54": {
+      "sha256": "6f26dc6e84f68a45081786985936892d703fb8cad316beea90cea5080de606eb",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-55": {
+      "sha256": "f367ece7a85c9d0bf32aac4c856e7ad092dbfebf702df37bfb7a53dc7d98a019",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2020-eq2-59": {
+      "sha256": "52848ad5be4828ce077a422139a429edbee8b25618ee72136411e3a2755210a7",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-1": {
+      "sha256": "df20fa7f9fa450dfea8839c4746b023fcd014bfad0eb4187cbbbea6a651781af",
+      "subject": "filosofia",
+      "topics": ["teoria-do-conhecimento--logica"],
+      "confidence": 0.91,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-26": {
+      "sha256": "268015411dbe49d4fc857a489d51f94b1e12d03ebdaba288b1d95fd62fda02be",
+      "subject": "biologia",
+      "topics": ["citologia--metabolismo-energetico"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-28": {
+      "sha256": "3a9d0dcf56028a724939b5889291f5677e29add253427944e9d6619aebd8bdbe",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-3": {
+      "sha256": "d32e04879aec674594d36fb6e96b7e7096ba4d07f8eab66f3ee4a7d0e370f090",
+      "subject": "quimica",
+      "topics": ["quimica-geral--materia-e-suas-propriedades"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-38": {
+      "sha256": "526c790b048132fa4fded43067476789b26c282675537e834e80dd7dbe5d2923",
+      "subject": "fisica",
+      "topics": ["eletricidade--circuitos-eletricos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-4": {
+      "sha256": "c4c1b5d017763aa07a42a47c075ed2870ea641ecbbd7a9f369110f144f0debab",
+      "subject": "fisica",
+      "topics": ["mecanica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-49": {
+      "sha256": "6d4b95f2b0acbbacc57bf216bee38723275a9bddc969d20d443e382f8c7c63f3",
+      "subject": "geografia",
+      "topics": ["geografia-economica--agropecuaria-e-agronegocio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-51": {
+      "sha256": "dcb6639f72d54305b3648b9ff207d40b584112eeb531143536c6c5a869c91578",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--democracia-e-cidadania"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-53": {
+      "sha256": "520ec357ff05269836bd5147ed2e42abc06452f2563e0c8922371d2975010b73",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-54": {
+      "sha256": "d90100ec9a30edeacfa129c24fdb42f9392a63e3943f7871544ce15c7fb58a10",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-55": {
+      "sha256": "932f2ca0cc2c11357a35ef0c69e39cedd6581bf1f9ee89fdea9853a8c9dee90b",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-56": {
+      "sha256": "43ce1c620075376556d7a3c257351856ba39737b91365e1b82556bcf24b5ab49",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--raca-e-etnia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2022-unico-57": {
+      "sha256": "c0f4ad74b744f8ec2e9e171d017b36947e35d55ac74a436ed2e501a9cd4f1948",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.86,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-27": {
+      "sha256": "18e0e4c9ef178461631d2357ae947fdf42a51b8fda8d47b42b563a1a9399749e",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-28": {
+      "sha256": "557a31254d4b7d0c4a59b7c87a5df1110345f709ded6642fca39e636f74cfd30",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-excretor"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-42": {
+      "sha256": "bb51894f4f46539894fe18c46acb548255e2502e71a67c1d2d8edcef1e1c7495",
+      "subject": "quimica",
+      "topics": ["quimica-organica--isomeria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-45": {
+      "sha256": "d71ae40ab353f43d272938e2ec51df0b59f711ea58279b21b431d0aad69a0d03",
+      "subject": "quimica",
+      "topics": ["quimica-geral--atomistica-e-modelos-atomicos"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-47": {
+      "sha256": "f4cf2340127f0428b212e702ecbe4bc57b1dcf2fbf3c570c15a13d4d718f6109",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.9,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-56": {
+      "sha256": "12397b47afcca25aca7df3fc577700d8441fe0ea79d4b465dd9bd641f6e3f0c3",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-57": {
+      "sha256": "d8288d813b47522cc8d74b79dcd7e7b1c8c0c67e6448a021b2d22a152fdf66b0",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-59": {
+      "sha256": "28e1b610c7b5fc0f94df682e25503033345ae6552b0ff21f12f242a9444e1c20",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2023-unico-60": {
+      "sha256": "c79fff6e8c5a09ff18d7af91b051971d63c36bb8ffb686615d34adcdf453d81a",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-1": {
+      "sha256": "fa1001554132d97d2990c5122ba0af204dc540ba29c3a4107a581a49e645b7ee",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-3": {
+      "sha256": "6e1041a4a9c44e0737cee123a6774d2aca2152fa58c931a68016d173b058b476",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-36": {
+      "sha256": "3e6bb0b401cecc987c213fb092bf89e9d75a436c02b762ff8594a3d27c525173",
+      "subject": "biologia",
+      "topics": ["citologia--membrana-plasmatica-e-transporte"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-40": {
+      "sha256": "51ad545b72ffefd3afd99e3f1f53545daf5be4eb2c7449c37daa3e6ee94d1fe4",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-42": {
+      "sha256": "d7f44746a17affc6ec203b3ea23104c8d404448bd47eae84ebcc4919e9e22668",
+      "subject": "quimica",
+      "topics": ["quimica-geral--separacao-de-misturas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-44": {
+      "sha256": "a2f5ce0729a86417beeb9b6312cd87ac72f8017a70f234efdfdb6b982dd17e72",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-digestorio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-48": {
+      "sha256": "e599fc3d1e4ff5982234d375d29486038fef8bca483feeb6a2edacaccc040123",
+      "subject": "geografia",
+      "topics": ["cartografia--escalas-e-coordenadas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-49": {
+      "sha256": "6cd0d3885d0f08e7b0ea0e4edb2e11e9a640b013648ee525984ed0e6e94d1098",
+      "subject": "historia",
+      "topics": ["brasil-republica--redemocratizacao-e-nova-republica"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-51": {
+      "sha256": "d8341251d44c4ef1c8919d9dd9276c2fccadcf6f42b97006e6e7feb62df65478",
+      "subject": "historia",
+      "topics": ["brasil-republica--era-vargas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-52": {
+      "sha256": "233ebf04b25e82cdccf5f2f144e48c52ad7a6605cc2b3e21c684951e39dc1adf",
+      "subject": "geografia",
+      "topics": ["geografia-economica--industrializacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-55": {
+      "sha256": "786aa3637e5056961d6b78083af13e5e1992eceaa81b9be8e538807a968b47c1",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-57": {
+      "sha256": "8494503ce622b653e4dd8a96e7994057c0acee96adbc93f873ee6b2ad982874d",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--estado-poder-e-dominacao"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-58": {
+      "sha256": "115180182aaefe4bff46858b84548d53cacf910ccaba74281bf988e28407a0f4",
+      "subject": "geografia",
+      "topics": [
+        "geografia-da-populacao--urbanizacao",
+        "geografia-economica--transportes-e-comunicacao"
+      ],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq1-7": {
+      "sha256": "410fbdc6697b4f23e3076331328c5a1a8f59654ef495603c479f23a1c530f60f",
+      "subject": "biologia",
+      "topics": ["citologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-1": {
+      "sha256": "57bfe988e1ddf0593275636c155705af73920a75632048f8117a75fed972b139",
+      "subject": "biologia",
+      "topics": ["evolucao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-2": {
+      "sha256": "ff65e03079fe26645f56c6209be005fadd2841333b86159ce036c3373849ae49",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-3": {
+      "sha256": "e97badc91a90155400af11439b728fe08551ffb71ec52b61b472c34fb8d9562a",
+      "subject": "fisica",
+      "topics": ["eletricidade--eletrostatica"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-37": {
+      "sha256": "0fa2e248cba234e19ccec22e4e1b373d2ea8c525c3828c33e26738864c3e23c6",
+      "subject": "fisica",
+      "topics": ["hidrostatica--empuxo-e-arquimedes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-4": {
+      "sha256": "0b66c0dc1bd3b7808a01cbdafcd38d1ecc277c38d3ab8862b4d2d6e8ad84211d",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-43": {
+      "sha256": "c7af295bc4f408e0fe6b0deb683ea4beb31cce9355333fc8fc51c5e97c90240f",
+      "subject": "fisica",
+      "topics": ["termologia--calorimetria-e-mudancas-de-estado"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-5": {
+      "sha256": "345e64c97c94b700f06910311cb5652acff958670faa0369d77826cb0002164b",
+      "subject": "biologia",
+      "topics": ["ecologia--cadeias-e-teias-alimentares"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-51": {
+      "sha256": "10a24eb01c7ccbbaac1223940f94a1a23ccf0e47024a8ba1d7ac5cd38c334bd4",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade--identidade-e-etnocentrismo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-52": {
+      "sha256": "2fbc4821b1c4dd1f52a356d4e8822379e9b45d3f8ced0032cba56290fccaece2",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--genero-e-sexualidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-53": {
+      "sha256": "881ff9c380c74f1e33f35ce31e57600bb5404852f6467d8aa3150e0769a11557",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-54": {
+      "sha256": "230e529d882e99dd086fb0633784d24e1b819d22e15573a687a51203de117c83",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-55": {
+      "sha256": "17d358049d324c49fa878c95e855f1ea3ba0e74a0cfadfe4e65e492b196e76ba",
+      "subject": "historia",
+      "topics": ["brasil-imperio"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-56": {
+      "sha256": "5bb0650704f71ee9d8dfda837788c00453500eb51f02669604a9c6d4f2e3d7e6",
+      "subject": "geografia",
+      "topics": ["cartografia--projecoes-cartograficas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-57": {
+      "sha256": "1f06d524f0cce06ab1d86ab7c291af00aa4571751394e15a202b1657fa10804c",
+      "subject": "sociologia",
+      "topics": [
+        "estratificacao-e-desigualdade--raca-e-etnia",
+        "estratificacao-e-desigualdade--classes-sociais"
+      ],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-58": {
+      "sha256": "9a7825215c769dbaa597a4ea4d42681465499ac0edfb121675f2b5a890724f70",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--democracia-e-cidadania"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-6": {
+      "sha256": "c29563e36647084f7ae8fee1ae92d578d5e91bd4f903ae390136599660b3023e",
+      "subject": "matematica",
+      "topics": ["razao-proporcao-e-porcentagem--porcentagem"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-7": {
+      "sha256": "93018647da5cbf9ba0141e36d708b8f70b4a605a9d3a919e3a81426caacc1c00",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2024-eq2-8": {
+      "sha256": "f65319368c525ffd1368acaa70c68fea68c65b73ce4ae3145e0a9ec3a963ce10",
+      "subject": "geografia",
+      "topics": ["geografia-fisica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-36": {
+      "sha256": "5ad27a8e1df8493327ed6553ed14dd503cd09098fcae88a252b565aad2c05e3c",
+      "subject": "biologia",
+      "topics": ["citologia--metabolismo-energetico"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-37": {
+      "sha256": "003c28cef490d0dc44fb83cedf9bdd29423f2635a2f0ce365b233ff0488393b9",
+      "subject": "biologia",
+      "topics": ["seres-vivos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-41": {
+      "sha256": "745ef43d8499f33c8a5a8399f7925ed84a7286dcc42bf57709f45cb7f0793369",
+      "subject": "fisica",
+      "topics": ["hidrostatica"],
+      "confidence": 0.9,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-42": {
+      "sha256": "aeec0bd0bd2dc0c0002b3c85ee46971e9796f4e33f445b70243a0e6a7d7c745d",
+      "subject": "fisica",
+      "topics": ["mecanica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-48": {
+      "sha256": "ef742ccb51ff63ba0791a6db77e4fea9d007a15fea2dd07e5ba41ae66b16a315",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-49": {
+      "sha256": "73d9fd28af63f0e66cdd4c2d63b6d287be98ca22b37ab5b4ada1405d2ba39c62",
+      "subject": "historia",
+      "topics": ["historia-da-africa-e-america"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-50": {
+      "sha256": "a96b037c3f5a6a783e7b645f5870c0526ac05e8365d6c6cb8ad2fea0103baf45",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-51": {
+      "sha256": "9311db4780f1238373dcb50f13136c527dd160ced067949188bd5673407b9634",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-54": {
+      "sha256": "a2345191f3638b0207b39b0aa09caece4d461fb78d8e963cace7bdcf72df7c86",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-55": {
+      "sha256": "90febe7d463165244c439f7f1c52926d2e951fe00e72cfb2cfb1e1d334303fdd",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-56": {
+      "sha256": "1b6dffe2aedf2989bc90bbc1364c4dad1bd09e3f52f6d6d9b1c1928eae8cb1c6",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq1-60": {
+      "sha256": "037669ff734ea1fab14008fd5158354660da22d3a6c9e4e11518861e0a162118",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--democracia-e-cidadania"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-35": {
+      "sha256": "824db8dece9464dbe8bddca832efaa9f003d3529d34f12f1d939be6f53a7e2df",
+      "subject": "biologia",
+      "topics": ["seres-vivos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-36": {
+      "sha256": "d11175037dc7fcbc9228320dff9d0e41e9aa4d0ddb47a5aac90491b317e7d0f5",
+      "subject": "fisica",
+      "topics": ["mecanica--cinematica-mu-e-muv"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-40": {
+      "sha256": "a0c635dd20a199c5f58f26f630d06380edcd7734cd251e351d8e0ed61128322d",
+      "subject": "quimica",
+      "topics": ["quimica-geral--ligacoes-quimicas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-41": {
+      "sha256": "14d2d30efee87b72e35bfcf43cc068ed5167b89ebf67d3b53cbb1d60d64e8c70",
+      "subject": "quimica",
+      "topics": ["quimica-geral--atomistica-e-modelos-atomicos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-43": {
+      "sha256": "c909105db0af7c9f54e051ac08a4660acd0288c9fca6c66ec1cd50fd9bfdee69",
+      "subject": "biologia",
+      "topics": ["seres-vivos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-45": {
+      "sha256": "4d87ecaefc8cb350b623bf82c7b4a772d53be1a9a2e825b72ebcfd5678db418a",
+      "subject": "fisica",
+      "topics": ["termologia--calorimetria-e-mudancas-de-estado"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-47": {
+      "sha256": "5114ebbb592fa37a9e62acb7c54cc791e72f2df5bc4184b01295969188b8bca7",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.92,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-54": {
+      "sha256": "2de68808ea566e1186d1f5179f7d5d608347b87e21fc7120e58cb986ddcc1d73",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-55": {
+      "sha256": "c538e3008aa05954c8ee5ed8d6838ca98d20954ec40e3ad1488ccf487a3b0694",
+      "subject": "historia",
+      "topics": ["brasil-republica--redemocratizacao-e-nova-republica"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-58": {
+      "sha256": "3f8d58d9dbfb37d1372698e65ee82dddbeef54aaec69dd67284883ea5188649b",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais", "geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-59": {
+      "sha256": "d090226f804668e747f13019ced82dae583ca4f61b512ada30832b7e59d895b7",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2025-eq2-60": {
+      "sha256": "f7ea6c1e928ceefae3ccad82e3ea225e9a369f52c1979db1425b19c92657b320",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-35": {
+      "sha256": "4f630dfb5f784608ab1ce1ee041319132831761e108acfb5e6af7d898eca7d6f",
+      "subject": "biologia",
+      "topics": ["fisiologia-humana--sistema-nervoso-e-endocrino"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-36": {
+      "sha256": "087c07f85a5384d09c2a6eb49bf21a1301cde031ff810380fe1372433e6f39e4",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-42": {
+      "sha256": "b49848e8fd472d70a25602590a81195e37e52ab2abe76575b36d9e13137bdf9d",
+      "subject": "biologia",
+      "topics": ["citologia--metabolismo-energetico"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-47": {
+      "sha256": "fcab99e318c82f7668a8f6958817eea526eac879f5553f9ac1811cdcf5d2cc88",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--movimentos-sociais"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-49": {
+      "sha256": "e74fb275a52343a159fa1b5743a8694d071ba359b48d3281916a4688a162434d",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--indicadores-sociais-idh"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-51": {
+      "sha256": "4fcc5f9efda0b84f6b4332682b448cf9258261d351b8dd30ca97f4f7f3a8d606",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-52": {
+      "sha256": "2a5a990d2c60c3df45a8b65e636e0368e8501ef11d36c88c1581a5a78600b813",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--raca-e-etnia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-53": {
+      "sha256": "8c9a1b1eb30e8d2ac4ae830fee5c32ad2560a01cd515c6d24d1bd72149c149f2",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-54": {
+      "sha256": "6bfa334ec5c68edb8578ed085e9452a524bb36b0ae1e033a11cf32d931ac1d6d",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos", "geografia-da-populacao--migracoes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-56": {
+      "sha256": "a8a93f4fb46445278141fa4a9c21bb5bcc8a701d6dd670b2130b2114e0a4a8a3",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq1-60": {
+      "sha256": "b76c236653c4644c415bb8b89a2888bde84a4308e475a5d98bc01856dd1180a9",
+      "subject": "geografia",
+      "topics": ["cartografia--projecoes-cartograficas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-40": {
+      "sha256": "228039593aa5c3e7b19dbdd6ea286f63617e5231b6e14c264c9c84a11b2f2472",
+      "subject": "biologia",
+      "topics": ["seres-vivos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-43": {
+      "sha256": "2cb35cc0b733b7945494a9e8b02f764c072d9b333892556ee55737dee8ca5b2f",
+      "subject": "fisica",
+      "topics": ["termologia--dilatacao-termica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-44": {
+      "sha256": "a5fed341da6572ee5665bebc4ce8487540cd0a0b0c20b2fc22a6c2f132bba4bc",
+      "subject": "fisica",
+      "topics": ["termologia--dilatacao-termica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-47": {
+      "sha256": "7ae7c02d9aada53e175a693edf6a5f9daa96f0d684bf7de0405e896732ed16ba",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--migracoes"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-48": {
+      "sha256": "d5ce508db411a2e06a4a776767a73625bdc30e9f787f8676c60e5152d690d448",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-49": {
+      "sha256": "b78e17077a9f4cbee5ef15758dca05d4a766e893c8d6587c12622bb679d4d808",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-51": {
+      "sha256": "4dc376b6c9890b1a51249b99091931c4230a924f3132e242700523ad9a3f0924",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-52": {
+      "sha256": "253998c3891d369563a59626b8fb075c14edb0b838e27eff401774f2d345f472",
+      "subject": "historia",
+      "topics": ["brasil-republica--era-vargas"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-53": {
+      "sha256": "43f54e0a8deaaf25f32eae6c6c655d439a1d646a5ca93f3a65cd513b5b8fc0c5",
+      "subject": "geografia",
+      "topics": ["geografia-economica--industrializacao"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-54": {
+      "sha256": "094733e950b1362bb516cb3fa5df940c22599496fff5ef66315fd75c7e4336fc",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-55": {
+      "sha256": "02efe93104528de34b959c7f41a8b92ae3c0bb0b6977211a15374a7c8697a498",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-57": {
+      "sha256": "2cbc23a9f8ef1b3c123f9b6a53f87d9f6dc9db7103f047da4c5f1078822e3fd9",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.88,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-58": {
+      "sha256": "058a0bae643904e70a6bfa209e64705a109b51bfde83cf046cbdc912d15e2641",
+      "subject": "historia",
+      "topics": ["brasil-imperio"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2026-eq2-60": {
+      "sha256": "3f04063c757d8af5d9681f7410eb4d0b4a47faf8f1099a3e9142256df46b5f45",
+      "subject": "historia",
+      "topics": ["historia-da-africa-e-america"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-36": {
+      "sha256": "6edce679884ec84013d1ee008dfb759d03cf7bf0a8fc4c607c7f841068ab60f1",
+      "subject": "biologia",
+      "topics": ["evolucao--selecao-natural-e-especiacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-38": {
+      "sha256": "0fffe3b0611b9eec4c439c06162703f666de2d2030232454dab70873b7c66e5e",
+      "subject": "biologia",
+      "topics": ["citologia--membrana-plasmatica-e-transporte"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-44": {
+      "sha256": "27197663d5592667dd2cdbfbfa59f1c0330c29dbd72daa96a734dcd13f26a6f4",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-46": {
+      "sha256": "6e3ac4cc8582a1ad3e1e0e5415b69c4a47d8027fc0bd5fbe828c22c82a203c70",
+      "subject": "quimica",
+      "topics": ["quimica-geral--atomistica-e-modelos-atomicos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-50": {
+      "sha256": "04a731b1a6b86ad5181d2fc48c10d0c72668f4e56e85d6b6999a520992dc4597",
+      "subject": "artes",
+      "topics": ["artes-visuais--arte-contemporanea"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-52": {
+      "sha256": "6ba94939d7b76c8e77d86efe2ac5dbd39f0cc77822163a7c951c479263999954",
+      "subject": "historia",
+      "topics": ["idade-moderna"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-53": {
+      "sha256": "d52db0eae15908939c6be99c30f74426e02fa98eb9f716948bb817f52b17aa56",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-54": {
+      "sha256": "065bbf516e8864eb5a8a859bbeb193441e5230aca44582fd8d1ffa3ed3dc5f63",
+      "subject": "geografia",
+      "topics": ["geopolitica--conflitos-contemporaneos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-55": {
+      "sha256": "b57556ab625d58bd8240375ade3c771fde4e869b1063c21c038cb2a13dd5894c",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq1-57": {
+      "sha256": "9a89bd7d9a33f5e09b62a50ec79a4a66e05c273d7f5642c1c518188c62e80cf3",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-42": {
+      "sha256": "a7fab0b3f717309ac43aac7d74a17ecd3b54ecc2a88920acd8800655996cd116",
+      "subject": "quimica",
+      "topics": ["quimica-organica--isomeria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-48": {
+      "sha256": "71d43c04677d9f86caca734b25335667e07a0ab95a920b4f37ad660e637d2143",
+      "subject": "historia",
+      "topics": ["revolucoes-e-contemporaneidade--revolucao-francesa"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-50": {
+      "sha256": "a21957de5cbaaace384979538517b7fb85656fea23e787469cb05b661aa81a7b",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--raca-e-etnia"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-52": {
+      "sha256": "2062866e595164148fd44e573f241c4f375d7f1da1c7b53d13f28e24a7321b5d",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-54": {
+      "sha256": "346709cc8910808b2e4ea5a739e4782ccff40d29f5fc043ff30c649794089c22",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-55": {
+      "sha256": "bf84a77a3a95e0439e6fd8103f53cfddb55c5a9cfb7a2461da2efb42aa45a5d0",
+      "subject": "geografia",
+      "topics": ["geografia-economica--transportes-e-comunicacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-56": {
+      "sha256": "2a880165c695699f871dde29e66345e9f0900bb0a7b7cf25bc571bdbfe90cce7",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.89,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "uerj-2027-eq2-57": {
+      "sha256": "9cffbc0759bba42a05055dfcacfffae2894b4b6851048af4d63d8efc64e66eb4",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--genero-e-sexualidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}

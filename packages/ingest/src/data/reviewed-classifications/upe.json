@@ -1,0 +1,1318 @@
+{
+  "version": 1,
+  "entries": {
+    "upe-ssa3-2023-1-16": {
+      "sha256": "cc2bd5becd6f8643ea04955f343da6b145460e66dab66120f3ad1b57cca6fc25",
+      "subject": "matematica",
+      "topics": ["matematica-financeira--juros-compostos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-1-38": {
+      "sha256": "d17aa342ef5ce8d4c111c243fccbc4cd42d751da38df1c0a3640e954873fc549",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--teorias-do-estado"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-1-39": {
+      "sha256": "0cb55238093a2892dae4886dfdc4d20cc65a1d1d2c2ddcdc76b0e08b4fdf16c8",
+      "subject": "filosofia",
+      "topics": ["filosofia-antiga--socrates-platao-e-aristoteles"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-1-41": {
+      "sha256": "83e7cec3aef13455ac5a3b48da6c4cdda56fdb1b71aba4d4b9227f29049b9144",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--teorias-do-estado"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-1-42": {
+      "sha256": "fd35853f852329a0c16b52f455b3aa397318407ee16e854146fdeec7b5b0b3d2",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--cidadania-e-direitos-humanos"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-2-38": {
+      "sha256": "e24347aed87539c1f6d3c431d341f91189ce3b2aa03dd21e4d3370cc5fe3fd1c",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-2-44": {
+      "sha256": "a4bc392a47e689ca851c43fe08408c6ae484b36816be44880c27a5e88c44a9c1",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-2-50": {
+      "sha256": "eea50349266d9d2d52ab771457788d394ecba222143a3a7953c4a7f372012d86",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-2-52": {
+      "sha256": "32d3b7e17250f7d00f04268427f6134161cde2d5f41c4a55219823cde18b195e",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2023-2-55": {
+      "sha256": "c7beccc9b921dccadde034cb44eb9c9749386a4ea598cb3195252b630aff65ac",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-1-18": {
+      "sha256": "4e44ce468bd4a5435bf0a46b0366ccf74f175bd5357ce4ad361c1be8afa4ad65",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-1-42": {
+      "sha256": "d305222a2937a045ae86de86070df955a3f20fdc57746bdc82ad6192613b21ed",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--cidadania-e-direitos-humanos"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-1-5": {
+      "sha256": "ae3b8442a031910df7a321b05f17902779951685d242c2065f59fe80eaad5082",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-26": {
+      "sha256": "414e5bd12d91146187496a5b5f60e38d5285b3bea86f1060f41f4d9e11fb96e1",
+      "subject": "fisica",
+      "topics": ["ondulatoria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-32": {
+      "sha256": "ba27c17c4803267a8aed94daf9ccfcff1e01503c2b2e5e40382f24e584a79371",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-33": {
+      "sha256": "fac24404f82759846bee3f1394e1217432f1dfb190f37a1732d6a29a2747880f",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-35": {
+      "sha256": "14ce428b3d89e51d4f1e6e424848cc925219e4a8f2bb2dde2999bce2dcda87fc",
+      "subject": "historia",
+      "topics": ["seculo-xx--guerra-fria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-36": {
+      "sha256": "ef0168aefe5d5f6c37133094a46a3738bb7d177a2fc56ca54ca424a68fb29633",
+      "subject": "historia",
+      "topics": ["brasil-republica"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-38": {
+      "sha256": "052381d2294b2b482fecf4a0dad2d36f6f46a71538b371270286f71acdcc0f33",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-43": {
+      "sha256": "723993d45b789d2d51bc2a6b5cf5f2cc46baead29a3cf8e915808896bc856ab4",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-49": {
+      "sha256": "9a3944fddeb434b435eb1bd2751da4284ce911dd231d3c4b9a90bf42ee3c6fb9",
+      "subject": "geografia",
+      "topics": ["geografia-do-brasil--questao-agraria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-52": {
+      "sha256": "cf2cd43e4154bfb1882aa55e6338f5499db9c4fdaabddf4535a72e637b9e6428",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--classes-sociais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-55": {
+      "sha256": "0b9206474e1c20b0173a5a28ab389bdb4060ee6afb94ce3c8ce096df66d769cc",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-56": {
+      "sha256": "6d501b503225f10f68eb67254a3d97590b9fadee0461c2a997a5977cec894643",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--movimentos-sociais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-57": {
+      "sha256": "a72c033f06a5a37fa68c29e8e9af6a78fb885b39094c18cb304cab0a6ea19d47",
+      "subject": "sociologia",
+      "topics": ["classicos-da-sociologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-58": {
+      "sha256": "1e9ddf85f350d45ad23e73f1ad4fa99c03cf143031d4458fe3483064e291f381",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-8": {
+      "sha256": "33f5046c2bd5c39153f1789609cdb5512ccbd872aca89502747ab5ec8d3a875a",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2024-2-9": {
+      "sha256": "901c4c73777a3d19662e6d0063b667dc1fd7519d1f3ee6c9610b48b87f00762b",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-1": {
+      "sha256": "600e0cb0eaf2788bb50219d29cbc82aa8ea327d84ef249ef18cedad55abc43bf",
+      "subject": "matematica",
+      "topics": ["geometria-plana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-3": {
+      "sha256": "722ef2955ff0554005f448d0fc7636a7a03e5744cd5afeb9d2aafa1c52d2d45a",
+      "subject": "matematica",
+      "topics": ["trigonometria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-37": {
+      "sha256": "cddfd24425f457c33db536f4a6b961f76c7d28ae224b5ad7df48668adb5eed5a",
+      "subject": "biologia",
+      "topics": ["genetica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-38": {
+      "sha256": "2bc2fb61046a42d6121550eb55c6f2c850d770f326f57302be599cbaa22b3fa9",
+      "subject": "fisica",
+      "topics": ["eletromagnetismo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-39": {
+      "sha256": "ff9295cd9ef013c4a44eaa3247ad0213b215319403e4f22b7bb2cb2e2e51827a",
+      "subject": "fisica",
+      "topics": ["fisica-moderna"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-4": {
+      "sha256": "f39387d9c211db0865e7c53851aff0085b498f3d187571d77ea1110a6d6889d9",
+      "subject": "matematica",
+      "topics": ["geometria-plana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-40": {
+      "sha256": "b863e452351b08097ec44f2017457f9b033bab231091ea13a6afe603c689a13e",
+      "subject": "biologia",
+      "topics": ["ecologia", "seres-vivos"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-45": {
+      "sha256": "606831e70fdf3c69346bf4807dbffb48aabe765ccf7073f70b552936588ca8bb",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-48": {
+      "sha256": "ada7ac68211b20e3d1f207c41b2e199fb228aef09547ef9544e0cce8a2c879e0",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2025-2-5": {
+      "sha256": "27b3f8362f280bd69fdb3922e5e5aff09520649a067d05d9685fe8190b75d19f",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade-condicional"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-1": {
+      "sha256": "9d3c2649d5b54003617f2fd0924d048610f3b0a58106257c29fcd3bc55701408",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--texto-verbal-e-nao-verbal"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-13": {
+      "sha256": "6a96c2252f94707c0c3d847a9246311848f52fcaa11dc083a5954cf8b1984dc0",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-17": {
+      "sha256": "5749485f4c666e2dca41473f176b7bea0ddd01ed3a8026b51b10881a4189d53b",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--intertextualidade"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-26": {
+      "sha256": "e63aa862c97a368318c4a3a7626e8716f4084c87ab6b6b43c4a9993987927f7a",
+      "subject": "sociologia",
+      "topics": ["politica-e-poder--movimentos-sociais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-27": {
+      "sha256": "47dc3f8dd5e2b14d173538cf6c82f786aaf6c7215ac1b9dce28f7579510ab5c2",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--raca-e-etnia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-29": {
+      "sha256": "c9a5a3f38d41f4ebf6c405ecc60bc665c46020999e495da4f8b10d242330bf90",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--urbanizacao"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-3": {
+      "sha256": "9c126e0ae18b1aa1a1ed43dae49107a2ee63b9921e5086001c7c10cecd038cdb",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "upe-ssa3-2026-1-31": {
+      "sha256": "637e598ca317433133bdf34be1354e0b39cad24d097fff431355e5f1d6ef85f9",
+      "subject": "geografia",
+      "topics": ["geopolitica"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-32": {
+      "sha256": "2d134225e8063cc16e9893415fe202f28a328beb76ed50bbd1225815bebed4d6",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-33": {
+      "sha256": "6523a379a4a3a7e02d82ec6152ad274c6af03639ce44e340de477a9532701585",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-34": {
+      "sha256": "ea2d2be00ddfbfe354b23abfb1bcf4463ca28e3695dea7529a837ffdc314583e",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-36": {
+      "sha256": "36981749afaa981567dcd9f03483822ba549cc83a526f96a1ed8f61cf9528037",
+      "subject": "historia",
+      "topics": ["brasil-republica"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-37": {
+      "sha256": "775d9f468490485857f92022b7b0f696924a1471329d2d37086c5514643beacb",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-40": {
+      "sha256": "a040369173d1e21b386c530a7342a36205c0881260dd2b9df58f82b3c22cbb84",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-45": {
+      "sha256": "88f4248e2327d1a42c5de712952eebc64590ac849d8116affc8099daf5a5fe6d",
+      "subject": "sociologia",
+      "topics": ["estratificacao-e-desigualdade--genero-e-sexualidade"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-1-7": {
+      "sha256": "d688a9d25b575f77891f507caca9004ed0ce580f2f491a4f67b7e1d45386defd",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "upe-ssa3-2026-1-8": {
+      "sha256": "432ac3fafd8294a7d57752dc530f7d3a2e79e10ef640336bdd377df34d817f13",
+      "subject": "literatura",
+      "topics": ["generos-e-analise"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": false,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "upe-ssa3-2026-1-9": {
+      "sha256": "149caf28bf9d6534989f1582cb54af175c28f786f4ba7a8d61574a646be55e92",
+      "subject": "literatura",
+      "topics": ["modernismo--literatura-contemporanea"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-1": {
+      "sha256": "e9ffca7868148c05b7ca27a2c00db7933f18546e8cabf4729ddb2238d0faa1ad",
+      "subject": "matematica",
+      "topics": ["geometria-plana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": false,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-12": {
+      "sha256": "a47ef31e8d511dcdf75f4a0546bfef5a62cc686e5adc7d578a8a7c955ddcd5d2",
+      "subject": "matematica",
+      "topics": ["geometria-analitica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-19": {
+      "sha256": "7022d48ec0f98d9971aee63e3c3de02e5dfe3de254d6faf6404a7a10ae32c40e",
+      "subject": "matematica",
+      "topics": ["geometria-plana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-20": {
+      "sha256": "cefd233b95cd4b0f3544f4a309e941c2bd4e3fe81dd21b73e911d1318e7aff0b",
+      "subject": "matematica",
+      "topics": ["trigonometria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-35": {
+      "sha256": "dfb65b30168bff86313727f6d363c8ea4906c7d13513094ecec4304d7b914633",
+      "subject": "fisica",
+      "topics": ["fisica-moderna"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-42": {
+      "sha256": "e07b4ce1705bbcd1b843a299b624e715dd508029f24ab42f90552e135a646eb5",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-44": {
+      "sha256": "c17dd7d2071af45c0301610133696c65ebb7ac3987bf7e9d6309f0ee28b2be97",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.93,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-46": {
+      "sha256": "7f4bb37b1aa7e79d417f3cabed966716a8625b6b6e6093b22aff6152e913d459",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-50": {
+      "sha256": "94557a2d569b451c9b84005b60250b2188298b48f99ba4c1447f677461b9dffd",
+      "subject": "fisica",
+      "topics": ["eletricidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-7": {
+      "sha256": "06f2718cdde22746c910954fb7ba3d2d08a903039337c4dc3629c4b5b272f042",
+      "subject": "matematica",
+      "topics": ["geometria-analitica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2026-2-9": {
+      "sha256": "99d221e0f37265f0f82eed1b7744f2aa396e5c4fa8b6dc1145750667692eff8f",
+      "subject": "matematica",
+      "topics": ["geometria-analitica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-11": {
+      "sha256": "044690e70bc67879c4197ccb9eb9c7b4659b1b1256c9062e09b31a348b64d4d9",
+      "subject": "literatura",
+      "topics": ["modernismo--literatura-contemporanea"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-15": {
+      "sha256": "000189aeac23be7cdaeb4a37237f95f268f7c063ac887cdfe5c3f70888d6a71b",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--texto-verbal-e-nao-verbal"],
+      "confidence": 0.98,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-16": {
+      "sha256": "336a71d4c662fba40f925ce01d3833d22afbd078afc498d6bbb3c8a863b0e368",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-2": {
+      "sha256": "4c1bb5b6e951645b71b03f954a4995bb8c57bc999bfe106c9b7a72708cdd18dc",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-25": {
+      "sha256": "225662808bfff7d074a71fc992b697d0bc0277c1f8ea3096c749ea6e40f14c55",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-29": {
+      "sha256": "aec9d46a8cbaa23cf7f891e4e83cbd65f9f40a9b8bce103e54364888d2fe6e55",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-31": {
+      "sha256": "31ce6e0a1e23d195a82e0cfa471aed2e14e27a9cdee9efc579f7f60f049ae7f4",
+      "subject": "geografia",
+      "topics": ["geografia-do-brasil--questao-agraria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-33": {
+      "sha256": "2ee23af809b684cc17777ceff597a52e5f0f05b4b52cce9c7f39869090e4978b",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-34": {
+      "sha256": "5d84fa79df511c51a1a911da043f3ec7b1334e1a509265daa23ba633b8335e9e",
+      "subject": "historia",
+      "topics": ["brasil-republica--era-vargas"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-35": {
+      "sha256": "87d5eb020e8f94b09155a6a57a49907d6fc147534edde77d80c7514c9358c03b",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--etica-e-moral"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-37": {
+      "sha256": "17e30449f8b92def857cc92d968b0a6fd75ef56b0d7d339946e5c1a2b2d3de71",
+      "subject": "geografia",
+      "topics": ["geopolitica", "geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-38": {
+      "sha256": "68d9576095d64fd84ab11be62a517897f49b1955817fa9ba036fd7ad921662fa",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-velha"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-39": {
+      "sha256": "cb632b354e9a20d1d28a35cc7dc9609bb142f67d30ca2c7765b36656fca6bd51",
+      "subject": "historia",
+      "topics": ["historia-da-africa-e-america"],
+      "confidence": 0.96,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-4": {
+      "sha256": "9aa14f9e950885278e576ea72874857341751c8c74809f8a086771523d0040c2",
+      "subject": "literatura",
+      "topics": ["generos-e-analise--poesia-versificacao-e-figuras"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-40": {
+      "sha256": "5ee585b3af510ca36c004c0083800f6e293450c47519e5360c118fb908b678e9",
+      "subject": "geografia",
+      "topics": ["geopolitica", "geografia-economica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-41": {
+      "sha256": "d1eae3e8888248a7b4fcad42e1371dfe401eaf7438a2bf845efb35fd398706f3",
+      "subject": "historia",
+      "topics": ["seculo-xx"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-44": {
+      "sha256": "c9cfaa2565de752d52ed7348c66f2e65f9d4538f6a3fd2bcf6531144e4ad5433",
+      "subject": "historia",
+      "topics": ["brasil-republica--ditadura-militar"],
+      "confidence": 0.94,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-45": {
+      "sha256": "db974f9c968d4ed1ea4fba21d63b4faec5ae2757897ceb59e8fdf1d57d5e9b18",
+      "subject": "geografia",
+      "topics": ["geografia-da-populacao--migracoes"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-5": {
+      "sha256": "1282b298e39667ec24f87df8f280aaaa85d04e0a229cc1d12e0c4899713e3ae7",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.95,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-1-6": {
+      "sha256": "0bc738607dc5255daf3b9c65c2a840113476c3a189109979c8f1a8bca99b6666",
+      "subject": "literatura",
+      "topics": ["modernismo--literatura-contemporanea"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": false
+      }
+    },
+    "upe-ssa3-2027-2-12": {
+      "sha256": "1180057431e3d33c3e1b8ed6f960316f26acb5af6c44a696584c7affbed2fa3e",
+      "subject": "matematica",
+      "topics": ["geometria-plana"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-13": {
+      "sha256": "505bfe0eed9213c0c7d676cb5925eea4f072df62a5c0a7f084b96038b090ec21",
+      "subject": "matematica",
+      "topics": ["geometria-analitica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-14": {
+      "sha256": "8a6ace54a0daf1c90395b47245b2f86ce2b7dc60bc01fa7b130ed4fbc788f9b1",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade-condicional"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-15": {
+      "sha256": "afd6687ea41b802e65940c0894782507619ddc38031ba3e4ed9623b022156f6f",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-17": {
+      "sha256": "39ffa0468bc7962911105edf522d39918ff49dbbc1e1470762671bd80323b33c",
+      "subject": "matematica",
+      "topics": ["geometria-analitica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-2": {
+      "sha256": "37ecccb64acf84bfb085c2d8a73c1952088e1d94f294d71f57bccf63b48a9c94",
+      "subject": "matematica",
+      "topics": ["matematica-financeira"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-25": {
+      "sha256": "cd6ba3b234f8f9554c1bbb2637c9ec3432b5e0db0de0c656dc249fd153658927",
+      "subject": "fisica",
+      "topics": ["ondulatoria"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-27": {
+      "sha256": "480334130e2175e01e5ced3f8dab511bba03e9af59bfce78db83ff07be462f72",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-30": {
+      "sha256": "5fb62e91646b8160990fc1aa98788972de0e150fab5b3151b79d20f04e63606d",
+      "subject": "biologia",
+      "topics": ["ecologia"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-34": {
+      "sha256": "f453422d78fb1baa577af1717ba598c714d2c8156ad65afed0068356adfe6707",
+      "subject": "fisica",
+      "topics": ["eletricidade"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-35": {
+      "sha256": "2412f983a3f2ec261fc00cb27326a77af2701b98191fbdea75229215465151d4",
+      "subject": "fisica",
+      "topics": ["eletromagnetismo"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-40": {
+      "sha256": "f5d6555443ab4124bd696c9500fdfbee949fb8c6d0af69b485a40937ed78054f",
+      "subject": "fisica",
+      "topics": ["fisica-moderna"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-42": {
+      "sha256": "c11ace1a58581d84b8f415c8e8f16b1f04335af3ad1a32ceceeb514c37341c5f",
+      "subject": "quimica",
+      "topics": ["quimica-organica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "upe-ssa3-2027-2-44": {
+      "sha256": "1d7ce314dad8f50f4b280e11ead3eb976f91bd152011453189b5410b55294591",
+      "subject": "quimica",
+      "topics": ["eletroquimica"],
+      "confidence": 0.99,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}

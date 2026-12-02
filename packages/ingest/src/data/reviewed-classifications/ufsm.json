@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "entries": {
+    "ufsm-2025-p1-1": {
+      "sha256": "c091f1838b142032653b2b75054c70c730e861b30f65cbd93af5bd42973935b2",
+      "subject": "filosofia",
+      "topics": ["filosofia-medieval-e-moderna--racionalismo-e-empirismo"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-15": {
+      "sha256": "e181cffbbfe520ebd1f140094b694e82e9eb20545bbf175b68bf8d1e155409f4",
+      "subject": "matematica",
+      "topics": ["matematica-financeira--juros-compostos"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-18": {
+      "sha256": "9c35bf7abaab74c77ed73ac87d8be26e9655583eaec55d624aca8afb05271f72",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--texto-verbal-e-nao-verbal"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-22": {
+      "sha256": "a8a034b5669365525fdd0a8a06b6dec45ed4feba1c5640aba7231ace649581da",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-25": {
+      "sha256": "5605aca1a26a82acb774324c41d402754bfd626fe79b9097805f6205a66440cc",
+      "subject": "geografia",
+      "topics": ["geografia-fisica--climatologia"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-28": {
+      "sha256": "1546942be09579586e9f8aa6000a021e73f9f82828bc3f27d4661b514f5d7fde",
+      "subject": "sociologia",
+      "topics": ["cultura-e-sociedade"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-3": {
+      "sha256": "915b60ea1e065e31ebc85c9315a7a593ffb28b00b0d1c962eb982715338c69e0",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--tipologia-e-generos-textuais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p1-4": {
+      "sha256": "0f3c442719a31cdf87799f5f2bbc20bc9f0cd9bcb4ddd0599e1aee15a1f8fb1a",
+      "subject": "portugues",
+      "topics": ["coesao-e-coerencia--conectivos-e-coesao"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-1": {
+      "sha256": "70cf685d44752751a7914def7a1402973983ea7c3809d934997379e1b0a97563",
+      "subject": "portugues",
+      "topics": ["gramatica--semantica"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-21": {
+      "sha256": "4ea3a8539323a9c65dfb2572fefda70426e792fd63a416def780944f5e53907b",
+      "subject": "biologia",
+      "topics": ["seres-vivos"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-24": {
+      "sha256": "d36b2c98397587995897d83336d1e02b2b145a016ace830ad2eff713a49f57f7",
+      "subject": "historia",
+      "topics": ["brasil-republica--republica-populista"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-29": {
+      "sha256": "3c1afc0b2068d59dd1a631ceea1e10c582802783f35cc51c597067c41ae19dc6",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--etica-e-moral"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-30": {
+      "sha256": "10425b18fbbd713d229089db599033be5248d70e02dd00f75b6727d5a2bd3b18",
+      "subject": "geografia",
+      "topics": ["questoes-ambientais"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-34": {
+      "sha256": "4e70984abc4792b801f8a2cc5c43110b184af2816e180b8466952ef7928368a0",
+      "subject": "educacao-fisica",
+      "topics": ["corpo-e-saude--atividade-fisica-e-qualidade-de-vida"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p2-4": {
+      "sha256": "6a48c1861c7113782b1d415e154c17a09923b8ace5ef886bd43f2b9e7d703ef1",
+      "subject": "geografia",
+      "topics": ["geografia-economica"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": false,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-13": {
+      "sha256": "21935a577520c06b5f5627805f62afb839fc7d7c54368dfbd659490c327ac4db",
+      "subject": "fisica",
+      "topics": ["eletricidade--eletrostatica"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-18": {
+      "sha256": "3c906f09d7b3a4f81e17d156dc2fbeb63fae62bd1041aea26d1fe16db1204207",
+      "subject": "matematica",
+      "topics": ["geometria-espacial--volume-e-capacidade"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-22": {
+      "sha256": "2a2436a2d5ce24e0fca8be38b4e562b51e4a7875fda65be0c6a2c3e0db394ec6",
+      "subject": "matematica",
+      "topics": ["matematica-financeira--juros-simples"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-23": {
+      "sha256": "a1679b6f7c61f89cc0fe91cbad831c77f2e3118219f9375ef8bf476142dad949",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-25": {
+      "sha256": "8ccb73e78111bab12816237468b9ff0ecba184fae9582df002d3da83c5a7b0e3",
+      "subject": "portugues",
+      "topics": ["interpretacao-de-texto--compreensao-e-inferencia"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-26": {
+      "sha256": "44c02655664bfe7bc61ccd8ac4f6280d49c84d1f04ab48b6dc3de1e1fbc42c89",
+      "subject": "portugues",
+      "topics": ["gramatica--sintaxe"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": false,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-30": {
+      "sha256": "e4f79e5746466270c86c0a49933ba3b92368c9b60025dba9b1d1c7c8ce7ebe85",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-31": {
+      "sha256": "d60a49ab408f409a9f66e50fcd7e3456cf10d2efcbfc89a6284ec779d0e6e0e1",
+      "subject": "sociologia",
+      "topics": ["trabalho-e-economia--fordismo-toyotismo-e-precarizacao"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-32": {
+      "sha256": "aa7b87e72553ce4933007ef135d301bbe509e8e7ad7a23e042bc9b633ccb2bd7",
+      "subject": "filosofia",
+      "topics": ["etica-e-politica--etica-e-moral"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-33": {
+      "sha256": "0ac08562cf579b0ac19bf3594078ac87f3c963771e2a9b329689b2613541e0df",
+      "subject": "matematica",
+      "topics": ["estatistica-e-probabilidade--probabilidade"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    },
+    "ufsm-2025-p3-35": {
+      "sha256": "a1ebea705939a85a4ae1021d9c1eb886068b445ab9cf818ed3fef50be73ec19f",
+      "subject": "artes",
+      "topics": ["artes-visuais--arte-contemporanea"],
+      "confidence": 0.97,
+      "integrity": {
+        "completeAndCoherent": true,
+        "noMojibake": true,
+        "noMergedQuestions": true,
+        "noMissingReferences": true,
+        "noExternalMaterial": true
+      }
+    }
+  }
+}
