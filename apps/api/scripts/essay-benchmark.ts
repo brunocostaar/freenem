@@ -276,7 +276,11 @@ async function main() {
       humanTotal: s.humanTotal,
     };
     try {
-      const r = await runCorrectionPipeline(corrector, { theme: base.theme, text: s.text });
+      const r = await runCorrectionPipeline(corrector, {
+        theme: base.theme,
+        supportingTexts: null,
+        text: s.text,
+      });
       tokIn += r.inputTokens ?? 0;
       tokOut += r.outputTokens ?? 0;
       const c = r.correction;
