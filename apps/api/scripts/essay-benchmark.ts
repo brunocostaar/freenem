@@ -1,9 +1,11 @@
 /**
- * Benchmark do corretor de redação contra notas humanas (dataset Essay-BR, CSV fora do git).
+ * Benchmark do corretor de redação contra notas humanas (Essay-BR em CSV ou AES-ENEM em JSONL).
  *
- * Uso: pnpm --filter @freenem/api essay:bench -- --csv <testing.csv> --prompts <prompts.csv> \
+ * Uso: pnpm --filter @freenem/api essay:bench --csv <testing.csv> --prompts <prompts.csv> \
  *        [--n 120] [--seed 42] [--temp 0.2] [--out resultado.json] [--label nome]
- * Env equivalentes: ESSAY_BENCH_CSV, ESSAY_BENCH_PROMPTS, ESSAY_BENCH_OUT. Requer DEEPSEEK_API_KEY.
+ * Alternativa ao CSV: --jsonl <sample.jsonl> (já inclui os títulos dos temas).
+ * Env equivalentes para CSV/saída: ESSAY_BENCH_CSV, ESSAY_BENCH_PROMPTS, ESSAY_BENCH_OUT.
+ * Requer DEEPSEEK_API_KEY.
  *
  * Usa o MESMO pipeline de produção (sanitização, heurística de injeção, prompt, validação Zod).
  * O dataset é de uso interno: nunca o copie para o repositório nem para o prompt.
@@ -11,10 +13,13 @@
  * por prompt pelo próprio modelo e guardado em cache ao lado do arquivo de saída.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { COMPETENCY_KEYS } from '@freenem/shared';
 import { DeepSeekCorrector } from '../src/modules/essays/deepseek.js';
 import { runCorrectionPipeline } from '../src/modules/essays/pipeline.js';
+import { parseFixture } from './essay-benchmark-input.js';
 
 const CONCURRENCY = 4;
 const LEVELS = [0, 40, 80, 120, 160, 200];
@@ -177,15 +182,16 @@ async function pool<T>(items: T[], limit: number, fn: (item: T, i: number) => Pr
 
 /* ---------- main ---------- */
 interface Sample {
-  id: number;
+  id: number | string;
   prompt: string;
+  theme?: string;
   human: number[]; // c1..c5
   humanTotal: number;
   text: string;
 }
 
 interface Result {
-  id: number;
+  id: Sample['id'];
   prompt: string;
   theme: string;
   human: number[];
@@ -196,11 +202,31 @@ interface Result {
   zeroReason?: string | null;
 }
 
+type Input = { kind: 'csv'; path: string; promptsPath: string } | { kind: 'jsonl'; path: string };
+
+function readSamples(input: Input): Sample[] {
+  if (input.kind === 'jsonl') {
+    return parseFixture(readFileSync(input.path, 'utf8')).map(({ id, theme, human, text }) => {
+      const [c1, c2, c3, c4, c5, humanTotal] = human;
+      return { id, prompt: theme, theme, human: [c1, c2, c3, c4, c5], humanTotal, text };
+    });
+  }
+  return readTable(input.path).flatMap((r, id) => {
+    const human = (r.competence ?? '').match(/\d+/g)?.map(Number) ?? [];
+    const text = parsePyStrings(r.essay ?? '').join('\n\n');
+    if (human.length !== 5 || !text) return [];
+    return [
+      { id, prompt: r.prompt ?? '', human, humanTotal: human.reduce((a, b) => a + b, 0), text },
+    ];
+  });
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       csv: { type: 'string' },
       prompts: { type: 'string' },
+      jsonl: { type: 'string' },
       n: { type: 'string', default: '120' },
       seed: { type: 'string', default: '42' },
       temp: { type: 'string', default: '0.2' },
@@ -213,21 +239,22 @@ async function main() {
   const outPath = values.out ?? process.env.ESSAY_BENCH_OUT ?? `essay-bench-${values.label}.json`;
   const apiKey = process.env.DEEPSEEK_API_KEY;
   const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-  if (!csvPath || !promptsPath) throw new Error('Informe --csv e --prompts (ou as envs).');
+  let input: Input;
+  if (values.jsonl !== undefined) {
+    if (values.csv !== undefined || values.prompts !== undefined) {
+      throw new Error('Use --jsonl ou --csv e --prompts, não ambos.');
+    }
+    input = { kind: 'jsonl', path: values.jsonl };
+  } else {
+    if (!csvPath || !promptsPath) throw new Error('Informe --csv e --prompts (ou as envs).');
+    input = { kind: 'csv', path: csvPath, promptsPath };
+  }
   if (!apiKey) throw new Error('DEEPSEEK_API_KEY ausente.');
   const n = Number(values.n);
   const temp = Number(values.temp);
 
   // Amostra estratificada (mesma por seed): iguala o nº por faixa de nota, sorteando dentro dela.
-  const rows = readTable(csvPath);
-  const all: Sample[] = rows.flatMap((r, id) => {
-    const human = (r.competence ?? '').match(/\d+/g)?.map(Number) ?? [];
-    const text = parsePyStrings(r.essay ?? '').join('\n\n');
-    if (human.length !== 5 || !text) return [];
-    return [
-      { id, prompt: r.prompt ?? '', human, humanTotal: human.reduce((a, b) => a + b, 0), text },
-    ];
-  });
+  const all = readSamples(input);
   const rand = mulberry32(Number(values.seed));
   const bins = new Map<number, Sample[]>();
   for (const s of all) bins.set(binOf(s.humanTotal), [...(bins.get(binOf(s.humanTotal)) ?? []), s]);
@@ -240,29 +267,35 @@ async function main() {
   const sample: Sample[] = [];
   for (let round = 0; sample.length < n && lists.some((l) => l.length > round); round++)
     for (const l of lists) if (sample.length < n && l[round]) sample.push(l[round]!);
-  sample.sort((a, b) => a.id - b.id);
+  sample.sort((a, b) => {
+    if (typeof a.id === 'number' && typeof b.id === 'number') return a.id - b.id;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
   console.log(`[bench] ${label()}: ${sample.length} redações, temp=${temp}, modelo=${model}`);
   function label() {
     return values.label;
   }
 
-  // Temas inferidos (cache em arquivo; determinístico entre variações)
-  const themeCachePath = `${outPath.replace(/[^/]*$/, '')}themes-cache.json`;
-  const themes: Record<string, string> = existsSync(themeCachePath)
-    ? (JSON.parse(readFileSync(themeCachePath, 'utf8')) as Record<string, string>)
-    : {};
-  const promptTable = readTable(promptsPath);
-  const promptMap = new Map(promptTable.map((r) => [r.id, r.description ?? '']));
   let tokIn = 0;
   let tokOut = 0;
-  const needed = [...new Set(sample.map((s) => s.prompt))].filter((p) => !themes[p]);
-  await pool(needed, CONCURRENCY, async (p) => {
-    const t = await inferTheme(apiKey, model, motivatorsOf(promptMap.get(p) ?? ''));
-    themes[p] = t.theme;
-    tokIn += t.tokens[0];
-    tokOut += t.tokens[1];
-  });
-  if (needed.length) writeFileSync(themeCachePath, JSON.stringify(themes, null, 1));
+  let themes: Record<string, string> = {};
+  if (input.kind === 'csv') {
+    // Temas inferidos (cache em arquivo; determinístico entre variações).
+    const themeCachePath = `${outPath.replace(/[^/]*$/, '')}themes-cache.json`;
+    if (existsSync(themeCachePath)) {
+      themes = JSON.parse(readFileSync(themeCachePath, 'utf8')) as Record<string, string>;
+    }
+    const promptTable = readTable(input.promptsPath);
+    const promptMap = new Map(promptTable.map((r) => [r.id, r.description ?? '']));
+    const needed = [...new Set(sample.map((s) => s.prompt))].filter((p) => !themes[p]);
+    await pool(needed, CONCURRENCY, async (p) => {
+      const t = await inferTheme(apiKey, model, motivatorsOf(promptMap.get(p) ?? ''));
+      themes[p] = t.theme;
+      tokIn += t.tokens[0];
+      tokOut += t.tokens[1];
+    });
+    if (needed.length) writeFileSync(themeCachePath, JSON.stringify(themes, null, 1));
+  }
 
   const corrector = new DeepSeekCorrector(apiKey, model, undefined, temp);
   const results: Result[] = new Array<Result>(sample.length);
@@ -271,7 +304,7 @@ async function main() {
     const base = {
       id: s.id,
       prompt: s.prompt,
-      theme: themes[s.prompt] ?? '',
+      theme: s.theme ?? themes[s.prompt] ?? '',
       human: s.human,
       humanTotal: s.humanTotal,
     };
@@ -366,7 +399,9 @@ async function main() {
   );
 }
 
-main().catch((e) => {
-  console.error(e instanceof Error ? e.message : e);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}
