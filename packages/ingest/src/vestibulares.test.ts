@@ -746,6 +746,14 @@ describe('UNICAMP', () => {
 });
 
 describe('UFRGS', () => {
+  it('registra os quatro dias e o gabarito oficial das edições antigas', async () => {
+    const exams = await ufrgsSource({ year: 2019 }).listExams();
+    expect(exams.map((exam) => exam.key)).toEqual(['d1', 'd2', 'd3', 'd4']);
+    expect(exams[0]?.sourceUrl).toMatch(/\/FIS-LIT-ING\.pdf$/);
+    expect(exams[3]?.sourceUrl).toMatch(/\/HIS-MAT\.pdf$/);
+    expect(exams[3]?.gabaritoUrl).toBe('https://www.ufrgs.br/vestibular/cv2019/gabaritos/');
+  });
+
   it('registra os cadernos oficiais e o gabarito de 2027', async () => {
     const [day1, day2] = await ufrgsSource({ year: 2027 }).listExams();
     expect(day1?.sourceUrl).toMatch(/\/Provas_Primeiro_Dia_Vestibular_UFRGS_2027\.pdf$/);
@@ -763,6 +771,48 @@ describe('UFRGS', () => {
     expect(g.get('Português')?.get(2)).toBe('D');
     expect(g.get('Literatura')?.get(8)).toBe('ANULADA');
     expect(g.get('Inglês')?.get(1)).toBe('A');
+    expect(
+      parseUfrgsGabarito(html.replaceAll('Literatura em', 'Literatura de')).get('Literatura'),
+    ).toEqual(g.get('Literatura'));
+  });
+
+  it('aceita um marcador sem negrito no caderno de quatro dias e mantém o bloqueio de destaque', () => {
+    const p = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 88, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true, font: 1 },
+          { top: 120, left: 71, text: '01. Assinale a alternativa com o termo destacado.' },
+          ...ucol(92, 145, alts5('P1')),
+          { top: 790, left: 76, text: '– CV 2018 – LP' },
+        ]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', gab, { tag: 'd2', fourDayLayout: true }, p);
+    expect(question?.alternatives[4]?.text).toBe('P1 alternativa E');
+    expect(question).toMatchObject({
+      correctLetter: 'B',
+      warnings: ['destaque tipográfico necessário não preservado'],
+    });
+  });
+
+  it('bloqueia notação desordenada nas provas de exatas do caderno de quatro dias', () => {
+    const p = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 88, left: 112, text: 'MATEMÁTICA', bold: true, font: 1 },
+          {
+            top: 120,
+            left: 71,
+            text: '01. Dadas as funções reais ( ) = f x e g x, encontre a solução.',
+          },
+          ...ucol(92, 145, alts5('M1')),
+        ]),
+      ]),
+    );
+    const answers = new Map([['Matemática', new Map([[1, 'B' as const]])]]);
+    expect(
+      extractUfrgs('x.pdf', answers, { tag: 'd4', fourDayLayout: true }, p)[0]?.warnings,
+    ).toContain('fórmula/símbolos: representação pode estar incompleta');
   });
 
   const gutter = (top: number, n: number): T => ({ top, left: 70, text: `${n}.`, width: 17 });

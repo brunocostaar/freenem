@@ -89,6 +89,7 @@ pnpm ingest:vestibulares --archive --dry-run                    # edições nova
 pnpm ingest:vestibulares --archive                              # grava somente questões inéditas como rascunho
 pnpm --filter @freenem/ingest run import:fuvest  -- --year 2025 # 1ª fase, 90 questões (A–E)
 pnpm --filter @freenem/ingest run import:ufrgs   -- --year 2025 # dias 1 e 2 (A–E)
+pnpm --filter @freenem/ingest run import:ufrgs --archive         # quatro dias (2016–2019); dois dias (2022, 2023 e 2027)
 pnpm --filter @freenem/ingest run import:unicamp -- --year 2025 # 1ª fase, 72 questões (a–d)
 pnpm --filter @freenem/ingest run import:uerj --archive        # exames objetivos de qualificação (A–D)
 pnpm --filter @freenem/ingest run import:uece --archive        # 1ª fase: caderno 1 e três idiomas (A–D)
