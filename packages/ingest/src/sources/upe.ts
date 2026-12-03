@@ -228,6 +228,8 @@ const FLATTENED_FORMULA =
 const ARCHIVE_NOTATION =
   /\b\d+(?:,\d+)?\s*[x×]\s*10\s+\d+\b|\)\s+[−-]?\d+\/\d+|\b(?:m|cm)\/s\s+2\b|\b\p{L}\s*=\s*\d+(?:,\d+)?[^\n]*?\p{Ll}+\s+\d\s+\p{Ll}+|\b[A-Z][a-z]?\s+\d[+-](?=\s|\))|(?:^|\n\n)(?:[A-Z][a-z]?\d?\s+){6,}[A-Z][a-z]?\d?\s*(?=\n\n|$)|\b[Ee]tapa:\s+[^\n]*(?:\+|→)[^\n]*\b(?:[A-Z][a-z]?){2,}\b/u;
 const HORIZONTAL_CHOICES = /(?:^|\s)a\)\s*.+?\s+b\)\s*.+?\s+c\)\s*.+?\s+d\)\s*.+?\s+e\)\s*\S/i;
+const STRUCTURE_REFERENCE = /\bestruturas?\b[^.?!\n]{0,80}\b(?:abaixo|acima|ao lado|a seguir)\b/i;
+const DETACHED_STRUCTURE_LABELS = /^(?:(?:[A-Z][a-z]?\d?){1,3}\s+){3,}(?:[A-Z][a-z]?\d?){1,3}$/;
 const NUMERIC_INSTRUCTIONS = /^Nas questões com respostas numéricas\b/i;
 const DISPLACED_CONTEXT =
   /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
@@ -430,6 +432,11 @@ export function extractUpe(
           ...(stage < 3 || year < 2023 ? layoutWarnings(built) : []),
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
+            : []),
+          ...(!built.images.length &&
+          STRUCTURE_REFERENCE.test(built.statement) &&
+          built.statement.split('\n\n').some((text) => DETACHED_STRUCTURE_LABELS.test(text))
+            ? ['estrutura química sem recorte confiável']
             : []),
           ...(/\bmalha quadriculada\s+(?:ao lado|a seguir|abaixo|acima)\b/i.test(built.statement) &&
           !built.images.length

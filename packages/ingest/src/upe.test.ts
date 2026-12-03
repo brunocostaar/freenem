@@ -126,8 +126,23 @@ describe('UPE SSA3', () => {
               72,
               i === 22
                 ? ['a) A b) B c) C d) D e) E']
-                : ['a) (2) 1/2 c', 'b) 10', 'c) Segunda', 'd) Terceira', 'e) Quarta'],
+                : i === 17
+                  ? []
+                  : ['a) (2) 1/2 c', 'b) 10', 'c) Segunda', 'd) Terceira', 'e) Quarta'],
             ),
+            ...(i === 17
+              ? col(40, 160, ['As estruturas são apresentadas abaixo:'], 12).concat(
+                  col(40, 190, ['OH HO Cl O O OH Cl']),
+                  col(40, 220, [
+                    'Compare os compostos.',
+                    'a) Uma',
+                    'b) Duas',
+                    'c) Três',
+                    'd) Quatro',
+                    'e) Cinco',
+                  ]),
+                )
+              : []),
           ]),
         ),
         pageXml(60, []),
@@ -144,6 +159,7 @@ describe('UPE SSA3', () => {
     expect(rows[22]?.warnings).toContain(
       'ordem de leitura: alternativas horizontais não separadas',
     );
+    expect(rows[17]?.warnings).toContain('estrutura química sem recorte confiável');
   });
 
   it('exclui a variante com duas respostas sem perder a outra língua ou a questão seguinte', () => {
