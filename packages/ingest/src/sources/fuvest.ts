@@ -64,6 +64,10 @@ export const FUVEST_EDITIONS: Record<number, Edition> = {
     version: 'V1',
   },
   2026: archivedEdition('fuvest2026-fase1-prova-V1', 'fuvest2026-fase1-gabarito', 'V1'),
+  2027: {
+    ...archivedEdition('fuvest2027-fase1-prova-V1', 'fuvest2027-fase1-gabarito-retificado', 'V1'),
+    expectedQuestions: 80,
+  },
 };
 
 export const FUVEST_YEARS = Object.keys(FUVEST_EDITIONS).map(Number);
@@ -463,16 +467,16 @@ export function fuvestSource(
         ref.expectedQuestions,
         ed?.inlineMarkers,
       );
-      if (year === 2006) {
+      if (year === 2006 || year === 2027) {
         for (const question of questions) {
-          const issue = FUVEST_2006_LAYOUT_WARNINGS[question.number];
+          const issue = year === 2006 ? FUVEST_2006_LAYOUT_WARNINGS[question.number] : undefined;
           if (issue) (question.warnings ??= []).push(`ordem de leitura: ${issue}`);
           if (EMPHASIS_REFERENCE.test(question.statement))
             (question.warnings ??= []).push('destaque tipográfico necessário não preservado');
         }
       }
       if (
-        (archived || year === 2026) &&
+        (archived || year === 2026 || year === 2027) &&
         (questions.length !== ref.expectedQuestions ||
           key.size !== ref.expectedQuestions ||
           questions.some(({ number }) => !key.has(number)))

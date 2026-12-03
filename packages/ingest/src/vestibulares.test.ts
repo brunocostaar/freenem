@@ -129,6 +129,20 @@ describe('splitAlternatives', () => {
 });
 
 describe('FUVEST', () => {
+  it('confere as 80 questões e o gabarito retificado da versão V1 de 2027', async () => {
+    const [exam] = await fuvestSource({ year: 2027 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 80,
+      sourceUrl: expect.stringMatching(/fuvest2027-fase1-prova-V1\.pdf$/),
+      gabaritoUrl: expect.stringMatching(/fuvest2027-fase1-gabarito-retificado\.pdf$/),
+    });
+    const key = parseFuvestGabarito('PROVA V1   PROVA V2\n40 A    80 *    40 C    80 D', 'V1');
+    expect([...key]).toEqual([
+      [40, 'A'],
+      [80, 'ANULADA'],
+    ]);
+  });
+
   it('lê a faixa superior antes das duas colunas e separa marcadores legados em negrito', async () => {
     const [exam] = await fuvestSource({ year: 2005 }).listExams();
     expect(exam).toMatchObject({
