@@ -257,6 +257,63 @@ describe('FUVEST', () => {
     expect(second?.warnings).toContain('fórmula/símbolos: posição de índice não verificada');
   });
 
+  it('atribui a nota em caixa ao marcador aceito, não a um número solto na fórmula', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { left: 60, top: 55, text: '01 Enunciado', bold: true },
+          { left: 85, top: 75, text: '25' },
+          { left: 120, top: 102, text: 'Tabela', width: 40 },
+          ...col(60, 140, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco']),
+        ]),
+      ]),
+    );
+    const box = { x0: 115, x1: 190, y0: 98, y1: 122 };
+    const image = Buffer.from('tabela');
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(image);
+    try {
+      const [question] = extractFuvest(
+        'x.pdf',
+        new Map(),
+        pages,
+        true,
+        false,
+        100,
+        true,
+        new Map([[2, [box]]]),
+      );
+      expect(question?.images).toContain(image);
+      expect(question?.statement).not.toContain('Tabela');
+    } finally {
+      crop.mockRestore();
+    }
+  });
+
+  it('bloqueia uma questão com nota necessária removida da última alternativa', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { left: 60, top: 55, text: '01', bold: true },
+          ...col(60, 80, [
+            'Calcule o volume.',
+            '(A) 1,1',
+            '(B) 2,2',
+            '(C) 3,3',
+            '(D) 4,4',
+            '(E) 6,6',
+            'Note e adote:',
+            'Densidade: 0,79 g/mL.',
+            'Massa molar: 46 g/mol.',
+          ]),
+        ]),
+      ]),
+    );
+    const [question] = extractFuvest('x.pdf', new Map([[1, 'E']]), pages);
+    expect(question?.alternatives.at(-1)?.text).toBe('6,6');
+    expect(question?.warnings).toContain('ordem de leitura: nota do caderno requer conferência');
+  });
+
   it('bloqueia alternativas desproporcionais, rodapés e afirmações achatadas', () => {
     const question = {
       statement: 'Assinale: ( ) Primeira afirmação. ( ) Segunda afirmação.',
@@ -869,7 +926,8 @@ describe('UFRGS', () => {
       pdfXml([
         pageXml(1, [
           { top: 85, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true },
-          { top: 120, left: 71, text: '01. Enunciado anterior à redação.', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado anterior à redação.' },
           ...ucol(92, 145, alts5('P1')),
         ]),
         pageXml(2, [
@@ -879,7 +937,8 @@ describe('UFRGS', () => {
         pageXml(3, [{ top: 120, left: 71, text: 'Continuação da proposta' }]),
         pageXml(4, [
           { top: 85, left: 112, text: 'LITERATURA', bold: true },
-          { top: 120, left: 71, text: '02. Enunciado posterior à redação.', bold: true },
+          { top: 120, left: 71, width: 13, text: '02.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado posterior à redação.' },
           ...ucol(92, 145, alts5('L2')),
         ]),
       ]),

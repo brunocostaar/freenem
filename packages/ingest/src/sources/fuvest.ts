@@ -430,6 +430,7 @@ export function extractFuvest(
     return !readingInstructions;
   });
   const raws = assembleQuestions(content, body, spec);
+  const acceptedMarkers = new Map(raws.map((raw) => [raw.marker, raw.number]));
   const questionNotes = new Map<number, typeof sideNotes>();
   for (const note of sideNotes) {
     const page = content.find(({ number }) => number === note.page)!;
@@ -439,10 +440,10 @@ export function extractFuvest(
         flow.line.page === note.page &&
         (flow.col === col || flow.col === 2) &&
         flow.line.top <= note.box.y0 + 4 &&
-        spec.questionStart(flow) !== null,
+        acceptedMarkers.has(flow),
     );
     const owner =
-      (anchor && spec.questionStart(anchor)?.number) ??
+      (anchor && acceptedMarkers.get(anchor)) ??
       raws.find((raw) =>
         raw.lines.some(
           (flow) => flow.line.page === note.page && (flow.col === col || flow.col === 2),
