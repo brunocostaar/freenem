@@ -66,6 +66,15 @@ const EDITIONS = [
 ] as const;
 const EARLY_STAGES = [
   [
+    2023,
+    1,
+    'ssa1',
+    null,
+    null,
+    'CADERNO-DE-PROVAS-SSA1-2DIA.pdf',
+    'GABARITO-DEFINITIVO-SSA1-2-DIA.pdf',
+  ],
+  [
     2024,
     1,
     'ssa1',

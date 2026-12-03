@@ -35,6 +35,20 @@ describe('UPE SSA3', () => {
     }
   });
 
+  it('registra o segundo dia do SSA1 de 2023 e seu gabarito definitivo', async () => {
+    const exam = (await upeSource(2023).listExams()).find((item) => item.key === '1:2');
+    expect(exam).toMatchObject({
+      expectedQuestions: 45,
+      externalPrefix: 'upe-ssa1-2023-2',
+      sourceUrl: expect.stringContaining(
+        '/processo2023/arquivos/ssa1/CADERNO-DE-PROVAS-SSA1-2DIA.pdf',
+      ),
+      gabaritoUrl: expect.stringContaining(
+        '/processo2023/arquivos/ssa1/GABARITO-DEFINITIVO-SSA1-2-DIA.pdf',
+      ),
+    });
+  });
+
   it('distingue as duas etapas iniciais e valida as variantes do primeiro dia', async () => {
     const exams = await upeSource(2024).listExams();
     expect(
