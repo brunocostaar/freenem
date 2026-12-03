@@ -94,7 +94,10 @@ export function extractUfg(
   const body = pages.slice(1);
   const isQuestionPage = (page: PdfPage) =>
     page.lines.some(({ text }) => MARK.test(text) || LANGUAGE.test(text));
-  const content = body.slice(body.findIndex(isQuestionPage), body.findLastIndex(isQuestionPage) + 1);
+  const content = body.slice(
+    body.findIndex(isQuestionPage),
+    body.findLastIndex(isQuestionPage) + 1,
+  );
   const flow = flowLines(content, {
     topMargin: 35,
     bottomMargin: 33,
@@ -147,9 +150,10 @@ export function extractUfg(
           return hit ? { number: Number(hit[1]), rest: '' } : null;
         },
         preambleStart: ({ line }) => {
-          const match = /^Leia o Texto \d+ para responder às questões (\d{2}) e (\d{2})\.?$/i.exec(
-            line.text,
-          );
+          const match =
+            /^Leia o Texto \d+ para responder às questões (\d{2}) e (\d{2})\s*\.?$/i.exec(
+              line.text,
+            );
           if (!match) return null;
           const targets = match.slice(1).map(Number);
           return targets.every((n) => n >= first && n <= last) ? targets : null;
