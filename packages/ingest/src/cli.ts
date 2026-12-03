@@ -22,7 +22,7 @@ Comandos (via scripts do pacote):
   import:ufjf [--year 2026]                         Rascunhos do PISM (questões objetivas)
   import:ufpr [--years 2024,2025]                    Rascunhos da UFPR 1ª fase
   import:unesp [--year 2022]                        Rascunhos da UNESP 1ª fase
-  import:upe [--years 2023,2024,2025,2026,2027]     Rascunhos da UPE SSA3
+  import:upe [--years 2023,2024,2025,2026,2027]     Rascunhos do SSA da UPE
   import:uel [--years 2026,2027]                   Rascunhos da UEL (inglês e espanhol)
   import:ufsm [--year 2025]                       Rascunhos da UFSM (provas 1, 2 e 3)
   import:ufu [--year 2026]                        Rascunhos da UFU 2026-2 (tipo 1)

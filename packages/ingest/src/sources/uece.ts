@@ -19,6 +19,7 @@ const EDITIONS = [
     '2024/05/Comunicado-49.2024-Resultado-Definitivo-dos-Recursos-Prova-1a-Fase-do-Vestibular-2024.2.pdf',
   ],
   [2025, 1, '2024/11/20251f1gab1.pdf', '2024/12/comunicado1532024cevuece.pdf'],
+  [2025, 2, '2025/04/v20252f1.g1.pdf', '2025/05/comunicado95.2025cev.pdf'],
   [2026, 1, '2025/10/vtb20261f1g1.pdf', '2025/10/comunicado1902025cev.pdf'],
 ] as const;
 export const UECE_YEARS = [...new Set(EDITIONS.map(([year]) => year))];
@@ -73,12 +74,54 @@ export function parseUeceGabarito(
     FRANCESA: new Map<number, Answer>(),
     INGLESA: new Map<number, Answer>(),
   };
+  const annex = normalized
+    .split('\f')
+    .find(
+      (page) =>
+        page.includes(`VESTIBULAR ${edition} DA UECE`) &&
+        page.includes('GABARITOS OFICIAIS DEFINITIVOS') &&
+        /QUESTÃO\s+DISCIPLINA\s+GAB\.\s*1\s+GAB\.\s*2\s+GAB\.\s*3\s+GAB\.\s*4/.test(page),
+    );
+  if (annex) {
+    const disciplines = [
+      ...SUBJECTS.map(([, subject]) =>
+        subject === 'Português' ? 'LÍNGUA PORTUGUESA' : subject.toUpperCase(),
+      ),
+      ...LANGUAGES.map((language) => `LÍNGUA ${language}`),
+    ].join('|');
+    const row = new RegExp(
+      `\\b(\\d{1,2}) +(${disciplines}) +([A-DX]) +([A-DX]) +([A-DX]) +([A-DX])(?=\\s|$)`,
+      'g',
+    );
+    for (const match of annex.matchAll(row)) {
+      const number = Number(match[1]);
+      const discipline = match[2]!;
+      const answer = match[2 + booklet] as Answer | undefined;
+      const language = LANGUAGES.find((name) => discipline === `LÍNGUA ${name}`);
+      const subject = SUBJECTS.find(([end]) => number <= end)?.[1];
+      if (
+        !answer ||
+        number < 1 ||
+        number > LAST ||
+        (number <= COMMON
+          ? language ||
+            discipline !== (subject === 'Português' ? 'LÍNGUA PORTUGUESA' : subject?.toUpperCase())
+          : !language)
+      )
+        throw new Error('UECE: numeração ou disciplina incompatível no anexo');
+      for (const name of language ? [language] : LANGUAGES) {
+        const key = keys[name];
+        if (key.has(number)) throw new Error('UECE: resposta duplicada no anexo');
+        key.set(number, answer);
+      }
+    }
+  }
   const lines = normalized
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
   let currentLanguage: Language | undefined;
-  for (let i = 0; i < lines.length; i++) {
+  for (let i = 0; !annex && i < lines.length; i++) {
     const line = lines[i]!;
     const combined = KEY_HEADER.exec(line);
     const language = LANGUAGE_HEADER.exec(line);
