@@ -19,8 +19,10 @@ describe('UPE SSA3', () => {
       '/SSA3/GABARITO-DEFINITIVO-RETIFICADO-SSA3-1-DIA.pdf',
     );
     const exams2022 = await upeSource(2022).listExams();
-    expect(exams2022.map((exam) => exam.expectedQuestions)).toEqual([52]);
+    expect(exams2022.map((exam) => exam.expectedQuestions)).toEqual([52, 58]);
     expect(exams2022[0]?.sourceUrl).toContain('/ssa3/CADERNO-DE-PROVAS-SSA3-1DIA-29-10.pdf');
+    expect(exams2022[1]?.sourceUrl).toContain('/ssa3/CADERNO-DE-PROVAS-SSA3-2DIA-29-10.pdf');
+    expect(exams2022[1]?.gabaritoUrl).toContain('/ssa3/GABARITO-DEFINITIVO-SSA3-2-DIA.pdf');
   });
 
   it('usa o diretório oficial dos cadernos e gabaritos de 2026', async () => {
@@ -87,6 +89,61 @@ describe('UPE SSA3', () => {
     ].join('\n');
     expect(parseUpeKey(oldKey, 2024, 2).common.get(22)).toBe('annulled');
     expect(() => parseUpeKey(oldKey, 2023, 2)).toThrow(/incompatível/);
+  });
+
+  it('detecta marcadores partidos e bloqueia notação e alternativas não preservadas', () => {
+    const key = parseUpeKey(
+      [
+        '3ª FASE - 2022',
+        'GABARITO DEFINITIVO - 2º DIA',
+        ...Array.from({ length: 58 }, (_, i) => `${i + 1} A`),
+      ].join('\n'),
+      2022,
+      2,
+    );
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        ...Array.from({ length: 58 }, (_, i) =>
+          pageXml(i + 2, [
+            ...col(40, 24, ['SSA – 3ª FASE 2º DIA']),
+            ...(i === 21
+              ? [
+                  ...col(40, 36, ['FÍSICA']),
+                  ...col(40, 48, [
+                    'Nas questões com respostas numéricas, considere os dados abaixo.',
+                  ]),
+                ]
+              : []),
+            ...(i === 21
+              ? [
+                  ...col(40, 60, ['2'], 12, 6),
+                  ...col(46, 60, ['2. Calcule a velocidade nas condições indicadas.']),
+                ]
+              : col(40, 60, [`${i + 1}. Calcule a velocidade nas condições indicadas.`])),
+            ...col(
+              40,
+              72,
+              i === 22
+                ? ['a) A b) B c) C d) D e) E']
+                : ['a) (2) 1/2 c', 'b) 10', 'c) Segunda', 'd) Terceira', 'e) Quarta'],
+            ),
+          ]),
+        ),
+        pageXml(60, []),
+      ]),
+    );
+    const rows = extractUpe('unused.pdf', key, 2022, 2, pages);
+    expect(rows).toHaveLength(58);
+    expect(rows[21]?.statement).toBe('Calcule a velocidade nas condições indicadas.');
+    expect(rows[21]?.warnings).toContain(
+      'fórmula/símbolos: posição de índices ou expoentes não verificada',
+    );
+    expect(rows[21]?.warnings).toContain('ordem de leitura: constantes da seção não verificadas');
+    expect(rows[20]?.alternatives.at(-1)?.text).toBe('Quarta');
+    expect(rows[22]?.warnings).toContain(
+      'ordem de leitura: alternativas horizontais não separadas',
+    );
   });
 
   it('exclui a variante com duas respostas sem perder a outra língua ou a questão seguinte', () => {

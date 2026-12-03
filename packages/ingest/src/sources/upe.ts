@@ -20,8 +20,8 @@ const EDITIONS = [
     '/processo2022/arquivos/ssa3/',
     'CADERNO-DE-PROVAS-SSA3-1DIA-29-10.pdf',
     'GABARITO-DEFINITIVO-SSA3-1-DIA.pdf',
-    null,
-    null,
+    'CADERNO-DE-PROVAS-SSA3-2DIA-29-10.pdf',
+    'GABARITO-DEFINITIVO-SSA3-2-DIA.pdf',
   ],
   [
     2023,
@@ -225,6 +225,10 @@ const TEXT_MIXED_IN_CHOICE =
   /\b(?:Disponível em:|Acesso em:|Source:|Accessed on:|Fuente:|Acceso en:|Vol\s+\d+\..*\bEd\.|(?:Vamos|Conti\w+|Leia, então|Sobre esse aspecto).{0,70}\bTexto\s+\d+|Text(?:o)?\s+\d+\s*\(for question|RASCUNHO\b|Dados:\s*(?:Considere|valor da))/i;
 const FLATTENED_FORMULA =
   /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\b[a-z]\s*=.*\d(?: +\d){3,}\s*\.?$|\(\s*\)\s*=|\(\s*,\s*\d|\b(?:Adote|Considere(?:\s+e)?|de comprimento|abscissa|variável|imagem de)\s+(?:[.,?]|=\s*\d)/i;
+const ARCHIVE_NOTATION =
+  /\b\d+(?:,\d+)?\s*[x×]\s*10\s+\d+\b|\)\s+[−-]?\d+\/\d+|\b(?:m|cm)\/s\s+2\b|\b\p{L}\s*=\s*\d+(?:,\d+)?[^\n]*?\p{Ll}+\s+\d\s+\p{Ll}+|\b[A-Z][a-z]?\s+\d[+-](?=\s|\))|(?:^|\n\n)(?:[A-Z][a-z]?\d?\s+){6,}[A-Z][a-z]?\d?\s*(?=\n\n|$)|\b[Ee]tapa:\s+[^\n]*(?:\+|→)[^\n]*\b(?:[A-Z][a-z]?){2,}\b/u;
+const HORIZONTAL_CHOICES = /(?:^|\s)a\)\s*.+?\s+b\)\s*.+?\s+c\)\s*.+?\s+d\)\s*.+?\s+e\)\s*\S/i;
+const NUMERIC_INSTRUCTIONS = /^Nas questões com respostas numéricas\b/i;
 const DISPLACED_CONTEXT =
   /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
 const TABLE_REFERENCE =
@@ -258,30 +262,43 @@ export function extractUpe(
       (line.top > page.height - 75 && /^\d+$/.test(line.text) && line.left > page.width * 0.8),
   });
   const subjects = new Map<FlowLine, string>();
+  const requiresNumericInstructions = new Set<FlowLine>();
+  let hasNumericInstructions = false;
+  let inInstructions = false;
   let subject: string | undefined;
-  for (const entry of flow) {
-    const { text } = entry.line;
-    if (SECTION.test(text) || ENGLISH.test(text) || SPANISH.test(text)) {
-      subject = DISCIPLINES.get(text);
-    } else if (subject) {
-      subjects.set(entry, subject);
-    }
-  }
-  const body = flow.filter(({ line }) => !SECTION.test(line.text));
-  const first = body.findIndex(({ line }) => ENGLISH.test(line.text));
-  const second = body.findIndex(({ line }) => SPANISH.test(line.text));
-  if (day === 1 && (first < 0 || second <= first))
-    throw new Error('UPE: seções de idiomas não encontradas');
   const marker = ({ line }: FlowLine) => {
-    const match = NUMBER.exec(line.text);
+    const splitNumber = /^\d$/.test(line.headText ?? '') && /^(\d) (\d\s*\.)/.test(line.text);
+    const text = splitNumber ? line.text.replace(/^(\d) (\d)/, '$1$2') : line.text;
+    const match = NUMBER.exec(text);
     if (!match) return null;
-    const rest = line.text.slice(match[0].length);
+    const rest = text.slice(match[0].length);
     const repeated = NUMBER.exec(rest);
     const duplicate = repeated?.[1] === match[1];
     return line.left < widths.get(line.page)! / 2 || duplicate
       ? { number: Number(match[1]), rest: duplicate ? rest.slice(repeated![0].length) : rest }
       : null;
   };
+  const body = flow.filter((entry) => {
+    const { text } = entry.line;
+    const section = SECTION.test(text);
+    if (section || ENGLISH.test(text) || SPANISH.test(text)) {
+      subject = DISCIPLINES.get(text);
+      hasNumericInstructions = false;
+      inInstructions = false;
+    } else if (subject && (year < 2023 || stage < 3) && NUMERIC_INSTRUCTIONS.test(text)) {
+      hasNumericInstructions = true;
+      inInstructions = true;
+    } else if (marker(entry)) {
+      inInstructions = false;
+      if (hasNumericInstructions) requiresNumericInstructions.add(entry);
+    }
+    if (subject && !inInstructions) subjects.set(entry, subject);
+    return !section && !inInstructions;
+  });
+  const first = body.findIndex(({ line }) => ENGLISH.test(line.text));
+  const second = body.findIndex(({ line }) => SPANISH.test(line.text));
+  if (day === 1 && (first < 0 || second <= first))
+    throw new Error('UPE: seções de idiomas não encontradas');
   const after =
     day === 1
       ? body.findIndex((line, i) => i > second && marker(line)?.number === lastLanguage + 1)
@@ -401,6 +418,15 @@ export function extractUpe(
         externalId: language ? `${language}-${raw.number}` : undefined,
         warnings: [
           ...built.warnings,
+          ...(built.alternatives.length !== 5 &&
+          HORIZONTAL_CHOICES.test(raw.lines.map(({ line }) => line.text).join(' '))
+            ? ['ordem de leitura: alternativas horizontais não separadas']
+            : []),
+          ...(raw.marker &&
+          requiresNumericInstructions.has(raw.marker) &&
+          built.alternatives.some(({ text }) => /^\s*[-−+]?\d/.test(text))
+            ? ['ordem de leitura: constantes da seção não verificadas']
+            : []),
           ...(stage < 3 || year < 2023 ? layoutWarnings(built) : []),
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
@@ -415,8 +441,8 @@ export function extractUpe(
           ...(EMPHASIS_REFERENCE.test(built.statement)
             ? ['destaque tipográfico necessário não preservado']
             : []),
-          ...([built.statement, ...built.alternatives.map(({ text }) => text)].some((text) =>
-            FLATTENED_FORMULA.test(text),
+          ...([built.statement, ...built.alternatives.map(({ text }) => text)].some(
+            (text) => FLATTENED_FORMULA.test(text) || (year < 2023 && ARCHIVE_NOTATION.test(text)),
           )
             ? ['fórmula/símbolos: posição de índices ou expoentes não verificada']
             : []),
