@@ -8,12 +8,14 @@ import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.j
 import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
 import {
+  boxedNotes,
   extractFuvest,
   fuvestSource,
   fuvestSpec,
   parseFuvestGabarito,
   type Gabarito,
 } from './sources/fuvest.js';
+import { layoutWarnings } from './sources/section-warnings.js';
 import { extractUfrgs, parseUfrgsGabarito, ufrgsSource } from './sources/ufrgs.js';
 import {
   extractUnicamp,
@@ -215,6 +217,69 @@ describe('FUVEST', () => {
     const questions = extractFuvest('x.pdf', key, pages, true, false, 100);
     expect(questions).toHaveLength(100);
     expect(questions.at(-1)).toMatchObject({ number: 100, correctLetter: 'A' });
+  });
+
+  it('detecta retângulos de nota no SVG e remove o bloco de instruções da alternativa anterior', () => {
+    expect(
+      boxedNotes(
+        '<path style="fill:rgb(100%,100%,100%);stroke:rgb(0%,0%,0%);" d="M 80 145 L 10 145 L 10 120 L 80 120 Z M 80 145 " transform="matrix(1,0,0,-1,0,200)"/>',
+      ),
+    ).toEqual([{ x0: 10, x1: 80, y0: 55, y1: 80 }]);
+    const question = (n: number, top: number): T[] => [
+      { left: 60, top, text: `0${n} Enunciado`, bold: true },
+      ...col(60, top + 14, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco']),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question(1, 55),
+          { left: 60, top: 145, text: 'FÍSICA', bold: true },
+          {
+            left: 60,
+            top: 162,
+            text: 'OBSERVAÇÃO (para todas as questões de Física):',
+            width: 250,
+          },
+          { left: 60, top: 175, text: 'Use as constantes impressas.' },
+          ...question(2, 205).map((line) => ({
+            ...line,
+            text: line.text.replace('Enunciado', 'Enunciado com CO , 2 dentro do cilindro.'),
+          })),
+        ]),
+      ]),
+    );
+    const [first, second] = extractFuvest('x.pdf', new Map(), pages, true, false, 100, true);
+    expect(first?.alternatives[4]?.text).toBe('Cinco');
+    expect(second?.warnings).toContain(
+      'ordem de leitura: instruções da disciplina não preservadas',
+    );
+    expect(second?.warnings).toContain('fórmula/símbolos: posição de índice não verificada');
+  });
+
+  it('bloqueia alternativas desproporcionais, rodapés e afirmações achatadas', () => {
+    const question = {
+      statement: 'Assinale: ( ) Primeira afirmação. ( ) Segunda afirmação.',
+      alternatives: [
+        { letter: 'A' as const, text: 'Um' },
+        { letter: 'B' as const, text: 'Dois' },
+        { letter: 'C' as const, text: 'Três' },
+        { letter: 'D' as const, text: 'Quatro Página' },
+      ],
+      images: [],
+      warnings: [],
+    };
+    expect(layoutWarnings(question)).toHaveLength(2);
+    expect(
+      layoutWarnings({
+        ...question,
+        statement: '( ) Primeira.\n\n( ) Segunda.',
+        alternatives: [
+          ...question.alternatives.slice(0, 3),
+          { letter: 'D', text: 'Outro texto. '.repeat(15) },
+        ],
+      }),
+    ).toHaveLength(1);
   });
 
   it('decodifica só alternativas inteiras isoladas no caderno legado', () => {
@@ -784,6 +849,10 @@ describe('UFRGS', () => {
           { top: 120, left: 71, text: '01. Assinale a alternativa com o termo destacado.' },
           ...ucol(92, 145, alts5('P1')),
           { top: 790, left: 76, text: '– CV 2018 – LP' },
+        ]),
+        pageXml(2, [
+          { top: 92, left: 90, text: 'PROVA DE REDAÇÃO', bold: true },
+          { top: 120, left: 90, text: 'Proposta da redação' },
         ]),
       ]),
     );

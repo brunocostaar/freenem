@@ -2,6 +2,7 @@ import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
+import { layoutWarnings } from './section-warnings.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 import { unicampBookletSubject } from './unicamp-disciplines.js';
@@ -263,6 +264,7 @@ export function unicampSource(
           }
           if (year === 2027 && [28, 29].includes(question.number))
             (question.warnings ??= []).push('ordem de leitura: versos da canção concatenados');
+          if (year === 2027) (question.warnings ??= []).push(...layoutWarnings(question));
         }
       }
       if (

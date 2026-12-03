@@ -2,6 +2,7 @@ import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
+import { layoutWarnings } from './section-warnings.js';
 import { fetchPdf, fetchText, htmlToText } from './pdf.js';
 
 /**
@@ -266,6 +267,11 @@ export function extractUfrgs(
     const lang = subject === 'Inglês' ? 'ingles' : subject === 'Espanhol' ? 'espanhol' : undefined;
     if (isLang && opts.languages && (!lang || !opts.languages.includes(lang))) continue;
     const text = [built.statement, ...built.alternatives.map((choice) => choice.text)].join(' ');
+    const mergedImageCaptions =
+      built.images.length > 1 &&
+      /\([^()]+,\s*(?:c\.\s*)?\d{4}\)\s+[^.!?()]{1,100}\([^()]+,\s*(?:c\.\s*)?\d{4}\)/i.test(
+        built.statement,
+      );
     const lostEmphasis =
       opts.fourDayLayout &&
       (EMPHASIS_REFERENCE.test(text) ||
@@ -291,6 +297,8 @@ export function extractUfrgs(
       images: built.images,
       warnings: [
         ...built.warnings,
+        ...layoutWarnings(built),
+        ...(mergedImageCaptions ? ['ordem de leitura: legendas das imagens não preservadas'] : []),
         ...(g ? [] : ['sem gabarito']),
         ...(lostEmphasis ? ['destaque tipográfico necessário não preservado'] : []),
         ...(unverifiedNotation ? ['fórmula/símbolos: representação pode estar incompleta'] : []),

@@ -2,6 +2,7 @@ import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowLine } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
+import { layoutWarnings } from './section-warnings.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 const BASE = 'https://www.cev.uece.br/wp-content/uploads/';
@@ -190,8 +191,9 @@ export function extractUece(
     bottomMargin: 36,
     columnBands: false,
     splitBefore: ALT,
-    isJunk: (line) =>
+    isJunk: (line, page) =>
       /^(?:O N[ÚU]MERO DO GABARITO DESTE CADERNO|P[ÁA]GINA\s+\d+)/i.test(line.text) ||
+      (line.top > page.height * 0.9 && /^P[ÁA]GINA$/i.test(line.text)) ||
       /^R\s*A\s*S\s*C\s*U\s*N\s*H\s*O$/i.test(line.text) ||
       (line.top > 760 && /^\d+$/.test(line.text)),
   });
@@ -289,6 +291,7 @@ export function extractUece(
         subject,
         warnings: [
           ...built.warnings,
+          ...layoutWarnings(built),
           ...(EMPHASIS_REFERENCE.test(built.statement)
             ? ['destaque tipográfico necessário não preservado']
             : []),

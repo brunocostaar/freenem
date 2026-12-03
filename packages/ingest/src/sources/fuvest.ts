@@ -1,9 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
-import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion, EMPHASIS_REFERENCE, splitAlternatives } from '../pdf/question.js';
+import { readPdf, type Box, type PdfLine, type PdfPage } from '../pdf/layout.js';
+import {
+  buildQuestion,
+  EMPHASIS_REFERENCE,
+  renderCrops,
+  splitAlternatives,
+} from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
-import { sourceWarnings } from './section-warnings.js';
+import { layoutWarnings, SHARED_INSTRUCTIONS, sourceWarnings } from './section-warnings.js';
 
 /**
  * FUVEST — 1ª fase (prova de Conhecimentos Gerais, 90 questões de múltipla escolha A–E).
@@ -144,6 +150,46 @@ const LEGACY_TABLE =
   /\b(?:I|II|III)\.\s+[^\n]+\s+(?:IV|V|VI)\.\s|\b(?:apenas\s+[IVX]+\s+){2}apenas\s+[IVX]+\b/i;
 const LEGACY_SECTION =
   /^(?:PORTUGUÊS|MATEMÁTICA|HISTÓRIA|GEOGRAFIA|FÍSICA|QUÍMICA|INGLÊS|BIOLOGIA)$/;
+const LOCAL_NOTE = /^(?:Note e adote|Nota)\s*:/i;
+
+export function boxedNotes(svg: string): Box[] {
+  return [
+    ...svg.matchAll(
+      /<path style="([^"]+)" d="([^"]+)" transform="matrix\(1,0,0,-1,0,([^,)]+)\)"\s*\/>/g,
+    ),
+  ].flatMap(([, style, path, height]) => {
+    if (!style?.includes('fill:rgb(100%,100%,100%)') || !style.includes('stroke:rgb(0%,0%,0%)'))
+      return [];
+    const points = [...(path ?? '').matchAll(/[ML] ([\d.]+) ([\d.]+)/g)].map(([, x, y]) => [
+      Number(x),
+      Number(height) - Number(y),
+    ]);
+    const xs = [...new Set(points.map(([x]) => x!))].sort((a, b) => a - b);
+    const ys = [...new Set(points.map(([, y]) => y!))].sort((a, b) => a - b);
+    if (xs.length !== 2 || ys.length !== 2 || !path?.includes(' Z ')) return [];
+    const [x0, x1] = xs as [number, number];
+    const [y0, y1] = ys as [number, number];
+    return x1 - x0 >= 30 && y1 - y0 >= 10 ? [{ x0, x1, y0, y1 }] : [];
+  });
+}
+
+function readBoxedNotes(file: string, pages: PdfPage[]): Map<number, Box[]> {
+  return new Map(
+    pages.map(({ number }) => [
+      number,
+      boxedNotes(
+        execFileSync(
+          'pdftocairo',
+          ['-svg', '-f', String(number), '-l', String(number), file, '-'],
+          {
+            encoding: 'utf8',
+            maxBuffer: 24 * 1024 * 1024,
+          },
+        ),
+      ),
+    ]),
+  );
+}
 const FUVEST_2006_LAYOUT_WARNINGS: Partial<Record<number, string>> = {
   13: 'versos do poema concatenados',
   56: 'cabeçalho de disciplina misturado à alternativa',
@@ -196,9 +242,28 @@ export function extractFuvest(
   legacyIntegerChoices = false,
   expectedQuestions = 90,
   inlineMarkers = false,
+  notes = new Map<number, Box[]>(),
 ): ExtractedQuestion[] {
   const content = archived ? pages.slice(1) : pages;
   const archivedMarker = expectedQuestions >= 100 ? /^(?:\d{2}|100)$/ : /^\d{2}$/;
+  const sideNotes = content.flatMap((page) =>
+    (notes.get(page.number) ?? []).flatMap((box) => {
+      const lines = page.lines.filter(
+        (line) =>
+          line.left >= box.x0 - 2 &&
+          line.left + line.width <= box.x1 + 2 &&
+          line.top + line.height / 2 >= box.y0 &&
+          line.top + line.height / 2 <= box.y1,
+      );
+      return lines.length &&
+        !lines.some(
+          (line) => alternative.test(line.text) || (archivedMarker.test(line.text) && line.bold),
+        )
+        ? [{ page: page.number, box, lines }]
+        : [];
+    }),
+  );
+  const noteLines = new Set(sideNotes.flatMap(({ lines }) => lines));
   const whiteMarkers =
     archived &&
     content.some((page) =>
@@ -216,12 +281,12 @@ export function extractFuvest(
     columnBands: !archived,
     isJunk: (line, page) =>
       isJunk(line, page) ||
+      noteLines.has(line) ||
       (archived && line.size === 0) ||
       (inlineMarkers &&
-        ((line.top > page.height * 0.9 &&
-          Math.abs(line.left - page.width * 0.5) < 12 &&
-          /^\d{1,2}\s*V$/.test(line.text)) ||
-          (line.bold && LEGACY_SECTION.test(line.text)))),
+        line.top > page.height * 0.9 &&
+        Math.abs(line.left - page.width * 0.5) < 12 &&
+        /^\d{1,2}\s*V$/.test(line.text)),
     keepWhite: whiteMarkers
       ? (line) => line.bold && line.width <= 12 && archivedMarker.test(line.text)
       : undefined,
@@ -345,7 +410,46 @@ export function extractFuvest(
     }
     flows.forEach((flow, seq) => (flow.seq = seq));
   }
-  const raws = assembleQuestions(content, flows, spec);
+  let hasInstructions = false;
+  let readingInstructions = false;
+  const needsInstructions = new Set<number>();
+  const body = flows.filter((flow) => {
+    if (flow.line.bold && LEGACY_SECTION.test(flow.line.text) && archived) {
+      hasInstructions = false;
+      readingInstructions = false;
+      return false;
+    }
+    const marker = spec.questionStart(flow);
+    if (marker) {
+      readingInstructions = false;
+      if (hasInstructions) needsInstructions.add(marker.number);
+    } else if (SHARED_INSTRUCTIONS.test(flow.line.text)) {
+      readingInstructions = true;
+      hasInstructions = true;
+    }
+    return !readingInstructions;
+  });
+  const raws = assembleQuestions(content, body, spec);
+  const questionNotes = new Map<number, typeof sideNotes>();
+  for (const note of sideNotes) {
+    const page = content.find(({ number }) => number === note.page)!;
+    const col = (note.box.x0 + note.box.x1) / 2 >= page.width / 2 ? 1 : 0;
+    const anchor = body.findLast(
+      (flow) =>
+        flow.line.page === note.page &&
+        (flow.col === col || flow.col === 2) &&
+        flow.line.top <= note.box.y0 + 4 &&
+        spec.questionStart(flow) !== null,
+    );
+    const owner =
+      (anchor && spec.questionStart(anchor)?.number) ??
+      raws.find((raw) =>
+        raw.lines.some(
+          (flow) => flow.line.page === note.page && (flow.col === col || flow.col === 2),
+        ),
+      )?.number;
+    if (owner) questionNotes.set(owner, [...(questionNotes.get(owner) ?? []), note]);
+  }
   const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
@@ -375,7 +479,18 @@ export function extractFuvest(
       )
         ? new Set(choices.map(({ lines }) => lines[0]))
         : new Set<PdfLine>();
-    const lines = raw.lines.map((flow) =>
+    const unboxedNote = raw.lines.findIndex(({ line }) => LOCAL_NOTE.test(line.text));
+    const questionLines =
+      unboxedNote < 0
+        ? raw.lines
+        : raw.lines.filter((flow, i) => {
+            if (i < unboxedNote) return true;
+            const nextChoice = raw.lines.findIndex(
+              ({ line }, j) => j > unboxedNote && alternative.test(line.text),
+            );
+            return nextChoice >= 0 && i >= nextChoice;
+          });
+    const lines = questionLines.map((flow) =>
       integers.has(flow.line)
         ? {
             ...flow,
@@ -406,9 +521,20 @@ export function extractFuvest(
       alternatives: built.alternatives,
       correctLetter: g && g !== 'ANULADA' ? g : undefined,
       annulled: g === 'ANULADA',
-      images: built.images,
+      images: [...built.images, ...renderCrops(file, questionNotes.get(raw.number) ?? [])],
       warnings: [
         ...(inlineMarkers ? sourceWarnings(built) : built.warnings),
+        ...layoutWarnings(built),
+        ...(needsInstructions.has(raw.number)
+          ? ['ordem de leitura: instruções da disciplina não preservadas']
+          : []),
+        ...(unboxedNote >= 0 ? ['ordem de leitura: nota do caderno requer conferência'] : []),
+        ...(archived &&
+        [built.statement, ...built.alternatives.map(({ text }) => text)].some((text) =>
+          /\b[A-Z]{1,3}\s+,\s+\d{1,2}\s+\p{L}/u.test(text),
+        )
+          ? ['fórmula/símbolos: posição de índice não verificada']
+          : []),
         ...(inlineMarkers &&
         [built.statement, ...built.alternatives.map((option) => option.text)].some((text) =>
           LEGACY_TABLE.test(text),
@@ -458,14 +584,18 @@ export function fuvestSource(
       const key = parseFuvestGabarito(pdfToText(gab), version);
       const archived = year < 2023 && ed !== undefined;
       const official2012Booklet = pdfUrl === FUVEST_EDITIONS[2012]?.prova;
+      const pages = readPdf(file);
       const questions = extractFuvest(
         file,
         key,
-        undefined,
+        pages,
         archived,
         official2012Booklet,
         ref.expectedQuestions,
         ed?.inlineMarkers,
+        archived && ref.expectedQuestions === 100
+          ? readBoxedNotes(file, pages.slice(1))
+          : undefined,
       );
       if (year === 2006 || year === 2027) {
         for (const question of questions) {

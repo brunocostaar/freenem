@@ -171,6 +171,9 @@ export function extractUfg(
         expectedAlternatives: 5,
         figures: { images: raw.images, pages: figurePages },
       });
+      built.statement = built.statement
+        .replace(/(https?:\/\/[^\s]+-)\s+(?=[\w][^\s]*\/)/g, '$1')
+        .replace(/(Acesso em: [^\n]{0,35}\b\d{4}\s*\.(?: \[Adaptado\]\.)?) (?=\p{Lu})/gu, '$1\n\n');
       const answer = key.get(raw.number)!;
       const text = [built.statement, ...built.alternatives.map((choice) => choice.text)];
       const number = raw.number;

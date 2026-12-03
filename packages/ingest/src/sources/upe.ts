@@ -3,6 +3,7 @@ import { assembleQuestions, flowLines, type FlowLine } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
+import { layoutWarnings } from './section-warnings.js';
 
 const BASE = 'https://processodeingresso.upe.pe.gov.br';
 const EDITIONS = [
@@ -391,6 +392,7 @@ export function extractUpe(
         externalId: language ? `${language}-${raw.number}` : undefined,
         warnings: [
           ...built.warnings,
+          ...(stage < 3 || year < 2023 ? layoutWarnings(built) : []),
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
             : []),

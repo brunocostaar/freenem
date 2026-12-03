@@ -2,6 +2,7 @@ import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
+import { layoutWarnings, SHARED_INSTRUCTIONS } from './section-warnings.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 export const UFPR_YEARS = [2023, 2024, 2025, 2026, 2027];
@@ -136,16 +137,28 @@ export function extractUfpr(
         /^\d+\s*\/\s*\d+$/.test(line.text),
     });
     let subject: string | undefined;
+    let readingInstructions = false;
+    let hasInstructions = false;
+    const needsInstructions = new Set<number>();
     const subjects = new Map<number, string>();
     const body = flows.filter((flow) => {
       const heading = SUBJECTS.get(flow.line.text);
       if (heading) {
         subject = heading;
+        readingInstructions = false;
+        hasInstructions = false;
         return false;
       }
       const marker = spec.questionStart(flow);
-      if (marker && subject) subjects.set(marker.number, subject);
-      return true;
+      if (marker) {
+        readingInstructions = false;
+        if (subject) subjects.set(marker.number, subject);
+        if (hasInstructions) needsInstructions.add(marker.number);
+      } else if (subject && SHARED_INSTRUCTIONS.test(flow.line.text)) {
+        readingInstructions = true;
+        hasInstructions = true;
+      }
+      return !readingInstructions;
     });
     const answers = key.get(section)!;
     const passages = new Map(
@@ -208,6 +221,10 @@ export function extractUfpr(
         images: built.images,
         warnings: [
           ...built.warnings,
+          ...layoutWarnings(built),
+          ...(needsInstructions.has(raw.number)
+            ? ['ordem de leitura: instruções da disciplina não preservadas']
+            : []),
           ...(unverifiedGlyph ? ['fórmula/símbolos: glifos não verificados'] : []),
           ...(outsideReading ? ['obra de referência fora do caderno'] : []),
           ...(lostEmphasis ? ['destaque tipográfico necessário não preservado'] : []),
