@@ -12,6 +12,17 @@ const key2027 = [
 ].join('\n');
 
 describe('UPE SSA3', () => {
+  it('seleciona os cadernos verificados do arquivo de 2019 e de 2022', async () => {
+    const exams2019 = await upeSource(2019).listExams();
+    expect(exams2019.map((exam) => exam.expectedQuestions)).toEqual([52, 58]);
+    expect(exams2019[0]?.gabaritoUrl).toContain(
+      '/SSA3/GABARITO-DEFINITIVO-RETIFICADO-SSA3-1-DIA.pdf',
+    );
+    const exams2022 = await upeSource(2022).listExams();
+    expect(exams2022.map((exam) => exam.expectedQuestions)).toEqual([52]);
+    expect(exams2022[0]?.sourceUrl).toContain('/ssa3/CADERNO-DE-PROVAS-SSA3-1DIA-29-10.pdf');
+  });
+
   it('usa o diretório oficial dos cadernos e gabaritos de 2026', async () => {
     const exams = (await upeSource(2026).listExams()).filter((exam) =>
       exam.phase?.startsWith('SSA3'),

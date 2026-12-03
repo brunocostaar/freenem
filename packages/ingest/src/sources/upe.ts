@@ -7,6 +7,22 @@ import { fetchPdf, pdfToText } from './pdf.js';
 const BASE = 'https://processodeingresso.upe.pe.gov.br';
 const EDITIONS = [
   [
+    2019,
+    '/processo2019/arquivos/SSA3/',
+    'CADERNO-SSA3-1DIA.pdf',
+    'GABARITO-DEFINITIVO-RETIFICADO-SSA3-1-DIA.pdf',
+    'CADERNO_SSA_3_2_DIA.pdf',
+    'GABARITO-DEFINITIVO-SSA3-2DIA.pdf',
+  ],
+  [
+    2022,
+    '/processo2022/arquivos/ssa3/',
+    'CADERNO-DE-PROVAS-SSA3-1DIA-29-10.pdf',
+    'GABARITO-DEFINITIVO-SSA3-1-DIA.pdf',
+    null,
+    null,
+  ],
+  [
     2023,
     '/processo2023/arquivos/ssa3/',
     'CADERNO-DE-PROVAS-SSA3-1DIA.pdf',

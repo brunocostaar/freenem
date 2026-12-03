@@ -97,7 +97,7 @@ pnpm --filter @freenem/ingest run import:ufpr --archive        # 2023–2027, ga
 pnpm --filter @freenem/ingest run import:ufjf --archive        # PISM 2026, objetiva dos três módulos
 pnpm --filter @freenem/ingest run import:ufg --archive         # 2026–2027, tipo A, os dois turnos (Inglês e Espanhol)
 pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)
-pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1) e cadernos verificados do SSA1/SSA2 2024–2026
+pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2019, 2022 (dia 1), 2023–2027 (exceto 2025, dia 1) e cadernos SSA1/SSA2 2024–2026
 pnpm --filter @freenem/ingest run import:uel --archive         # Conhecimentos Gerais 2026–2027; inglês e espanhol
 pnpm --filter @freenem/ingest run import:ufsm --archive        # Vestibular 2025, provas 1, 2 e 3
 pnpm --filter @freenem/ingest run import:ufu --archive         # Vestibular 2026-2, caderno tipo 1 e francês
@@ -114,7 +114,7 @@ e `STORAGE_DIR=<.../apps/api/storage>`.
 - **Fontes** (`src/sources/`): FUVEST — `fuvest.br/wp-content/uploads/fuvest<ano>_primeira_fase_prova_V*.pdf` +
   `fuvest<ano>_gabarito_primeira_fase.pdf` (2023–2025); UFRGS — cadernos de prova em
   `ufrgs.br/coperse/wp-content/uploads/…` + gabarito (HTML, por matéria) em `vestibular.ufrgs.br/cv<ano>/gabaritos/`
-  (2024–2026); UNICAMP — `comvest.unicamp.br/vest<ano>/F1/f1<ano>Q_*.pdf` (caderno Q) + gabarito Q/Z em
+  (2024–2027); UNICAMP — `comvest.unicamp.br/vest<ano>/F1/f1<ano>Q_*.pdf` (caderno Q) + gabarito Q/Z em
   `comvest.unicamp.br/wp-content/uploads/…` (2024–2025). O "ano" é o do vestibular (FUVEST 2025 = prova de nov/2024).
 - **Parser** (`src/pdf/`): `pdftohtml -xml` devolve cada linha com posição, fonte e negrito (e as imagens
   embutidas). `flow.ts` descobre as colunas (a esquerda e a direita, com linhas de largura total e tabelas
