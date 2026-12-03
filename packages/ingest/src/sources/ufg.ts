@@ -146,6 +146,14 @@ export function extractUfg(
           const hit = MARK.exec(line.text);
           return hit ? { number: Number(hit[1]), rest: '' } : null;
         },
+        preambleStart: ({ line }) => {
+          const match = /^Leia o Texto \d+ para responder às questões (\d{2}) e (\d{2})\.?$/i.exec(
+            line.text,
+          );
+          if (!match) return null;
+          const targets = match.slice(1).map(Number);
+          return targets.every((n) => n >= first && n <= last) ? targets : null;
+        },
         accept: (n, prev) => n === (prev || first - 1) + 1 && n <= last,
       },
     );
