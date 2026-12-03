@@ -91,9 +91,10 @@ export function extractUfg(
     !/TIPO A\b/i.test(cover)
   )
     throw new Error('UFG: caderno incompatível');
-  const content = pages
-    .slice(1)
-    .filter((page) => page.lines.some(({ text }) => MARK.test(text) || LANGUAGE.test(text)));
+  const body = pages.slice(1);
+  const isQuestionPage = (page: PdfPage) =>
+    page.lines.some(({ text }) => MARK.test(text) || LANGUAGE.test(text));
+  const content = body.slice(body.findIndex(isQuestionPage), body.findLastIndex(isQuestionPage) + 1);
   const flow = flowLines(content, {
     topMargin: 35,
     bottomMargin: 33,
