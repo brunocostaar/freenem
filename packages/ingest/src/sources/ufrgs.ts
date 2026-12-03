@@ -212,6 +212,7 @@ export interface UfrgsExtractOpts {
   languageOnly?: boolean;
   tag: string;
   fourDayLayout?: boolean;
+  languages?: ('ingles' | 'espanhol')[];
 }
 
 export function extractUfrgs(
@@ -263,6 +264,7 @@ export function extractUfrgs(
       figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const lang = subject === 'Inglês' ? 'ingles' : subject === 'Espanhol' ? 'espanhol' : undefined;
+    if (isLang && opts.languages && (!lang || !opts.languages.includes(lang))) continue;
     const text = [built.statement, ...built.alternatives.map((choice) => choice.text)].join(' ');
     const lostEmphasis =
       opts.fourDayLayout &&
@@ -308,12 +310,19 @@ export function expectedFor(
   pages: PdfPage[],
   gabarito: UfrgsGabarito,
   languageOnly: boolean,
+  languages?: ('ingles' | 'espanhol')[],
 ): number {
   const LANGS = ['Inglês', 'Espanhol', 'Francês', 'Italiano', 'Alemão'];
   const seen = new Set(sectionStarts(pages).flatMap((s) => (s.subject ? [s.subject] : [])));
   let n = 0;
   for (const subject of seen) {
     if (languageOnly && !LANGS.includes(subject)) continue;
+    if (
+      languages &&
+      LANGS.includes(subject) &&
+      !languages.some((lang) => subject === (lang === 'ingles' ? 'Inglês' : 'Espanhol'))
+    )
+      continue;
     n += gabarito.get(subject)?.size ?? 0;
   }
   return n;
@@ -373,11 +382,14 @@ export function ufrgsSource(
           const sourceUrl = proofUrl(name);
           const file = await fetchPdf(sourceUrl, `ufrgs-${year}-${name.split('/').at(-1)}.pdf`);
           const pages = readPdf(file);
-          count += expectedFor(pages, gab, languageOnly);
+          count += expectedFor(pages, gab, languageOnly, langs);
           questions.push(
-            ...extractUfrgs(file, gab, { tag, languageOnly, fourDayLayout: true }, pages).map(
-              (question) => ({ ...question, sourceUrl }),
-            ),
+            ...extractUfrgs(
+              file,
+              gab,
+              { tag, languageOnly, fourDayLayout: true, languages: langs },
+              pages,
+            ).map((question) => ({ ...question, sourceUrl })),
           );
         }
         counts.set(tag, count);
