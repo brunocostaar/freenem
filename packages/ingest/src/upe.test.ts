@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { PNG } from 'pngjs';
+import { describe, expect, it, vi } from 'vitest';
 import { col, pageXml, pdfXml } from './pdf/fixtures.js';
 import { parsePdfXml } from './pdf/layout.js';
-import { extractUpe, parseUpeKey, upeSource } from './sources/upe.js';
+import * as pdfLayout from './pdf/layout.js';
+import { extractUpe, parseUpeKey, requiredFigureCrops, upeSource } from './sources/upe.js';
 
 const key2027 = [
   'GABARITO DEFINITIVO',
@@ -12,6 +14,14 @@ const key2027 = [
 ].join('\n');
 
 describe('UPE SSA3', () => {
+  it('conta as figuras referenciadas no enunciado, nos rótulos ou nas alternativas', () => {
+    expect(requiredFigureCrops('Abaixo são apresentadas cinco fórmulas estruturais.', [])).toBe(5);
+    expect(requiredFigureCrops('Observe as figuras abaixo:\n\nA B\n\nC D', [])).toBe(4);
+    expect(requiredFigureCrops('Compare as estruturas a seguir.', ['I e II', 'II e III'])).toBe(3);
+    expect(requiredFigureCrops('Avalie as afirmações abaixo.', ['I e II', 'II e III'])).toBe(0);
+    expect(requiredFigureCrops('Na figura a seguir, analise os pontos.', ['10', '20'])).toBe(0);
+  });
+
   it('seleciona os cadernos verificados do arquivo de 2019 e de 2022', async () => {
     const exams2019 = await upeSource(2019).listExams();
     expect(exams2019.map((exam) => exam.expectedQuestions)).toEqual([52, 58]);
@@ -110,7 +120,7 @@ describe('UPE SSA3', () => {
     expect(() => parseUpeKey(oldKey, 2023, 2)).toThrow(/incompatível/);
   });
 
-  it('detecta marcadores partidos e bloqueia notação e alternativas não preservadas', () => {
+  it('detecta marcadores partidos e bloqueia notação, figuras e alternativas não preservadas', () => {
     const key = parseUpeKey(
       [
         '3ª FASE - 2022',
@@ -124,50 +134,85 @@ describe('UPE SSA3', () => {
       pdfXml([
         pageXml(1, []),
         ...Array.from({ length: 58 }, (_, i) =>
-          pageXml(i + 2, [
-            ...col(40, 24, ['SSA – 3ª FASE 2º DIA']),
-            ...(i === 21
-              ? [
-                  ...col(40, 36, ['FÍSICA']),
-                  ...col(40, 48, [
-                    'Nas questões com respostas numéricas, considere os dados abaixo.',
-                  ]),
-                ]
-              : []),
-            ...(i === 21
-              ? [
-                  ...col(40, 60, ['2'], 12, 6),
-                  ...col(46, 60, ['2. Calcule a velocidade nas condições indicadas.']),
-                ]
-              : col(40, 60, [`${i + 1}. Calcule a velocidade nas condições indicadas.`])),
-            ...col(
-              40,
-              72,
-              i === 22
-                ? ['a) A b) B c) C d) D e) E']
-                : i === 17
-                  ? []
-                  : ['a) (2) 1/2 c', 'b) 10', 'c) Segunda', 'd) Terceira', 'e) Quarta'],
-            ),
-            ...(i === 17
-              ? col(40, 160, ['As estruturas são apresentadas abaixo:'], 12).concat(
-                  col(40, 190, ['OH HO Cl O O OH Cl']),
-                  col(40, 220, [
-                    'Compare os compostos.',
-                    'a) Uma',
-                    'b) Duas',
-                    'c) Três',
-                    'd) Quatro',
-                    'e) Cinco',
-                  ]),
-                )
-              : []),
-          ]),
+          pageXml(
+            i + 2,
+            [
+              ...col(40, 24, ['SSA – 3ª FASE 2º DIA']),
+              ...(i === 21
+                ? [
+                    ...col(40, 36, ['FÍSICA']),
+                    ...col(40, 48, [
+                      'Nas questões com respostas numéricas, considere os dados abaixo.',
+                    ]),
+                  ]
+                : []),
+              ...(i === 21
+                ? [
+                    ...col(40, 60, ['2'], 12, 6),
+                    ...col(46, 60, ['2. Calcule a velocidade nas condições indicadas.']),
+                  ]
+                : col(40, 60, [`${i + 1}. Calcule a velocidade nas condições indicadas.`])),
+              ...col(
+                40,
+                72,
+                i === 22
+                  ? ['a) A b) B c) C d) D e) E']
+                  : i === 17 || i === 18 || i === 19
+                    ? []
+                    : ['a) (2) 1/2 c', 'b) 10', 'c) Segunda', 'd) Terceira', 'e) Quarta'],
+              ),
+              ...(i === 17
+                ? col(40, 160, ['As estruturas são apresentadas abaixo:'], 12).concat(
+                    col(40, 190, ['OH HO Cl O O OH Cl']),
+                    col(40, 220, [
+                      'Compare os compostos.',
+                      'a) Uma',
+                      'b) Duas',
+                      'c) Três',
+                      'd) Quatro',
+                      'e) Cinco',
+                    ]),
+                  )
+                : []),
+              ...(i === 18 || i === 19
+                ? [
+                    ...col(40, 110, ['Abaixo são apresentadas duas fórmulas estruturais.']),
+                    ...col(40, 170, ['I II']),
+                    ...col(40, 300, [
+                      'Compare os compostos.',
+                      'a) Uma',
+                      'b) Duas',
+                      'c) Três',
+                      'd) Quatro',
+                      'e) Cinco',
+                    ]),
+                  ]
+                : []),
+            ],
+            i === 18
+              ? [[220, 40, 50, 45]]
+              : i === 19
+                ? [
+                    [220, 40, 50, 45],
+                    [220, 160, 50, 45],
+                  ]
+                : [],
+          ),
         ),
         pageXml(60, []),
       ]),
     );
-    const rows = extractUpe('unused.pdf', key, 2022, 2, pages);
+    const png = new PNG({ width: 40, height: 40 });
+    png.data.fill(255);
+    png.data.fill(0, 0, png.data.length / 2);
+    const crop = vi.spyOn(pdfLayout, 'cropPng').mockReturnValue(PNG.sync.write(png));
+    const rows = (() => {
+      try {
+        return extractUpe('unused.pdf', key, 2022, 2, pages);
+      } finally {
+        crop.mockRestore();
+      }
+    })();
     expect(rows).toHaveLength(58);
     expect(rows[21]?.statement).toBe('Calcule a velocidade nas condições indicadas.');
     expect(rows[21]?.warnings).toContain(
@@ -179,6 +224,10 @@ describe('UPE SSA3', () => {
       'ordem de leitura: alternativas horizontais não separadas',
     );
     expect(rows[17]?.warnings).toContain('estrutura química sem recorte confiável');
+    expect(rows[18]?.images).toHaveLength(1);
+    expect(rows[18]?.warnings).toContain('quantidade de figuras sem recortes verificados');
+    expect(rows[19]?.images).toHaveLength(2);
+    expect(rows[19]?.warnings).not.toContain('quantidade de figuras sem recortes verificados');
   });
 
   it('exclui a variante com duas respostas sem perder a outra língua ou a questão seguinte', () => {

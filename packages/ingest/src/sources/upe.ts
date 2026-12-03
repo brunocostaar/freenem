@@ -244,6 +244,52 @@ const ARCHIVE_NOTATION =
 const HORIZONTAL_CHOICES = /(?:^|\s)a\)\s*.+?\s+b\)\s*.+?\s+c\)\s*.+?\s+d\)\s*.+?\s+e\)\s*\S/i;
 const STRUCTURE_REFERENCE = /\bestruturas?\b[^.?!\n]{0,80}\b(?:abaixo|acima|ao lado|a seguir)\b/i;
 const DETACHED_STRUCTURE_LABELS = /^(?:(?:[A-Z][a-z]?\d?){1,3}\s+){3,}(?:[A-Z][a-z]?\d?){1,3}$/;
+const FIGURE_NOUN =
+  'estruturas|fórmulas estruturais|figuras|imagens|diagramas|gráficos|esquemas|mapas';
+const FIGURE_DIRECTION = 'abaixo|acima|ao lado|a seguir|seguintes?';
+const FIGURE_REFERENCE = new RegExp(
+  `\\b(?:${FIGURE_NOUN})\\b[^.?!\\n]{0,80}\\b(?:${FIGURE_DIRECTION})\\b|\\b(?:${FIGURE_DIRECTION})\\b[^.?!\\n]{0,80}\\b(?:${FIGURE_NOUN})\\b`,
+  'i',
+);
+const FIGURE_NUMBERS = ['dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+const FIGURE_COUNT = new RegExp(
+  `\\b(\\d+|duas|${FIGURE_NUMBERS.join('|')})\\s+(?:${FIGURE_NOUN})\\b`,
+  'gi',
+);
+const FIGURE_LABEL = /^(?:[IVX]+|[A-H]|[1-9]\d?)$/;
+
+export function requiredFigureCrops(statement: string, choices: string[]): number {
+  const references = statement
+    .split(/(?<=[.?!])\s+|\n+/)
+    .filter((text) => FIGURE_REFERENCE.test(text));
+  if (!references.length) return 0;
+  const explicit = references
+    .flatMap((text) => [...text.matchAll(FIGURE_COUNT)])
+    .map(([, token]) => {
+      const word = token!.toLowerCase();
+      return Number(word) || (word === 'duas' ? 2 : FIGURE_NUMBERS.indexOf(word) + 2);
+    });
+  const labels = (text: string) => text.trim().split(/\s*(?:[,;]|\be\b)\s*|\s+/);
+  const groups: Set<string>[] = [];
+  let run = new Set<string>();
+  for (const paragraph of statement.split('\n\n')) {
+    const group = labels(paragraph);
+    if (group.every((label) => FIGURE_LABEL.test(label))) {
+      for (const label of group) run.add(label);
+    } else if (run.size) {
+      groups.push(run);
+      run = new Set();
+    }
+  }
+  groups.push(run);
+  const choiceGroups = choices.map(labels);
+  const choiceLabels = choiceGroups.every((group) =>
+    group.every((label) => FIGURE_LABEL.test(label)),
+  )
+    ? new Set(choiceGroups.flat()).size
+    : 0;
+  return Math.max(0, ...explicit, ...groups.map((group) => group.size), choiceLabels);
+}
 const NUMERIC_INSTRUCTIONS = /^Nas questões com respostas numéricas\b/i;
 const DISPLACED_CONTEXT =
   /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
@@ -409,6 +455,10 @@ export function extractUpe(
         softHyphen: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       });
+      const expectedCrops = requiredFigureCrops(
+        built.statement,
+        built.alternatives.map(({ text }) => text),
+      );
       const references = [...built.statement.matchAll(/\b(?:Textos?|Texts?)\s+(\d+)\b/gi)].map(
         (m) => m[1],
       );
@@ -446,6 +496,9 @@ export function extractUpe(
           ...(stage < 3 || year < 2023 ? layoutWarnings(built) : []),
           ...(TABLE_REFERENCE.test(built.statement) && !built.images?.length
             ? ['quadro/tabela: estrutura não preservada']
+            : []),
+          ...(expectedCrops > 1 && expectedCrops !== built.images.length
+            ? ['quantidade de figuras sem recortes verificados']
             : []),
           ...(!built.images.length &&
           STRUCTURE_REFERENCE.test(built.statement) &&
