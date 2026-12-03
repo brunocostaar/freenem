@@ -129,6 +129,40 @@ describe('splitAlternatives', () => {
 });
 
 describe('FUVEST', () => {
+  it('lê a faixa superior antes das duas colunas e separa marcadores legados em negrito', async () => {
+    const [exam] = await fuvestSource({ year: 2005 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 100,
+      gabaritoUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2005_1fase_gab_1.pdf',
+    });
+    const question = (left: number, top: number, text: string): T[] => [
+      { left, top, text, bold: true, width: 125 },
+      ...col(left, top + 12, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco'], 12, 80),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question(390, 60, '01 Enunciado superior'),
+          ...question(65, 225, '02 Enunciado da esquerda'),
+          ...question(313, 225, '03 Enunciado da direita'),
+        ]),
+        pageXml(3, [
+          ...question(65, 90, '04 Enunciado seguinte'),
+          ...question(313, 90, '05 Enunciado final'),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', new Map(), pages, true, false, 100, true);
+    expect(questions.map((q) => [q.number, q.statement, q.alternatives.at(-1)?.text])).toEqual([
+      [1, 'Enunciado superior', 'Cinco'],
+      [2, 'Enunciado da esquerda', 'Cinco'],
+      [3, 'Enunciado da direita', 'Cinco'],
+      [4, 'Enunciado seguinte', 'Cinco'],
+      [5, 'Enunciado final', 'Cinco'],
+    ]);
+  });
+
   it('usa o caderno oficial de 100 questões em 2006 sem alterar as edições de 90', async () => {
     const [exam] = await fuvestSource({ year: 2006 }).listExams();
     expect(exam).toMatchObject({

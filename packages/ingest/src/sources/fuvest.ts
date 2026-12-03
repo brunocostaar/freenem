@@ -3,6 +3,7 @@ import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '.
 import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion, EMPHASIS_REFERENCE, splitAlternatives } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
+import { sourceWarnings } from './section-warnings.js';
 
 /**
  * FUVEST — 1ª fase (prova de Conhecimentos Gerais, 90 questões de múltipla escolha A–E).
@@ -11,7 +12,13 @@ import { fetchPdf, pdfToText } from './pdf.js';
  * PDF de gabarito com todas as versões. Tudo entra como rascunho com a fonte citada.
  */
 const BASE = 'https://www.fuvest.br/wp-content/uploads';
-type Edition = { prova: string; gabarito: string; version: string; expectedQuestions?: number };
+type Edition = {
+  prova: string;
+  gabarito: string;
+  version: string;
+  expectedQuestions?: number;
+  inlineMarkers?: boolean;
+};
 
 const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
   prova: `${BASE}/${prova}.pdf`,
@@ -20,6 +27,11 @@ const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
 });
 
 export const FUVEST_EDITIONS: Record<number, Edition> = {
+  2005: {
+    ...archivedEdition('fuvest_2005_prova_primeira_fase', 'fuvest_2005_1fase_gab_1'),
+    expectedQuestions: 100,
+    inlineMarkers: true,
+  },
   2006: {
     ...archivedEdition('fuvest_2006_1fase_prova_V', 'fuvest_2006_1fase_prova_gab'),
     expectedQuestions: 100,
@@ -124,6 +136,10 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
     (/^(?:PAG\s+\d+\s*\/\s*\d+(?:\s+[A-Z0-9]+)?|Caderno Reserva)$/i.test(l.text) ||
       (Math.abs(l.left - page.width / 2) < 10 && l.width <= 5 && /^[A-Z]$/i.test(l.text))));
 const alternative = /^\(?([A-E])\)\s*/i;
+const LEGACY_TABLE =
+  /\b(?:I|II|III)\.\s+[^\n]+\s+(?:IV|V|VI)\.\s|\b(?:apenas\s+[IVX]+\s+){2}apenas\s+[IVX]+\b/i;
+const LEGACY_SECTION =
+  /^(?:PORTUGUÊS|MATEMÁTICA|HISTÓRIA|GEOGRAFIA|FÍSICA|QUÍMICA|INGLÊS|BIOLOGIA)$/;
 const FUVEST_2006_LAYOUT_WARNINGS: Partial<Record<number, string>> = {
   13: 'versos do poema concatenados',
   56: 'cabeçalho de disciplina misturado à alternativa',
@@ -175,6 +191,7 @@ export function extractFuvest(
   archived = false,
   legacyIntegerChoices = false,
   expectedQuestions = 90,
+  inlineMarkers = false,
 ): ExtractedQuestion[] {
   const content = archived ? pages.slice(1) : pages;
   const archivedMarker = expectedQuestions >= 100 ? /^(?:\d{2}|100)$/ : /^\d{2}$/;
@@ -193,7 +210,14 @@ export function extractFuvest(
     topMargin: 30,
     bottomMargin: 20,
     columnBands: !archived,
-    isJunk: (line, page) => isJunk(line, page) || (archived && line.size === 0),
+    isJunk: (line, page) =>
+      isJunk(line, page) ||
+      (archived && line.size === 0) ||
+      (inlineMarkers &&
+        ((line.top > page.height * 0.9 &&
+          Math.abs(line.left - page.width * 0.5) < 12 &&
+          /^\d{1,2}\s*V$/.test(line.text)) ||
+          (line.bold && LEGACY_SECTION.test(line.text)))),
     keepWhite: whiteMarkers
       ? (line) => line.bold && line.width <= 12 && archivedMarker.test(line.text)
       : undefined,
@@ -206,6 +230,12 @@ export function extractFuvest(
         questionStart({ line }) {
           if (whiteMarkers && line.color.toLowerCase() !== '#ffffff') return null;
           const head = line.headText ?? line.text;
+          if (inlineMarkers && (line.headBold ?? line.bold)) {
+            const marker = /^(\d{2}|100)(?:\s|$)/.exec(head);
+            if (marker) {
+              return { number: Number(marker[1]), rest: line.text.slice(marker[1]!.length).trim() };
+            }
+          }
           return archivedMarker.test(head)
             ? { number: Number(head), rest: line.text.slice(head.length).trim() }
             : null;
@@ -225,6 +255,35 @@ export function extractFuvest(
         .map(spec.questionStart)
         .filter((marker) => marker);
       if (!rightMarkers.length) continue;
+      if (inlineMarkers) {
+        const leftRows = rows.slice(0, right);
+        const leftMarkers = leftRows.flatMap((flow) => {
+          const marker = spec.questionStart(flow);
+          return marker ? [marker.number] : [];
+        });
+        const firstRight = rightMarkers[0]!.number;
+        const verticalSplit = rows.findIndex(
+          (flow, i) =>
+            i >= right && spec.questionStart(flow)?.number === firstRight + leftMarkers.length + 1,
+        );
+        if (
+          leftMarkers.length &&
+          leftMarkers.every((number, i) => number === firstRight + i + 1) &&
+          rightMarkers[1]?.number === firstRight + leftMarkers.length + 1 &&
+          verticalSplit > right
+        ) {
+          const firstLeft = leftRows.findIndex((flow) => spec.questionStart(flow) !== null);
+          flows.splice(
+            start,
+            rows.length,
+            ...leftRows.slice(0, firstLeft),
+            ...rows.slice(right, verticalSplit),
+            ...leftRows.slice(firstLeft),
+            ...rows.slice(verticalSplit),
+          );
+          continue;
+        }
+      }
       const first = rightMarkers[0]!.number;
       const last = rightMarkers.at(-1)!.number;
       if (rightMarkers.some((marker, i) => marker!.number !== first + i)) continue;
@@ -345,7 +404,13 @@ export function extractFuvest(
       annulled: g === 'ANULADA',
       images: built.images,
       warnings: [
-        ...built.warnings,
+        ...(inlineMarkers ? sourceWarnings(built) : built.warnings),
+        ...(inlineMarkers &&
+        [built.statement, ...built.alternatives.map((option) => option.text)].some((text) =>
+          LEGACY_TABLE.test(text),
+        )
+          ? ['quadro/tabela: estrutura não preservada']
+          : []),
         ...(mixedColumns ? ['ordem de leitura: trecho anterior ao enunciado'] : []),
         ...(g ? [] : ['sem gabarito']),
       ],
@@ -396,6 +461,7 @@ export function fuvestSource(
         archived,
         official2012Booklet,
         ref.expectedQuestions,
+        ed?.inlineMarkers,
       );
       if (year === 2006) {
         for (const question of questions) {
