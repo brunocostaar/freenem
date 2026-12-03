@@ -16,6 +16,14 @@ const EDITIONS = [
     'GABARITO-DEFINITIVO-SSA3-2DIA.pdf',
   ],
   [
+    2021,
+    '/processo2021/arquivos/ssa3/',
+    null,
+    null,
+    'CADERNO-DE-PROVAS-3FASE-2DIA.pdf',
+    'GABARITO-DEFINITIVO-SSA3-2DIA.pdf',
+  ],
+  [
     2022,
     '/processo2022/arquivos/ssa3/',
     'CADERNO-DE-PROVAS-SSA3-1DIA-29-10.pdf',
@@ -158,11 +166,17 @@ const DISCIPLINES = new Map([
 
 export function parseUpeKey(text: string, year: number, day: Day, stage: Stage = 3): Key {
   const phase = new RegExp(`${stage}ª\\s*FASE`, 'i');
+  const undatedArchiveKey =
+    year === 2021 &&
+    stage === 3 &&
+    day === 2 &&
+    /^\s*GABARITO DEFINITIVO SSA 3\s*-\s*2º DIA[ \t]*$/im.test(text);
   if (
-    !/GABARITO\s+DEFINITIVO/i.test(text) ||
-    !phase.test(text) ||
-    !new RegExp(`(?:^|[\\s-])${day}[º°]\\s*DIA`, 'im').test(text) ||
-    (year < 2027 && !new RegExp(`${phase.source}\\s*-\\s*${year}\\b`, 'i').test(text))
+    !undatedArchiveKey &&
+    (!/GABARITO\s+DEFINITIVO/i.test(text) ||
+      !phase.test(text) ||
+      !new RegExp(`(?:^|[\\s-])${day}[º°]\\s*DIA`, 'im').test(text) ||
+      (year < 2027 && !new RegExp(`${phase.source}\\s*-\\s*${year}\\b`, 'i').test(text)))
   )
     throw new Error(`UPE: gabarito incompatível com ${year}, dia ${day}`);
 

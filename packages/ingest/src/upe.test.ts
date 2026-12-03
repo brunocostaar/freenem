@@ -37,6 +37,25 @@ describe('UPE SSA3', () => {
     }
   });
 
+  it('registra o segundo dia de 2021 e valida seu gabarito oficial sem ano no cabeçalho', async () => {
+    const exams = await upeSource(2021).listExams();
+    expect(exams).toHaveLength(1);
+    expect(exams[0]).toMatchObject({
+      key: '3:2',
+      expectedQuestions: 58,
+      sourceUrl: expect.stringContaining(
+        '/processo2021/arquivos/ssa3/CADERNO-DE-PROVAS-3FASE-2DIA.pdf',
+      ),
+    });
+    const key = [
+      'GABARITO DEFINITIVO SSA 3 - 2º DIA',
+      ...Array.from({ length: 58 }, (_, i) => `${i + 1} A`),
+    ].join('\n');
+    expect(parseUpeKey(key, 2021, 2).common.size).toBe(58);
+    expect(() => parseUpeKey(key, 2022, 2)).toThrow(/incompatível/);
+    expect(() => parseUpeKey(key, 2021, 1)).toThrow(/incompatível/);
+  });
+
   it('registra o segundo dia do SSA1 de 2023 e seu gabarito definitivo', async () => {
     const exam = (await upeSource(2023).listExams()).find((item) => item.key === '1:2');
     expect(exam).toMatchObject({
