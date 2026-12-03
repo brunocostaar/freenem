@@ -261,6 +261,8 @@ export function unicampSource(
               `figura sem recorte confiável: ${figureWarning}`,
             ];
           }
+          if (year === 2027 && question.number === 28)
+            (question.warnings ??= []).push('ordem de leitura: versos da canção concatenados');
         }
       }
       if (

@@ -183,7 +183,9 @@ export function extractUfpr(
       });
       const answer = answers.get(raw.number);
       const text = [built.statement, ...built.alternatives.map((a) => a.text)].join('\n');
-      const unverifiedGlyph = /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text);
+      const unverifiedGlyph =
+        /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text) ||
+        (format === currentFormat && /\b(?:CO|O) [₂2]\b/u.test(text));
       const subject = subjects.get(raw.number);
       const normalizedStatement = built.statement.replace(/\s+/g, ' ');
       const outsideReading =
