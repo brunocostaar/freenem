@@ -51,10 +51,10 @@ export async function qualityReport(opts: QualityOptions = {}): Promise<void> {
   const examInst = new Map(
     (
       await db
-        .select({ id: schema.exams.id, slug: schema.institutions.slug })
+        .select({ id: schema.exams.id, slug: schema.institutions.slug, year: schema.exams.year })
         .from(schema.exams)
         .innerJoin(schema.institutions, eq(schema.institutions.id, schema.exams.institutionId))
-    ).map((e) => [e.id, e.slug]),
+    ).map((e) => [e.id, e]),
   );
   const alts = await db
     .select({
@@ -75,11 +75,12 @@ export async function qualityReport(opts: QualityOptions = {}): Promise<void> {
 
   const flagged: { q: (typeof qs)[number]; issues: Issue[] }[] = [];
   for (const q of qs) {
+    const exam = q.examId ? examInst.get(q.examId) : undefined;
     const issues = checkQuality(
       { statement: q.statement, imageUrls: q.imageUrls, alternatives: byQ.get(q.id) ?? [] },
       {
         imageMissing,
-        expectedAlternatives: expectedAlternativesOf(q.examId ? examInst.get(q.examId) : undefined),
+        expectedAlternatives: expectedAlternativesOf(exam?.slug, exam?.year),
       },
     );
     if (issues.length) flagged.push({ q, issues });

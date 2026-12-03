@@ -3,7 +3,7 @@ import { col, pageXml, pdfXml } from './pdf/fixtures.js';
 import { parsePdfXml } from './pdf/layout.js';
 import { extractUerj, parseUerjGabarito } from './sources/uerj.js';
 import { extractUfmg, parseUfmgGabarito } from './sources/ufmg.js';
-import { extractUfpr, parseUfprGabarito } from './sources/ufpr.js';
+import { extractUfpr, parseUfprGabarito, ufprSource } from './sources/ufpr.js';
 import { extractUnesp, parseUnespGabarito } from './sources/unesp.js';
 
 describe('UERJ', () => {
@@ -233,6 +233,29 @@ describe('UFMG', () => {
 });
 
 describe('UFPR', () => {
+  it('uses the 2027 official booklet and its four-choice format', async () => {
+    const [exam] = await ufprSource(2027).listExams();
+    expect(exam).toMatchObject({
+      sourceUrl: 'https://servicos.nc.ufpr.br/documentos/ps2027/provas/definitivo/geral.pdf',
+      expectedQuestions: 87,
+      expectedAlternatives: 4,
+    });
+    const make = (first: number, count: number) =>
+      Array.from({ length: count }, (_, i) => {
+        const n = first + i;
+        return n === 80
+          ? '*80 - Enunciado'
+          : `${String(n).padStart(2, '0')} - Enunciado\n►D) Resposta`;
+      }).join('\n');
+    const text = `${make(1, 73)}\nINGLÊS\n${make(74, 7)}\nESPANHOL\n${make(74, 7)}\n* Questão anulada`;
+    const format = { lastCommon: 73, last: 80, alternatives: 4 };
+    const keys = parseUfprGabarito(text, format);
+    expect(keys.get('common')?.get(73)).toBe('D');
+    expect(keys.get('ingles')?.get(74)).toBe('D');
+    expect(keys.get('espanhol')?.get(80)).toBe('ANULADA');
+    expect(() => parseUfprGabarito(text.replace('►D)', '►E)'), format)).toThrow(/inválida/);
+  });
+
   it('separa idiomas e distingue anulação de resposta alterada', () => {
     const make = (from: number, through: number) =>
       Array.from({ length: through - from + 1 }, (_, i) => {

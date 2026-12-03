@@ -179,6 +179,7 @@ export async function classifyWithLlm(opts: {
       importWarnings: q.importWarnings,
       revision: sql<string>`${sql.identifier('questions')}.xmin::text`,
       institution: schema.institutions.slug,
+      year: schema.exams.year,
     })
     .from(q)
     .innerJoin(schema.exams, eq(schema.exams.id, q.examId))

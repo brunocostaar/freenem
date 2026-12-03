@@ -82,6 +82,15 @@ describe('decideReview', () => {
     expect(decideReview(ok({ institution: 'unicamp' }, 4)).publish).toBe(true);
     expect(decideReview(ok({}, 4)).reasons).toContain('alternatives_count');
   });
+  it('respeita o número de alternativas da edição da UFPR', () => {
+    expect(decideReview(ok({ institution: 'ufpr', year: 2027 }, 4)).publish).toBe(true);
+    expect(decideReview(ok({ institution: 'ufpr', year: 2026 }, 4)).reasons).toContain(
+      'alternatives_count',
+    );
+    expect(decideReview(ok({ institution: 'ufpr', year: 2027 }, 5)).reasons).toContain(
+      'alternatives_count',
+    );
+  });
   it('sem matéria fica em draft', () => {
     expect(decideReview(ok({ subjectId: null }))).toEqual({
       publish: false,
