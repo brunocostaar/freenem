@@ -223,8 +223,9 @@ export function extractUfrgs(
   pages: PdfPage[] = readPdf(file),
 ): ExtractedQuestion[] {
   const sections = sectionStarts(pages);
-  const essay = sections.find((section) => section.subject === null);
-  const objectivePages = essay ? pages.filter((page) => page.number < essay.page) : pages;
+  const subjectOf = (page: number): string | null | undefined =>
+    sections.findLast((section) => section.page <= page)?.subject;
+  const objectivePages = pages.filter((page) => subjectOf(page.number) !== null);
   const flows = flowLines(objectivePages, {
     topMargin: 25,
     bottomMargin: 30,
@@ -249,8 +250,6 @@ export function extractUfrgs(
       : ufrgsSpec,
   );
   const figurePages = new Map(pages.map((page) => [page.number, page]));
-  const subjectOf = (page: number): string | null | undefined =>
-    [...sections].reverse().find((s) => s.page <= page)?.subject;
   const LANGS = ['Inglês', 'Espanhol', 'Francês', 'Italiano', 'Alemão'];
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {

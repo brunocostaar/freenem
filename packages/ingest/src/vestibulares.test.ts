@@ -864,6 +864,35 @@ describe('UFRGS', () => {
     });
   });
 
+  it('retoma as questões objetivas depois das páginas de redação', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true },
+          { top: 120, left: 71, text: '01. Enunciado anterior à redação.', bold: true },
+          ...ucol(92, 145, alts5('P1')),
+        ]),
+        pageXml(2, [
+          { top: 85, left: 112, text: 'REDAÇÃO', bold: true },
+          { top: 120, left: 71, text: 'Proposta da redação' },
+        ]),
+        pageXml(3, [{ top: 120, left: 71, text: 'Continuação da proposta' }]),
+        pageXml(4, [
+          { top: 85, left: 112, text: 'LITERATURA', bold: true },
+          { top: 120, left: 71, text: '02. Enunciado posterior à redação.', bold: true },
+          ...ucol(92, 145, alts5('L2')),
+        ]),
+      ]),
+    );
+    const questions = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(questions.map(({ number, subject }) => [number, subject])).toEqual([
+      [1, 'Português'],
+      [2, 'Literatura'],
+    ]);
+    expect(questions[0]?.alternatives[4]?.text).toBe('P1 alternativa E');
+    expect(questions[1]?.alternatives[4]?.text).toBe('L2 alternativa E');
+  });
+
   it('bloqueia notação desordenada nas provas de exatas do caderno de quatro dias', () => {
     const p = parsePdfXml(
       pdfXml([
