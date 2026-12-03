@@ -505,6 +505,12 @@ export const institutionsSeed = [
     websiteUrl: 'https://vestibular.unesp.br',
   },
   {
+    slug: 'ufjf',
+    name: 'UFJF',
+    fullName: 'Universidade Federal de Juiz de Fora',
+    websiteUrl: 'https://www2.ufjf.br/copese/',
+  },
+  {
     slug: 'uece',
     name: 'UECE',
     fullName: 'Universidade Estadual do Ceará (CEV/UECE)',
