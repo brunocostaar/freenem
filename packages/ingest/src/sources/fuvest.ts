@@ -7,6 +7,7 @@ import {
   EMPHASIS_REFERENCE,
   renderCrops,
   splitAlternatives,
+  stemMarkdown,
 } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 import { layoutWarnings, SHARED_INSTRUCTIONS, sourceWarnings } from './section-warnings.js';
@@ -151,6 +152,7 @@ const LEGACY_TABLE =
 const LEGACY_SECTION =
   /^(?:PORTUGUÊS|MATEMÁTICA|HISTÓRIA|GEOGRAFIA|FÍSICA|QUÍMICA|INGLÊS|BIOLOGIA)$/;
 const LOCAL_NOTE = /^(?:Note e adote|Nota)\s*:/i;
+const TEXT_CONSTANT = /^[\p{L}][\p{L}\s]+:\s*\d+(?:[,.]\d+)?\s*[a-z]+(?:\/[a-z]+)?[.;]?$/iu;
 
 export function boxedNotes(svg: string): Box[] {
   return [
@@ -481,16 +483,32 @@ export function extractFuvest(
         ? new Set(choices.map(({ lines }) => lines[0]))
         : new Set<PdfLine>();
     const unboxedNote = raw.lines.findIndex(({ line }) => LOCAL_NOTE.test(line.text));
+    const nextChoice = raw.lines.findIndex(
+      ({ line }, i) => i > unboxedNote && alternative.test(line.text),
+    );
     const questionLines =
       unboxedNote < 0
         ? raw.lines
-        : raw.lines.filter((flow, i) => {
-            if (i < unboxedNote) return true;
-            const nextChoice = raw.lines.findIndex(
-              ({ line }, j) => j > unboxedNote && alternative.test(line.text),
-            );
-            return nextChoice >= 0 && i >= nextChoice;
-          });
+        : raw.lines.filter((_, i) => i < unboxedNote || (nextChoice >= 0 && i >= nextChoice));
+    const note =
+      unboxedNote < 0 ? [] : raw.lines.slice(unboxedNote, nextChoice < 0 ? undefined : nextChoice);
+    const noteHeading = note[0];
+    const textNote =
+      noteHeading &&
+      note.length > 1 &&
+      /^(?:Note e adote|Nota)\s*:\s*$/i.test(noteHeading.line.text) &&
+      note
+        .slice(1)
+        .every(
+          ({ col, line }) =>
+            col === noteHeading.col &&
+            line.page === noteHeading.line.page &&
+            line.size === noteHeading.line.size &&
+            Math.abs(line.left - noteHeading.line.left) <= 2 &&
+            TEXT_CONSTANT.test(line.text),
+        )
+        ? note.map(({ line }) => stemMarkdown([line], new Set())).join('\n\n')
+        : '';
     const lines = questionLines.map((flow) =>
       integers.has(flow.line)
         ? {
@@ -518,7 +536,7 @@ export function extractFuvest(
     const g = gabarito.get(raw.number);
     out.push({
       number: raw.number,
-      statement: built.statement,
+      statement: [built.statement, textNote].filter(Boolean).join('\n\n'),
       alternatives: built.alternatives,
       correctLetter: g && g !== 'ANULADA' ? g : undefined,
       annulled: g === 'ANULADA',
@@ -529,7 +547,9 @@ export function extractFuvest(
         ...(needsInstructions.has(raw.number)
           ? ['ordem de leitura: instruções da disciplina não preservadas']
           : []),
-        ...(unboxedNote >= 0 ? ['ordem de leitura: nota do caderno requer conferência'] : []),
+        ...(unboxedNote >= 0 && !textNote
+          ? ['ordem de leitura: nota do caderno requer conferência']
+          : []),
         ...(archived &&
         [built.statement, ...built.alternatives.map(({ text }) => text)].some((text) =>
           /\b[A-Z]{1,3}\s+,\s+\d{1,2}\s+\p{L}/u.test(text),

@@ -290,7 +290,7 @@ describe('FUVEST', () => {
     }
   });
 
-  it('bloqueia uma questão com nota necessária removida da última alternativa', () => {
+  it.each([false, true])('separa uma nota da última alternativa (verificável: %s)', (verified) => {
     const pages = parsePdfXml(
       pdfXml([
         pageXml(1, [
@@ -306,12 +306,22 @@ describe('FUVEST', () => {
             'Densidade: 0,79 g/mL.',
             'Massa molar: 46 g/mol.',
           ]),
+          ...(verified ? [] : col(60, 236, ['Energia: 2 x 10 5 J.'])),
         ]),
       ]),
     );
     const [question] = extractFuvest('x.pdf', new Map([[1, 'E']]), pages);
     expect(question?.alternatives.at(-1)?.text).toBe('6,6');
-    expect(question?.warnings).toContain('ordem de leitura: nota do caderno requer conferência');
+    if (verified) {
+      expect(question?.statement).toBe(
+        'Calcule o volume.\n\nNote e adote:\n\nDensidade: 0,79 g/mL.\n\nMassa molar: 46 g/mol.',
+      );
+      expect(question?.warnings).not.toContain(
+        'ordem de leitura: nota do caderno requer conferência',
+      );
+    } else {
+      expect(question?.warnings).toContain('ordem de leitura: nota do caderno requer conferência');
+    }
   });
 
   it('bloqueia alternativas desproporcionais, rodapés e afirmações achatadas', () => {
