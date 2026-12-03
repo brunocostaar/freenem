@@ -214,7 +214,7 @@ const NUMBERED_CONTEXT =
 const TEXT_MIXED_IN_CHOICE =
   /\b(?:Disponível em:|Acesso em:|Source:|Accessed on:|Fuente:|Acceso en:|Vol\s+\d+\..*\bEd\.|(?:Vamos|Conti\w+|Leia, então|Sobre esse aspecto).{0,70}\bTexto\s+\d+|Text(?:o)?\s+\d+\s*\(for question|RASCUNHO\b|Dados:\s*(?:Considere|valor da))/i;
 const FLATTENED_FORMULA =
-  /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\(\s*\)\s*=|\(\s*,\s*\d|\b(?:Adote|Considere(?:\s+e)?|de comprimento|abscissa|variável|imagem de)\s+(?:[.,?]|=\s*\d)/i;
+  /\b\d+\s*[x×]\s*10\s*[−-]\s*\d|\b[a-z]\s+[2-9]\s*[/)]|\b[a-z]\s*=.*\d(?: +\d){3,}\s*\.?$|\(\s*\)\s*=|\(\s*,\s*\d|\b(?:Adote|Considere(?:\s+e)?|de comprimento|abscissa|variável|imagem de)\s+(?:[.,?]|=\s*\d)/i;
 const DISPLACED_CONTEXT =
   /(?:refere-se às questões|com base nesses dados, responda aos itens)\s+(\d+(?:\s*(?:,|e)\s*\d+)+)\b/i;
 const TABLE_REFERENCE =

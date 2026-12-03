@@ -114,7 +114,12 @@ describe('UPE SSA3', () => {
         ...question(30).slice(1),
         ...question(31),
       ],
-      lines(32, 40),
+      [
+        ...lines(32, 39),
+        ...question(40).map((line, i) =>
+          i === 1 ? 'a) i = 0,18 A e U = 1,8 V; i = 0 A e U = 0 V 2 2 3 3' : line,
+        ),
+      ],
       [
         '41. A energia é E = (− 13,6 Z 2 /n 2 ) eV.',
         ...question(41).slice(1),
@@ -172,6 +177,9 @@ describe('UPE SSA3', () => {
         'As áreas dos desertos estão em milhares de quilômetros quadrados.',
       );
     expect(rows.find((row) => row.number === 41)?.warnings).toContain(
+      'fórmula/símbolos: posição de índices ou expoentes não verificada',
+    );
+    expect(rows.find((row) => row.number === 40)?.warnings).toContain(
       'fórmula/símbolos: posição de índices ou expoentes não verificada',
     );
     expect(rows.find((row) => row.number === 42)?.warnings).toContain(
