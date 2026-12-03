@@ -159,6 +159,7 @@ export const ufrgsSpec: FlowSpec = {
   },
 };
 
+const ESSAY_BANNER = /^(?:PROVA DE )?REDA[ÇC][ÃA]O$/;
 const BANNER =
   /^(L[ÍI]NGUA PORTUGUESA|LITERATURA(?: (?:EM|DE) L[ÍI]NGUA PORTUGUESA)?|HIST[ÓO]RIA|GEOGRAFIA|MATEM[ÁA]TICA|INGL[ÊE]S|ESPANHOL|FRANC[ÊE]S|ITALIANO|ALEM[ÃA]O|F[ÍI]SICA|QU[ÍI]MICA|BIOLOGIA|REDA[ÇC][ÃA]O)$/;
 
@@ -190,7 +191,7 @@ const BANNER_SUBJECT: [RegExp, string | null][] = [
   [/^F[ÍI]SICA/, 'Física'],
   [/^QU[ÍI]MICA/, 'Química'],
   [/^BIOLOGIA/, 'Biologia'],
-  [/^REDA[ÇC][ÃA]O/, null],
+  [ESSAY_BANNER, null],
 ];
 
 /** Banners de seção (negrito, topo da página): página em que cada matéria começa. */
@@ -198,7 +199,7 @@ export function sectionStarts(pages: PdfPage[]): { page: number; subject: string
   const out: { page: number; subject: string | null }[] = [];
   for (const p of pages) {
     for (const l of p.lines) {
-      if (!l.bold || l.top > 160 || !BANNER.test(l.text)) continue;
+      if (!l.bold || l.top > 160 || !(BANNER.test(l.text) || ESSAY_BANNER.test(l.text))) continue;
       const hit = BANNER_SUBJECT.find(([re]) => re.test(l.text));
       if (hit) out.push({ page: p.number, subject: hit[1] });
     }
@@ -219,9 +220,17 @@ export function extractUfrgs(
   opts: UfrgsExtractOpts,
   pages: PdfPage[] = readPdf(file),
 ): ExtractedQuestion[] {
-  const flows = flowLines(pages, { topMargin: 25, bottomMargin: 30, isJunk, detectTables: true });
+  const sections = sectionStarts(pages);
+  const essay = sections.find((section) => section.subject === null);
+  const objectivePages = essay ? pages.filter((page) => page.number < essay.page) : pages;
+  const flows = flowLines(objectivePages, {
+    topMargin: 25,
+    bottomMargin: 30,
+    isJunk,
+    detectTables: true,
+  });
   const raws = assembleQuestions(
-    pages,
+    objectivePages,
     flows,
     opts.fourDayLayout
       ? {
@@ -238,7 +247,6 @@ export function extractUfrgs(
       : ufrgsSpec,
   );
   const figurePages = new Map(pages.map((page) => [page.number, page]));
-  const sections = sectionStarts(pages);
   const subjectOf = (page: number): string | null | undefined =>
     [...sections].reverse().find((s) => s.page <= page)?.subject;
   const LANGS = ['Inglês', 'Espanhol', 'Francês', 'Italiano', 'Alemão'];
