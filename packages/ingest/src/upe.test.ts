@@ -13,13 +13,39 @@ const key2027 = [
 
 describe('UPE SSA3', () => {
   it('usa o diretório oficial dos cadernos e gabaritos de 2026', async () => {
-    const exams = await upeSource(2026).listExams();
+    const exams = (await upeSource(2026).listExams()).filter((exam) =>
+      exam.phase?.startsWith('SSA3'),
+    );
     expect(exams).toHaveLength(2);
     for (const exam of exams) {
       for (const url of [exam.sourceUrl, exam.gabaritoUrl]) {
         expect(new URL(url!).pathname).toMatch(/^\/arquivos\/ssa3_2026\/[^/]+\.pdf$/);
       }
     }
+  });
+
+  it('distingue as duas etapas iniciais e valida as variantes do primeiro dia', async () => {
+    const exams = await upeSource(2024).listExams();
+    expect(
+      exams.filter((exam) => exam.phase?.startsWith('SSA1')).map((exam) => exam.expectedQuestions),
+    ).toEqual([49, 45]);
+    expect(
+      exams.filter((exam) => exam.phase?.startsWith('SSA2')).map((exam) => exam.expectedQuestions),
+    ).toEqual([51, 45]);
+    const stage1Key = [
+      '1ª FASE - 2024',
+      'GABARITO DEFINITIVO-1ºDIA',
+      ...Array.from({ length: 19 }, (_, i) => `${i + 1}   A   ${i + 24}   B`),
+      ...Array.from({ length: 4 }, (_, i) => `${i + 20}   C   D`),
+      '43 A   44 B   45 E',
+    ].join('\n');
+    const answers = parseUpeKey(stage1Key, 2024, 1, 1);
+    expect([answers.common.get(19), answers.ingles.get(20), answers.espanhol.get(20)]).toEqual([
+      'A',
+      'C',
+      'D',
+    ]);
+    expect(() => parseUpeKey(stage1Key, 2024, 1, 2)).toThrow(/incompatível/);
   });
 
   it('valida as duas variantes de língua e preserva a natureza das respostas não singulares', () => {

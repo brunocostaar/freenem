@@ -96,7 +96,7 @@ pnpm --filter @freenem/ingest run import:ufmg --archive        # Seriado UFMG, e
 pnpm --filter @freenem/ingest run import:ufpr --archive        # 2023–2027, gabarito definitivo (2027: A–D)
 pnpm --filter @freenem/ingest run import:ufjf --archive        # PISM 2026, objetiva dos três módulos
 pnpm --filter @freenem/ingest run import:unesp --archive       # VUNESP, caderno de Biológicas (A–E)
-pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1); sem itens com mais de uma resposta aceita
+pnpm --filter @freenem/ingest run import:upe --archive         # SSA3 2023–2027 (exceto 2025, dia 1) e cadernos verificados do SSA1/SSA2 2024–2026
 pnpm --filter @freenem/ingest run import:uel --archive         # Conhecimentos Gerais 2026–2027; inglês e espanhol
 pnpm --filter @freenem/ingest run import:ufsm --archive        # Vestibular 2025, provas 1, 2 e 3
 pnpm --filter @freenem/ingest run import:ufu --archive         # Vestibular 2026-2, caderno tipo 1 e francês

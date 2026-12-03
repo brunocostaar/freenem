@@ -47,16 +47,71 @@ const EDITIONS = [
     '20261110_-_Gabarito_Definitivo_-_SSA-3_2027_Dia_2.pdf',
   ],
 ] as const;
+const EARLY_STAGES = [
+  [
+    2024,
+    1,
+    'ssa1',
+    'SSA1-1DIA-CADERNO-DE-PROVAS.pdf',
+    'GABARITO-DEFINITIVO-SSA1-1DIA-27-12.pdf',
+    'SSA1-2DIA-CADERNO-DE-PROVAS.pdf',
+    'GABARITO-DEFINITIVO-SSA1-2DIA-27-12.pdf',
+  ],
+  [
+    2024,
+    2,
+    'ssa2',
+    'SSA2-1DIA-CADERNO-DE-PROVAS.pdf',
+    'GABARITO-DEFINITIVO-SSA2-1DIA-27-12.pdf',
+    'SSA2-2DIA-CADERNO-DE-PROVAS.pdf',
+    'GABARITO-DEFINITIVO-SSA2-2DIA-27-12.pdf',
+  ],
+  [
+    2025,
+    1,
+    'ssa1_2025',
+    null,
+    null,
+    'CADERNO_DE_PROVAS_-_SSA_1_2_DIA_20241215.pdf',
+    'GABARITO_DEFINITIVO-SSA1-2_DIA_20250103.pdf',
+  ],
+  [
+    2025,
+    2,
+    'ssa2_2025',
+    'CADERNO_DE_PROVAS_-_SSA_2_1_DIA_20241208.pdf',
+    'GABARITO_DEFINITIVO-_SSA2-1_DIA_20250103.pdf',
+    null,
+    null,
+  ],
+  [
+    2026,
+    1,
+    'ssa1_2026',
+    null,
+    null,
+    '202512141523_-_CADERNO_DE_PROVAS_-_SSA_1_-_2_DIA.pdf',
+    '202601051303_-_GABARITO_DEFINITIVO-SSA1_2_DIA-2026.pdf',
+  ],
+] as const;
 export const UPE_YEARS = EDITIONS.map(([year]) => year);
 type Day = 1 | 2;
+type Stage = 1 | 2 | 3;
 type Language = 'ingles' | 'espanhol';
 type Answer = Letter | 'annulled' | 'multiple';
 type Key = Record<'common' | Language, Map<number, Answer>>;
-const layout = (year: number, day: Day) => ({
-  last: day === 1 ? (year < 2025 ? 42 : 45) : year < 2025 ? 58 : 50,
-  firstLanguage: year < 2025 ? 25 : 18,
-  lastLanguage: year < 2025 ? 34 : 23,
-});
+const layout = (year: number, day: Day, stage: Stage) =>
+  stage < 3
+    ? {
+        last: 45,
+        firstLanguage: stage === 1 ? 20 : 18,
+        lastLanguage: 23,
+      }
+    : {
+        last: day === 1 ? (year < 2025 ? 42 : 45) : year < 2025 ? 58 : 50,
+        firstLanguage: year < 2025 ? 25 : 18,
+        lastLanguage: year < 2025 ? 34 : 23,
+      };
 const ALT = /^([a-e])\)(?:\s|$)/i;
 const NUMBER = /^(\d{1,2})\s*\.{1,2}(?!\d)\s*/;
 const ANSWER = '(?:[A-E] +ANULAD[AO]|ANULAD[AO]|NULA|[A-E]{1,5})';
@@ -75,16 +130,18 @@ const DISCIPLINES = new Map([
   ['SOCIOLOGIA', 'Sociologia'],
 ]);
 
-export function parseUpeKey(text: string, year: number, day: Day): Key {
+export function parseUpeKey(text: string, year: number, day: Day, stage: Stage = 3): Key {
+  const phase = new RegExp(`${stage}ª\\s*FASE`, 'i');
   if (
     !/GABARITO\s+DEFINITIVO/i.test(text) ||
-    !/3ª\s+FASE/i.test(text) ||
-    !new RegExp(`\\b${day}[º°]\\s+DIA`, 'i').test(text) ||
-    (year < 2027 && !new RegExp(`3ª\\s+FASE\\s*-\\s*${year}\\b`, 'i').test(text))
+    !phase.test(text) ||
+    !new RegExp(`(?:^|[\\s-])${day}[º°]\\s*DIA`, 'im').test(text) ||
+    (year < 2027 && !new RegExp(`${phase.source}\\s*-\\s*${year}\\b`, 'i').test(text))
   )
     throw new Error(`UPE: gabarito incompatível com ${year}, dia ${day}`);
 
-  const { last, firstLanguage, lastLanguage } = layout(year, day);
+  const { last, firstLanguage, lastLanguage } = layout(year, day, stage);
+  const sideBySideLanguages = year >= 2025 || stage < 3;
   const key: Key = { common: new Map(), ingles: new Map(), espanhol: new Map() };
   const pair = new RegExp(`(?<!\\S)(\\d{1,2}) +(${ANSWER})(?!\\S)`, 'g');
   const languagePair = new RegExp(`^\\s*(\\d{1,2}) +(${ANSWER}) +(${ANSWER})(?!\\S)`);
@@ -99,8 +156,8 @@ export function parseUpeKey(text: string, year: number, day: Day): Key {
   };
   let spanish = false;
   for (const line of text.split('\n')) {
-    if (year < 2025 && day === 1 && /^\s*ESPANHOL\b/.test(line)) spanish = true;
-    const languageColumns = year >= 2025 && day === 1 ? languagePair.exec(line) : null;
+    if (!sideBySideLanguages && day === 1 && /^\s*ESPANHOL\b/.test(line)) spanish = true;
+    const languageColumns = sideBySideLanguages && day === 1 ? languagePair.exec(line) : null;
     if (
       languageColumns &&
       Number(languageColumns[1]) >= firstLanguage &&
@@ -113,7 +170,7 @@ export function parseUpeKey(text: string, year: number, day: Day): Key {
     for (const match of line.matchAll(pair)) {
       const number = Number(match[1]);
       if (day === 1 && number >= firstLanguage && number <= lastLanguage) {
-        if (year < 2025) put(spanish ? 'espanhol' : 'ingles', number, match[2]!);
+        if (!sideBySideLanguages) put(spanish ? 'espanhol' : 'ingles', number, match[2]!);
       } else put('common', number, match[2]!);
     }
   }
@@ -132,7 +189,7 @@ export function parseUpeKey(text: string, year: number, day: Day): Key {
 
 const SPANISH = /^(?:ESPANHOL|Questões de \d+ a \d+ \(Opção Espanhol\))$/i;
 const ENGLISH =
-  /^(?:(?:INGLÊS|Questões de \d+ a \d+ \(Opção Inglês\))$|As questões de 18 a 23 avaliam o conhecimento de língua estrangeira)/i;
+  /^(?:(?:INGLÊS|Questões de \d+ a \d+ \(Opção Inglês\))$|As questões de (?:18|20) a 23 avaliam o conhecimento de língua estrangeira)/i;
 const CONTEXT =
   /^(?:(?:Leia |Considere )?(?:o[s]? )?(?:Textos?|Dados|Información|Observe a[s]? (?:figuras?|imagens?)|Utilize as informações a seguir|O enunciado a seguir refere-se às).{0,95}?(?:quest(?:ões|ion(?:es|s))|itens))\s*(?:de\s+)?(\d+(?:\s*(?:,|e|y|and|a|até)\s*\d+)*)\b/i;
 const NUMBERED_TEXT = /^(?:Textos?|Texts?|Texto-base|Texto verbal)\s+(\d+)\s*[:.–-]?\s*$/i;
@@ -153,15 +210,16 @@ export function extractUpe(
   year: number,
   day: Day,
   pages: PdfPage[] = readPdf(file),
+  stage: Stage = 3,
 ): ExtractedQuestion[] {
-  const { last, firstLanguage, lastLanguage } = layout(year, day);
-  const headers = pages[1]?.lines.map((line) => line.text).join(' ') ?? '';
-  if (
-    !/SSA\s*[–-]\s*3ª FASE/i.test(headers) ||
-    !new RegExp(`\\b${day}[º°]\\s+DIA`, 'i').test(headers)
-  )
+  const { last, firstLanguage, lastLanguage } = layout(year, day, stage);
+  const headers = (stage === 3 ? pages.slice(1, 2) : pages.slice(1, 5))
+    .flatMap((page) => page.lines.map((line) => line.text))
+    .join(' ');
+  const header = new RegExp(`SSA(?: UPE)?\\s*[–-]\\s*${stage}ª FASE`, 'i');
+  if (!header.test(headers) || !new RegExp(`\\b${day}[º°]\\s+DIA`, 'i').test(headers))
     throw new Error(`UPE: caderno incompatível com o dia ${day}`);
-  const content = pages.slice(day === 1 ? 4 : 1, -1);
+  const content = pages.slice(stage === 3 ? (day === 1 ? 4 : 1) : 2, -1);
   const widths = new Map(content.map((page) => [page.number, page.width]));
   const flow = flowLines(content, {
     singleColumn: true,
@@ -169,7 +227,7 @@ export function extractUpe(
     bottomMargin: 33,
     splitBefore: ALT,
     isJunk: (line, page) =>
-      (line.top < 50 && /^(?:SSA(?:\s*[–-]?\s*3ª FASE)?|3ª FASE\b)/i.test(line.text)) ||
+      (line.top < 50 && (header.test(line.text) || /^(?:SSA|[123]ª FASE\b)/i.test(line.text))) ||
       /^[12][º°]\s+DIA$|^Questões de \d+ a \d+$|^R\s*A\s*S\s*C\s*U\s*N\s*H\s*O$/i.test(line.text) ||
       (line.top > page.height - 75 && /^\d+$/.test(line.text) && line.left > page.width * 0.8),
   });
@@ -351,31 +409,50 @@ export function upeSource(year: number): Source {
       const edition = EDITIONS.find(([y]) => y === year);
       if (!edition) return [];
       const [, root, proof1, key1, proof2, key2] = edition;
-      return ([1, 2] as const).flatMap((day) => {
-        const proof = day === 1 ? proof1 : proof2;
-        const key = day === 1 ? key1 : key2;
-        if (!proof || !key) return [];
-        const { last, firstLanguage, lastLanguage } = layout(year, day);
-        return {
-          institution: 'upe',
-          year,
-          label: `UPE SSA3 ${year} · ${day}º dia`,
-          key: String(day),
-          phase: `SSA3 · ${day}º dia`,
-          externalPrefix: `upe-ssa3-${year}-${day}`,
-          sourceUrl: BASE + root + proof,
-          gabaritoUrl: BASE + root + key,
-          expectedQuestions: last + (day === 1 ? lastLanguage - firstLanguage + 1 : 0),
-        };
-      });
+      const exams = (
+        stage: Stage,
+        path: string,
+        proofs: readonly (string | null)[],
+        keys: readonly (string | null)[],
+      ) =>
+        ([1, 2] as const).flatMap((day) => {
+          const proof = proofs[day - 1];
+          const key = keys[day - 1];
+          if (!proof || !key) return [];
+          const { last, firstLanguage, lastLanguage } = layout(year, day, stage);
+          return {
+            institution: 'upe',
+            year,
+            label: `UPE SSA${stage} ${year} · ${day}º dia`,
+            key: `${stage}:${day}`,
+            phase: `SSA${stage} · ${day}º dia`,
+            externalPrefix: `upe-ssa${stage}-${year}-${day}`,
+            sourceUrl: BASE + path + proof,
+            gabaritoUrl: BASE + path + key,
+            expectedQuestions: last + (day === 1 ? lastLanguage - firstLanguage + 1 : 0),
+          };
+        });
+      return [
+        ...exams(3, root, [proof1, proof2], [key1, key2]),
+        ...EARLY_STAGES.filter(([y]) => y === year).flatMap(([, stage, folder, p1, k1, p2, k2]) =>
+          exams(stage, `/processo${year}/arquivos/${folder}/`, [p1, p2], [k1, k2]),
+        ),
+      ];
     },
     async extract(exam) {
       const [proof, key] = await Promise.all([
         fetchPdf(exam.sourceUrl!, `${exam.externalPrefix}-prova.pdf`),
         fetchPdf(exam.gabaritoUrl!, `${exam.externalPrefix}-gabarito.pdf`),
       ]);
-      const day = exam.key === '1' ? 1 : 2;
-      return extractUpe(proof, parseUpeKey(pdfToText(key), exam.year, day), exam.year, day);
+      const [stage, day] = exam.key!.split(':').map(Number) as [Stage, Day];
+      return extractUpe(
+        proof,
+        parseUpeKey(pdfToText(key), exam.year, day, stage),
+        exam.year,
+        day,
+        undefined,
+        stage,
+      );
     },
   };
 }
