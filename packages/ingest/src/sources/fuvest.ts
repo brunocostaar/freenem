@@ -1,7 +1,7 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowOptions, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfLine, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion, splitAlternatives } from '../pdf/question.js';
+import { buildQuestion, EMPHASIS_REFERENCE, splitAlternatives } from '../pdf/question.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
 /**
@@ -124,6 +124,18 @@ const isJunk = (l: PdfLine, page: PdfPage) =>
     (/^(?:PAG\s+\d+\s*\/\s*\d+(?:\s+[A-Z0-9]+)?|Caderno Reserva)$/i.test(l.text) ||
       (Math.abs(l.left - page.width / 2) < 10 && l.width <= 5 && /^[A-Z]$/i.test(l.text))));
 const alternative = /^\(?([A-E])\)\s*/i;
+const FUVEST_2006_LAYOUT_WARNINGS: Partial<Record<number, string>> = {
+  13: 'versos do poema concatenados',
+  56: 'cabeçalho de disciplina misturado à alternativa',
+  67: 'nota da figura misturada às alternativas',
+  76: 'tabela misturada às alternativas',
+  80: 'expoentes e tabela não preservados',
+  88: 'cabeçalho de disciplina misturado à alternativa',
+  89: 'estrutura do quadro nas alternativas não preservada',
+  90: 'ordem dos genótipos nas alternativas não preservada',
+  91: 'árvore filogenética ausente e tabela sem estrutura',
+  94: 'colunas do quadro intercaladas',
+};
 
 function spansGutterBelow(page: PdfPage, top: number, opts: FlowOptions): boolean {
   const center = page.width / 2;
@@ -385,6 +397,14 @@ export function fuvestSource(
         official2012Booklet,
         ref.expectedQuestions,
       );
+      if (year === 2006) {
+        for (const question of questions) {
+          const issue = FUVEST_2006_LAYOUT_WARNINGS[question.number];
+          if (issue) (question.warnings ??= []).push(`ordem de leitura: ${issue}`);
+          if (EMPHASIS_REFERENCE.test(question.statement))
+            (question.warnings ??= []).push('destaque tipográfico necessário não preservado');
+        }
+      }
       if (
         (archived || year === 2026) &&
         (questions.length !== ref.expectedQuestions ||
