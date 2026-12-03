@@ -72,9 +72,14 @@ export function auditRegion(bytes: Buffer, recognize: (input: Buffer) => string)
   return !HEADER.test(text) && (text.match(/\p{L}{2,}/gu)?.length ?? 0) < 9;
 }
 
-export function renderAuditedRegion(file: string, page: number, box: Box): Buffer | undefined {
+export function renderAuditedRegion(
+  file: string,
+  page: number,
+  box: Box,
+  dpi = 160,
+): Buffer | undefined {
   try {
-    const png = cropPng(file, page, box, 160);
+    const png = cropPng(file, page, box, dpi);
     if (
       auditRegion(png, (input) =>
         execFileSync('tesseract', ['stdin', 'stdout', '-l', 'por+eng', '--psm', '11'], {

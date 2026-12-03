@@ -1,6 +1,7 @@
 import type { ExtractedQuestion, Letter } from '../index.js';
 import { renderInepFigures } from './inep-figures.js';
 import { betweenLines, renderAuditedRegion } from './rendered-region.js';
+import { vectorPaths, vectorRegion } from './vector-region.js';
 import {
   cropPng,
   joinParagraphs,
@@ -344,6 +345,7 @@ export function buildQuestion(
     if (hasFormula(raw.slices, [stemPlain, ...alts.map((a) => a.text)].join('\n')))
       warnings.push('fórmula/símbolos: representação pode estar incompleta');
     const after = split.alts[0]?.lines[0];
+    const droppedLabels = new Set<PdfLine>();
     if (
       opts.recoverRenderedFigures &&
       !images.length &&
@@ -353,47 +355,71 @@ export function buildQuestion(
       imageWarnings[0] === 'figura sem recorte confiável' &&
       after
     ) {
-      const crops = split.stem.flatMap((before, i) => {
-        const next = split.stem[i + 1] ?? after;
-        const preceding = split.stem.slice(Math.max(0, i - 2), i + 1);
-        if (
-          !FIGURE_BELOW.test(
-            preceding
-              .filter((l) => l.page === before.page)
-              .map((l) => l.text)
-              .join(' '),
-          )
-        )
-          return [];
-        const page = pages.get(before.page);
-        const slice = raw.slices.find(
-          ({ lines }) => lines.includes(before) && lines.includes(next),
-        );
-        const box =
-          page &&
-          slice &&
-          betweenLines(
-            page,
-            {
-              ...slice,
-              box: {
-                ...slice.box,
-                x0: Math.max(slice.box.x0, Math.min(before.left, next.left) - 6),
-              },
-            },
-            before,
-            next,
-          );
-        const crop = box && renderAuditedRegion(file, before.page, box);
-        return crop ? [crop] : [];
+      const vectors = split.stem.flatMap((cue) => {
+        if (!FIGURE_BELOW.test(cue.text)) return [];
+        const page = pages.get(cue.page);
+        const slice = raw.slices.find(({ lines }) => lines.includes(cue) && lines.includes(after));
+        if (!page || !slice) return [];
+        const region = vectorRegion(vectorPaths(file, page), page, slice, cue, after);
+        if (!region) return [];
+        const image = renderAuditedRegion(file, page.number, region.box, 144);
+        return image ? [{ image, labels: region.labels }] : [];
       });
+      const vector = vectors.length === 1 ? vectors[0] : undefined;
+      if (vector) {
+        const { image, labels } = vector;
+        images.push(image);
+        imageWarnings.pop();
+        for (const line of split.stem)
+          if (
+            labels.some((l) => l.top === line.top && l.left === line.left && l.text === line.text)
+          )
+            droppedLabels.add(line);
+      }
+      const crops =
+        images.length || vectors.length
+          ? []
+          : split.stem.flatMap((before, i) => {
+              const next = split.stem[i + 1] ?? after;
+              const preceding = split.stem.slice(Math.max(0, i - 2), i + 1);
+              if (
+                !FIGURE_BELOW.test(
+                  preceding
+                    .filter((l) => l.page === before.page)
+                    .map((l) => l.text)
+                    .join(' '),
+                )
+              )
+                return [];
+              const page = pages.get(before.page);
+              const slice = raw.slices.find(
+                ({ lines }) => lines.includes(before) && lines.includes(next),
+              );
+              const box =
+                page &&
+                slice &&
+                betweenLines(
+                  page,
+                  {
+                    ...slice,
+                    box: {
+                      ...slice.box,
+                      x0: Math.max(slice.box.x0, Math.min(before.left, next.left) - 6),
+                    },
+                  },
+                  before,
+                  next,
+                );
+              const crop = box && renderAuditedRegion(file, before.page, box);
+              return crop ? [crop] : [];
+            });
       if (crops.length === 1) {
         images.push(crops[0]!);
         imageWarnings.pop();
       }
     }
     return {
-      statement: stemMarkdown(stemLines, new Set(), opts),
+      statement: stemMarkdown(stemLines, droppedLabels, opts),
       alternatives: alts,
       images,
       warnings: [...warnings, ...imageWarnings],
