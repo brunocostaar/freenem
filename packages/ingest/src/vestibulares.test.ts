@@ -396,6 +396,39 @@ describe('UNICAMP', () => {
       expectedQuestions: 90,
     });
   });
+  it('cadastra o caderno Q/Y de 2027 e preserva o texto compartilhado nas questões', async () => {
+    const [exam] = await unicampSource({ year: 2027 }).listExams();
+    expect(exam).toMatchObject({
+      sourceUrl: expect.stringMatching(/\/F1_2027_Q_Y\.pdf$/),
+      gabaritoUrl: expect.stringMatching(/\/gabarito_2027_QY\.pdf$/),
+      expectedQuestions: 72,
+    });
+    const choices = ['a) Primeira', 'b) Segunda', 'c) Terceira', 'd) Quarta'];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          ...col(34, 50, ['Texto para as questões 1 e 2.', 'O trecho é comum às duas.']),
+          { top: 130, left: 34, bold: true, text: 'QUESTÃO 1' },
+          ...col(34, 155, ['Primeiro enunciado.', ...choices]),
+          { top: 270, left: 34, bold: true, text: 'QUESTÃO 2' },
+          ...col(34, 295, ['Segundo enunciado.', ...choices]),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp(
+      'unused.pdf',
+      new Map([
+        [1, 'B'],
+        [2, 'A'],
+      ]),
+      pages,
+    );
+    expect(questions).toHaveLength(2);
+    for (const question of questions) {
+      expect(question.statement).toContain('O trecho é comum às duas.');
+      expect(question.alternatives).toHaveLength(4);
+    }
+  });
   it('lê as questões 73–90 em cadernos antigos de duas colunas fixas', () => {
     const key = parseUnicampGabarito('PROVAS Q e X\n89 A 90 D\n\fPROVAS R e W\n89 B 90 B', 90);
     expect([...key]).toEqual([
