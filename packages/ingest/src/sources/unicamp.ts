@@ -2,6 +2,7 @@ import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfImage, type PdfLine, type PdfPage } from '../pdf/layout.js';
 import { buildQuestion } from '../pdf/question.js';
+import { layoutWarnings } from './section-warnings.js';
 import type { Gabarito } from './fuvest.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 import { unicampBookletSubject } from './unicamp-disciplines.js';
@@ -47,6 +48,10 @@ export const UNICAMP_EDITIONS: Record<
     prova: 'https://www.comvest.unicamp.br/vest2026/F1/f12026Q_X.pdf',
     gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2025/10/Q_X-gabarito.pdf',
   },
+  2027: {
+    prova: 'https://www.comvest.unicamp.br/vest2027/F1/F1_2027_Q_Y.pdf',
+    gabarito: 'https://www.comvest.unicamp.br/wp-content/uploads/2026/10/gabarito_2027_QY.pdf',
+  },
 };
 
 export const UNICAMP_YEARS = Object.keys(UNICAMP_EDITIONS).map(Number);
@@ -76,6 +81,10 @@ export const unicampSpec: FlowSpec = {
     return m && f.line.bold ? { number: Number(m[1]), rest: '' } : null;
   },
   preambleStart(f) {
+    const context = /^Textos? para as questões\s+(\d{1,2})\s*(?:e|a)\s*(\d{1,2})\.?$/i.exec(
+      f.line.text,
+    );
+    if (context) return [Number(context[1]), Number(context[2])];
     if (!/\bser[aã]o?\s+usad[oa]s?\s+para\s+responder/i.test(f.line.text)) return null;
     const nums = [...f.line.text.matchAll(/\d{1,2}/g)].map((m) => Number(m[0]));
     return nums.length ? nums : null;
@@ -91,6 +100,11 @@ const UNVERIFIED_FIGURES: Partial<Record<number, Record<number, string>>> = {
   2017: { 44: 'texto do enunciado no recorte' },
   2020: { 46: 'gráfico de pressão não preservado' },
   2026: { 34: 'legenda do mapa não preservada', 66: 'ilustrações dos domínios incompletas' },
+  2027: {
+    5: 'legenda parcialmente incluída no recorte',
+    7: 'marcador de questão no recorte',
+    27: 'créditos parcialmente incluídos nos recortes',
+  },
 };
 const EXTERNAL_LITERATURE =
   /(?:^No (?:conto|romance|livro) [“"‘]|\bconjunto d[ao] (?:romance|livro|obra|peça)\b|\b(?:primeiro|segundo|terceiro|quarto|quinto) ato da peça\b|\bperipécias vividas por\b)/i;
@@ -248,10 +262,18 @@ export function unicampSource(
               `figura sem recorte confiável: ${figureWarning}`,
             ];
           }
+          if (year === 2027 && [28, 29].includes(question.number))
+            (question.warnings ??= []).push('ordem de leitura: versos da canção concatenados');
+          if (year === 2027) (question.warnings ??= []).push(...layoutWarnings(question));
         }
       }
       if (
-        (year === 2017 || year === 2020 || year === 2021 || year === 2022 || year === 2026) &&
+        (year === 2017 ||
+          year === 2020 ||
+          year === 2021 ||
+          year === 2022 ||
+          year === 2026 ||
+          year === 2027) &&
         (questions.length !== expected || key.size !== expected)
       ) {
         throw new Error(

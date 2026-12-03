@@ -131,6 +131,7 @@ export async function applyReviewedClassifications(file: string, dryRun: boolean
             subjectId: q.subjectId,
             importWarnings: q.importWarnings,
             institution: schema.institutions.slug,
+            year: schema.exams.year,
           })
           .from(q)
           .innerJoin(schema.exams, eq(schema.exams.id, q.examId))

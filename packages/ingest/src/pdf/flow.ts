@@ -185,6 +185,7 @@ export interface RawQuestion {
   number: number;
   /** página do marcador da questão */
   page: number;
+  marker?: FlowLine;
   followingMarker?: FlowLine;
   /** linhas do texto-base compartilhado (se houver) */
   context: FlowLine[];
@@ -342,6 +343,7 @@ export function assembleQuestions(
     out.push({
       number: b.number,
       page: b.marker?.line.page ?? 0,
+      marker: b.marker,
       followingMarker: blocks[i + 1]?.marker,
       context: ctxLines,
       lines: b.lines,

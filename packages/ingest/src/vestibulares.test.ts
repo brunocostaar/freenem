@@ -7,8 +7,16 @@ import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
 import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
-import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
-import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
+import {
+  boxedNotes,
+  extractFuvest,
+  fuvestSource,
+  fuvestSpec,
+  parseFuvestGabarito,
+  type Gabarito,
+} from './sources/fuvest.js';
+import { layoutWarnings } from './sources/section-warnings.js';
+import { extractUfrgs, parseUfrgsGabarito, ufrgsSource } from './sources/ufrgs.js';
 import {
   extractUnicamp,
   parseUnicampGabarito,
@@ -123,6 +131,224 @@ describe('splitAlternatives', () => {
 });
 
 describe('FUVEST', () => {
+  it('confere as 80 questões e o gabarito retificado da versão V1 de 2027', async () => {
+    const [exam] = await fuvestSource({ year: 2027 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 80,
+      sourceUrl: expect.stringMatching(/fuvest2027-fase1-prova-V1\.pdf$/),
+      gabaritoUrl: expect.stringMatching(/fuvest2027-fase1-gabarito-retificado\.pdf$/),
+    });
+    const key = parseFuvestGabarito('PROVA V1   PROVA V2\n40 A    80 *    40 C    80 D', 'V1');
+    expect([...key]).toEqual([
+      [40, 'A'],
+      [80, 'ANULADA'],
+    ]);
+  });
+
+  it('lê a faixa superior antes das duas colunas e separa marcadores legados em negrito', async () => {
+    const [exam] = await fuvestSource({ year: 2005 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 100,
+      gabaritoUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2005_1fase_gab_1.pdf',
+    });
+    const question = (left: number, top: number, text: string): T[] => [
+      { left, top, text, bold: true, width: 125 },
+      ...col(left, top + 12, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco'], 12, 80),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question(390, 60, '01 Enunciado superior'),
+          ...question(65, 225, '02 Enunciado da esquerda'),
+          ...question(313, 225, '03 Enunciado da direita'),
+        ]),
+        pageXml(3, [
+          ...question(65, 90, '04 Enunciado seguinte'),
+          ...question(313, 90, '05 Enunciado final'),
+        ]),
+      ]),
+    );
+    const questions = extractFuvest('x.pdf', new Map(), pages, true, false, 100, true);
+    expect(questions.map((q) => [q.number, q.statement, q.alternatives.at(-1)?.text])).toEqual([
+      [1, 'Enunciado superior', 'Cinco'],
+      [2, 'Enunciado da esquerda', 'Cinco'],
+      [3, 'Enunciado da direita', 'Cinco'],
+      [4, 'Enunciado seguinte', 'Cinco'],
+      [5, 'Enunciado final', 'Cinco'],
+    ]);
+  });
+
+  it('usa o caderno oficial de 100 questões em 2006 sem alterar as edições de 90', async () => {
+    const [exam] = await fuvestSource({ year: 2006 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 100,
+      sourceUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2006_1fase_prova_V.pdf',
+      gabaritoUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2006_1fase_prova_gab.pdf',
+    });
+    expect((await fuvestSource({ year: 2007 }).listExams())[0]?.expectedQuestions).toBe(90);
+
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        ...Array.from({ length: 100 }, (_, i) =>
+          pageXml(i + 2, [
+            { top: 40, left: 34, text: String(i + 1).padStart(2, '0'), width: 20 },
+            ...col(34, 70, [
+              'Qual é a alternativa correspondente?',
+              'a) Uma',
+              'b) Duas',
+              'c) Três',
+              'd) Quatro',
+              'e) Cinco',
+            ]),
+          ]),
+        ),
+      ]),
+    );
+    const key = parseFuvestGabarito(
+      'PROVA V                     PROVA K\n50 – B    100 – A      50 – C    100 – C',
+      'V',
+    );
+    expect([...key]).toEqual([
+      [50, 'B'],
+      [100, 'A'],
+    ]);
+    const questions = extractFuvest('x.pdf', key, pages, true, false, 100);
+    expect(questions).toHaveLength(100);
+    expect(questions.at(-1)).toMatchObject({ number: 100, correctLetter: 'A' });
+  });
+
+  it('detecta retângulos de nota no SVG e remove o bloco de instruções da alternativa anterior', () => {
+    expect(
+      boxedNotes(
+        '<path style="fill:rgb(100%,100%,100%);stroke:rgb(0%,0%,0%);" d="M 80 145 L 10 145 L 10 120 L 80 120 Z M 80 145 " transform="matrix(1,0,0,-1,0,200)"/>',
+      ),
+    ).toEqual([{ x0: 10, x1: 80, y0: 55, y1: 80 }]);
+    const question = (n: number, top: number): T[] => [
+      { left: 60, top, text: `0${n} Enunciado`, bold: true },
+      ...col(60, top + 14, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco']),
+    ];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          ...question(1, 55),
+          { left: 60, top: 145, text: 'FÍSICA', bold: true },
+          {
+            left: 60,
+            top: 162,
+            text: 'OBSERVAÇÃO (para todas as questões de Física):',
+            width: 250,
+          },
+          { left: 60, top: 175, text: 'Use as constantes impressas.' },
+          ...question(2, 205).map((line) => ({
+            ...line,
+            text: line.text.replace('Enunciado', 'Enunciado com CO , 2 dentro do cilindro.'),
+          })),
+        ]),
+      ]),
+    );
+    const [first, second] = extractFuvest('x.pdf', new Map(), pages, true, false, 100, true);
+    expect(first?.alternatives[4]?.text).toBe('Cinco');
+    expect(second?.warnings).toContain(
+      'ordem de leitura: instruções da disciplina não preservadas',
+    );
+    expect(second?.warnings).toContain('fórmula/símbolos: posição de índice não verificada');
+  });
+
+  it('atribui a nota em caixa ao marcador aceito, não a um número solto na fórmula', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        pageXml(2, [
+          { left: 60, top: 55, text: '01 Enunciado', bold: true },
+          { left: 85, top: 75, text: '25' },
+          { left: 120, top: 102, text: 'Tabela', width: 40 },
+          ...col(60, 140, ['a) Um', 'b) Dois', 'c) Três', 'd) Quatro', 'e) Cinco']),
+        ]),
+      ]),
+    );
+    const box = { x0: 115, x1: 190, y0: 98, y1: 122 };
+    const image = Buffer.from('tabela');
+    const crop = vi.spyOn(layout, 'cropPng').mockReturnValue(image);
+    try {
+      const [question] = extractFuvest(
+        'x.pdf',
+        new Map(),
+        pages,
+        true,
+        false,
+        100,
+        true,
+        new Map([[2, [box]]]),
+      );
+      expect(question?.images).toContain(image);
+      expect(question?.statement).not.toContain('Tabela');
+    } finally {
+      crop.mockRestore();
+    }
+  });
+
+  it.each([false, true])('separa uma nota da última alternativa (verificável: %s)', (verified) => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { left: 60, top: 55, text: '01', bold: true },
+          ...col(60, 80, [
+            'Calcule o volume.',
+            '(A) 1,1',
+            '(B) 2,2',
+            '(C) 3,3',
+            '(D) 4,4',
+            '(E) 6,6',
+            'Note e adote:',
+            'Densidade: 0,79 g/mL.',
+            'Massa molar: 46 g/mol.',
+          ]),
+          ...(verified ? [] : col(60, 236, ['Energia: 2 x 10 5 J.'])),
+        ]),
+      ]),
+    );
+    const [question] = extractFuvest('x.pdf', new Map([[1, 'E']]), pages);
+    expect(question?.alternatives.at(-1)?.text).toBe('6,6');
+    if (verified) {
+      expect(question?.statement).toBe(
+        'Calcule o volume.\n\nNote e adote:\n\nDensidade: 0,79 g/mL.\n\nMassa molar: 46 g/mol.',
+      );
+      expect(question?.warnings).not.toContain(
+        'ordem de leitura: nota do caderno requer conferência',
+      );
+    } else {
+      expect(question?.warnings).toContain('ordem de leitura: nota do caderno requer conferência');
+    }
+  });
+
+  it('bloqueia alternativas desproporcionais, rodapés e afirmações achatadas', () => {
+    const question = {
+      statement: 'Assinale: ( ) Primeira afirmação. ( ) Segunda afirmação.',
+      alternatives: [
+        { letter: 'A' as const, text: 'Um' },
+        { letter: 'B' as const, text: 'Dois' },
+        { letter: 'C' as const, text: 'Três' },
+        { letter: 'D' as const, text: 'Quatro Página' },
+      ],
+      images: [],
+      warnings: [],
+    };
+    expect(layoutWarnings(question)).toHaveLength(2);
+    expect(
+      layoutWarnings({
+        ...question,
+        statement: '( ) Primeira.\n\n( ) Segunda.',
+        alternatives: [
+          ...question.alternatives.slice(0, 3),
+          { letter: 'D', text: 'Outro texto. '.repeat(15) },
+        ],
+      }),
+    ).toHaveLength(1);
+  });
+
   it('decodifica só alternativas inteiras isoladas no caderno legado', () => {
     const stem = 'Um polígono convexo tem seis lados. Qual é a soma das medidas pedidas?';
     const choices = ['a) ͵ͳͷ', 'b) ͵ʹͲ', 'c) ͵ʹͷ', 'd) ͵͵Ͳ', 'e) ͵͵ͷ'];
@@ -396,6 +622,39 @@ describe('UNICAMP', () => {
       expectedQuestions: 90,
     });
   });
+  it('cadastra o caderno Q/Y de 2027 e preserva o texto compartilhado nas questões', async () => {
+    const [exam] = await unicampSource({ year: 2027 }).listExams();
+    expect(exam).toMatchObject({
+      sourceUrl: expect.stringMatching(/\/F1_2027_Q_Y\.pdf$/),
+      gabaritoUrl: expect.stringMatching(/\/gabarito_2027_QY\.pdf$/),
+      expectedQuestions: 72,
+    });
+    const choices = ['a) Primeira', 'b) Segunda', 'c) Terceira', 'd) Quarta'];
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          ...col(34, 50, ['Texto para as questões 1 e 2.', 'O trecho é comum às duas.']),
+          { top: 130, left: 34, bold: true, text: 'QUESTÃO 1' },
+          ...col(34, 155, ['Primeiro enunciado.', ...choices]),
+          { top: 270, left: 34, bold: true, text: 'QUESTÃO 2' },
+          ...col(34, 295, ['Segundo enunciado.', ...choices]),
+        ]),
+      ]),
+    );
+    const questions = extractUnicamp(
+      'unused.pdf',
+      new Map([
+        [1, 'B'],
+        [2, 'A'],
+      ]),
+      pages,
+    );
+    expect(questions).toHaveLength(2);
+    for (const question of questions) {
+      expect(question.statement).toContain('O trecho é comum às duas.');
+      expect(question.alternatives).toHaveLength(4);
+    }
+  });
   it('lê as questões 73–90 em cadernos antigos de duas colunas fixas', () => {
     const key = parseUnicampGabarito('PROVAS Q e X\n89 A 90 D\n\fPROVAS R e W\n89 B 90 B', 90);
     expect([...key]).toEqual([
@@ -619,6 +878,21 @@ describe('UNICAMP', () => {
 });
 
 describe('UFRGS', () => {
+  it('registra os quatro dias e o gabarito oficial das edições antigas', async () => {
+    const exams = await ufrgsSource({ year: 2019 }).listExams();
+    expect(exams.map((exam) => exam.key)).toEqual(['d1', 'd2', 'd3', 'd4']);
+    expect(exams[0]?.sourceUrl).toMatch(/\/FIS-LIT-ING\.pdf$/);
+    expect(exams[3]?.sourceUrl).toMatch(/\/HIS-MAT\.pdf$/);
+    expect(exams[3]?.gabaritoUrl).toBe('https://www.ufrgs.br/vestibular/cv2019/gabaritos/');
+  });
+
+  it('registra os cadernos oficiais e o gabarito de 2027', async () => {
+    const [day1, day2] = await ufrgsSource({ year: 2027 }).listExams();
+    expect(day1?.sourceUrl).toMatch(/\/Provas_Primeiro_Dia_Vestibular_UFRGS_2027\.pdf$/);
+    expect(day2?.sourceUrl).toMatch(/\/Prova_Ingles_VestibularUFRGS_2027\.pdf$/);
+    expect(day2?.gabaritoUrl).toBe('https://vestibular.ufrgs.br/cv2027/gabaritos/');
+  });
+
   const html = `<html><body><nav>Língua Portuguesa Literatura em Língua Portuguesa História</nav>
   <h2>Língua Portuguesa</h2> 01 B 02 D 03 C 04 C 05 D 06 E
   <h2>Literatura em Língua Portuguesa</h2> 03 A 04 C 05 A 06 B 07 B 08 ANULADA
@@ -629,6 +903,134 @@ describe('UFRGS', () => {
     expect(g.get('Português')?.get(2)).toBe('D');
     expect(g.get('Literatura')?.get(8)).toBe('ANULADA');
     expect(g.get('Inglês')?.get(1)).toBe('A');
+    expect(
+      parseUfrgsGabarito(html.replaceAll('Literatura em', 'Literatura de')).get('Literatura'),
+    ).toEqual(g.get('Literatura'));
+  });
+
+  it('aceita um marcador sem negrito no caderno de quatro dias e mantém o bloqueio de destaque', () => {
+    const p = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 88, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true, font: 1 },
+          { top: 120, left: 71, text: '01. Assinale a alternativa com o termo destacado.' },
+          ...ucol(92, 145, alts5('P1')),
+          { top: 790, left: 76, text: '– CV 2018 – LP' },
+        ]),
+        pageXml(2, [
+          { top: 92, left: 90, text: 'PROVA DE REDAÇÃO', bold: true },
+          { top: 120, left: 90, text: 'Proposta da redação' },
+        ]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', gab, { tag: 'd2', fourDayLayout: true }, p);
+    expect(question?.alternatives[4]?.text).toBe('P1 alternativa E');
+    expect(question).toMatchObject({
+      correctLetter: 'B',
+      warnings: ['destaque tipográfico necessário não preservado'],
+    });
+  });
+
+  it('retoma as questões objetivas depois das páginas de redação', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado anterior à redação.' },
+          ...ucol(92, 145, alts5('P1')),
+        ]),
+        pageXml(2, [
+          { top: 85, left: 112, text: 'REDAÇÃO', bold: true },
+          { top: 120, left: 71, text: 'Proposta da redação' },
+        ]),
+        pageXml(3, [{ top: 120, left: 71, text: 'Continuação da proposta' }]),
+        pageXml(4, [
+          { top: 85, left: 112, text: 'LITERATURA', bold: true },
+          { top: 120, left: 71, width: 13, text: '02.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado posterior à redação.' },
+          ...ucol(92, 145, alts5('L2')),
+        ]),
+      ]),
+    );
+    const questions = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(questions.map(({ number, subject }) => [number, subject])).toEqual([
+      [1, 'Português'],
+      [2, 'Literatura'],
+    ]);
+    expect(questions[0]?.alternatives[4]?.text).toBe('P1 alternativa E');
+    expect(questions[1]?.alternatives[4]?.text).toBe('L2 alternativa E');
+  });
+
+  it('calcula a calha sem misturar os blocos objetivos separados pela redação', () => {
+    const column = (left: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        top: 300 + i * 12,
+        left,
+        width: 110,
+        text: 'Linha da coluna direita.',
+      }));
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado.' },
+          ...col(92, 145, alts5('P1'), 12, 100),
+          { top: 157, left: 197, width: 150, text: 'combinação de sons' },
+          { top: 157, left: 348, width: 36, text: '(l. 23).' },
+          { top: 282, left: 319, width: 13, text: '02.', bold: true },
+          ...column(333, 9),
+        ]),
+        pageXml(2, [{ top: 85, left: 112, text: 'REDAÇÃO', bold: true }]),
+        pageXml(3, [{ top: 85, left: 112, text: 'LITERATURA', bold: true }, ...column(345, 18)]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(question?.alternatives[1]?.text).toContain('combinação de sons (l. 23).');
+    expect(question?.alternatives[4]?.text).toBe('P1 alternativa E');
+  });
+
+  it('preserva os parágrafos de afirmações numeradas com travessão', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'HISTÓRIA', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          ...col(88, 133, [
+            'Considere as afirmações.',
+            'I - Primeira afirmação.',
+            'II – Segunda afirmação.',
+            'III- Terceira afirmação.',
+            ...alts5('H1'),
+          ]),
+        ]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(question?.statement).toBe(
+      'Considere as afirmações.\n\nI - Primeira afirmação.\n\nII – Segunda afirmação.\n\nIII- Terceira afirmação.',
+    );
+  });
+
+  it('bloqueia notação desordenada nas provas de exatas do caderno de quatro dias', () => {
+    const p = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 88, left: 112, text: 'MATEMÁTICA', bold: true, font: 1 },
+          {
+            top: 120,
+            left: 71,
+            text: '01. Dadas as funções reais ( ) = f x e g x, encontre a solução.',
+          },
+          ...ucol(92, 145, alts5('M1')),
+        ]),
+      ]),
+    );
+    const answers = new Map([['Matemática', new Map([[1, 'B' as const]])]]);
+    expect(
+      extractUfrgs('x.pdf', answers, { tag: 'd4', fourDayLayout: true }, p)[0]?.warnings,
+    ).toContain('fórmula/símbolos: representação pode estar incompleta');
   });
 
   const gutter = (top: number, n: number): T => ({ top, left: 70, text: `${n}.`, width: 17 });

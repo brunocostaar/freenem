@@ -28,6 +28,45 @@ const keyText = [
 ].join('\n');
 
 describe('UECE', () => {
+  it('lê as colunas por caderno no anexo definitivo de 2025.2', () => {
+    const common = [
+      [12, 'LÍNGUA PORTUGUESA'],
+      [22, 'MATEMÁTICA'],
+      [30, 'HISTÓRIA'],
+      [38, 'GEOGRAFIA'],
+      [46, 'FÍSICA'],
+      [54, 'QUÍMICA'],
+      [62, 'BIOLOGIA'],
+      [67, 'EDUCAÇÃO FÍSICA'],
+      [72, 'FILOSOFIA'],
+      [77, 'SOCIOLOGIA'],
+    ] as const;
+    const rows = Array.from(
+      { length: 77 },
+      (_, i) => `${i + 1}   ${common.find(([end]) => end > i)![1]}  A B C D`,
+    );
+    const variants = languages.flatMap((language) =>
+      Array.from(
+        { length: 8 },
+        (_, i) => `${78 + i}   LÍNGUA ${language}  D C B ${language === 'INGLESA' ? 'X' : 'A'}`,
+      ),
+    );
+    const annex = [
+      'GABARITOS OFICIAIS DEFINITIVOS DO VESTIBULAR 2025.2 DA UECE',
+      'QUESTÃO DISCIPLINA GAB. 1 GAB. 2 GAB. 3 GAB. 4',
+      ...rows.slice(0, 51).map((row, i) => `${row}   ${[...rows.slice(51), ...variants][i] ?? ''}`),
+    ].join('\n');
+    const selected = parseUeceGabarito(annex, '2025.2', 4);
+    expect([
+      selected.ESPANHOLA.get(77),
+      selected.ESPANHOLA.get(78),
+      selected.INGLESA.get(85),
+    ]).toEqual(['D', 'A', 'X']);
+    expect(() =>
+      parseUeceGabarito(annex.replace('77   SOCIOLOGIA', '76   SOCIOLOGIA'), '2025.2', 4),
+    ).toThrow(/duplicada/);
+  });
+
   it('confere as 85 respostas por idioma e caderno e distingue anulações', () => {
     const result = parseUeceGabarito(keyText, edition, 1);
     expect(result.ESPANHOLA.get(77)).toBe('A');

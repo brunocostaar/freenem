@@ -259,7 +259,7 @@ export function renderCrops(file: string, boxes: { page: number; box: Box }[]): 
 export function stemMarkdown(
   stem: PdfLine[],
   dropped: Set<PdfLine>,
-  opts: { softHyphen?: boolean } = {},
+  opts: { softHyphen?: boolean; paragraphStart?: RegExp } = {},
 ): string {
   return mdEscape(
     joinParagraphs(
@@ -289,6 +289,7 @@ export function buildQuestion(
     altRe: RegExp;
     expectedAlternatives: number;
     softHyphen?: boolean;
+    paragraphStart?: RegExp;
     figures?: { images: PdfImage[]; pages: ReadonlyMap<number, PdfPage>; tiled?: boolean };
     recoverRenderedFigures?: boolean;
     recoverRenderedChoices?: boolean;

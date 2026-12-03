@@ -38,8 +38,13 @@ export const EXPECTED_ALTERNATIVES: Record<string, number> = {
   ufu: 4,
 };
 
-export const expectedAlternativesOf = (institutionSlug: string | null | undefined): number =>
-  (institutionSlug && EXPECTED_ALTERNATIVES[institutionSlug]) || 5;
+export const expectedAlternativesOf = (
+  institutionSlug: string | null | undefined,
+  year?: number,
+): number =>
+  institutionSlug === 'ufpr' && year === 2027
+    ? 4
+    : (institutionSlug && EXPECTED_ALTERNATIVES[institutionSlug]) || 5;
 
 /** Enunciado (sem imagens) menor que isto, sem imagem na questão, é suspeito de truncado. */
 export const MIN_STATEMENT_CHARS = 60;

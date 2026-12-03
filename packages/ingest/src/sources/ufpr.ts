@@ -1,16 +1,19 @@
 import type { ExamRef, ExtractedQuestion, Letter, Source } from '../index.js';
 import { assembleQuestions, flowLines, type FlowSpec } from '../pdf/flow.js';
 import { readPdf, type PdfPage } from '../pdf/layout.js';
-import { buildQuestion } from '../pdf/question.js';
+import { buildQuestion, EMPHASIS_REFERENCE } from '../pdf/question.js';
+import { layoutWarnings, SHARED_INSTRUCTIONS } from './section-warnings.js';
 import { fetchPdf, pdfToText } from './pdf.js';
 
-export const UFPR_YEARS = [2023, 2024, 2025, 2026];
+export const UFPR_YEARS = [2023, 2024, 2025, 2026, 2027];
 const Q = /^(\*{1,2})?\s*(\d{2})\s*[-–](?:\s+|$)/;
 const ALT = /^(?:►\s*)?([A-E])\)(?:\s+|$)/i;
 const LANGUAGES = /^(ALEMÃO|ESPANHOL|FRANCÊS|INGLÊS|ITALIANO|JAPONÊS|POLONÊS)$/;
 const ANNULMENT = /^(\*{1,2})\s*Questão anulada\b/i;
 const EXTERNAL_LITERATURE =
-  /\b(?:leitura integral|integridade d[ao] (?:livro|obra)|histórias envolvendo .{1,80}personagens mencionad[oa]s na abertura|considere as seguintes afirmativas:\s*1\. A obra\b)/i;
+  /\b(?:leitura integral|integr(?:al)?idade d[ao]s? (?:(?:duas|duas das) )?(?:livros?|obras?)|histórias envolvendo .{1,80}personagens mencionad[oa]s na abertura|considere as seguintes afirmativas:\s*1\. A obra\b|questão .{1,40} nos dois livros|podemos acompanhar a trajetória de personagens|o conto de .{1,60} tem como pano de fundo)/i;
+const EXTERNAL_PHILOSOPHY =
+  /^Com a narrativa d[ao] .{1,40}, ao final (?:d[ao]|de) .{1,40}, .{1,40}:$/i;
 const SUBJECTS = new Map([
   ['MATEMÁTICA', 'Matemática'],
   ['FÍSICA', 'Física'],
@@ -29,7 +32,10 @@ const sectionOf = (heading: string): Section | null =>
   heading === 'INGLÊS' ? 'ingles' : heading === 'ESPANHOL' ? 'espanhol' : null;
 type Key = Map<Section, Map<number, Letter | 'ANULADA'>>;
 
-export function parseUfprGabarito(text: string): Key {
+const legacyFormat = { lastCommon: 82, last: 90, alternatives: 5 };
+const currentFormat = { lastCommon: 73, last: 80, alternatives: 4 };
+
+export function parseUfprGabarito(text: string, format = legacyFormat): Key {
   const key: Key = new Map([
     ['common', new Map()],
     ['ingles', new Map()],
@@ -54,11 +60,13 @@ export function parseUfprGabarito(text: string): Key {
     const answer = /(?:^|\s)►\s*([A-E])\)/i.exec(line);
     if (number === undefined || !answer) continue;
     if (bucket.has(number)) throw new Error(`UFPR: resposta repetida para ${section}/${number}`);
+    if (format.alternatives === 4 && answer[1]!.toUpperCase() === 'E')
+      throw new Error(`UFPR: resposta inválida para ${section}/${number}`);
     bucket.set(number, answer[1]!.toUpperCase() as Letter);
   }
   for (const [section, bucket] of key) {
-    const first = section === 'common' ? 1 : 83;
-    const last = section === 'common' ? 82 : 90;
+    const first = section === 'common' ? 1 : format.lastCommon + 1;
+    const last = section === 'common' ? format.lastCommon : format.last;
     if (
       bucket.size !== last - first + 1 ||
       Array.from({ length: last - first + 1 }, (_, i) => first + i).some((n) => !bucket.has(n))
@@ -89,6 +97,7 @@ export function extractUfpr(
   file: string,
   key: Key,
   pages: PdfPage[] = readPdf(file),
+  format = legacyFormat,
 ): ExtractedQuestion[] {
   const groups = new Map<Section, PdfPage[]>([
     ['common', []],
@@ -128,16 +137,28 @@ export function extractUfpr(
         /^\d+\s*\/\s*\d+$/.test(line.text),
     });
     let subject: string | undefined;
+    let readingInstructions = false;
+    let hasInstructions = false;
+    const needsInstructions = new Set<number>();
     const subjects = new Map<number, string>();
     const body = flows.filter((flow) => {
       const heading = SUBJECTS.get(flow.line.text);
       if (heading) {
         subject = heading;
+        readingInstructions = false;
+        hasInstructions = false;
         return false;
       }
       const marker = spec.questionStart(flow);
-      if (marker && subject) subjects.set(marker.number, subject);
-      return true;
+      if (marker) {
+        readingInstructions = false;
+        if (subject) subjects.set(marker.number, subject);
+        if (hasInstructions) needsInstructions.add(marker.number);
+      } else if (subject && SHARED_INSTRUCTIONS.test(flow.line.text)) {
+        readingInstructions = true;
+        hasInstructions = true;
+      }
+      return !readingInstructions;
     });
     const answers = key.get(section)!;
     const passages = new Map(
@@ -159,7 +180,8 @@ export function extractUfpr(
       ...spec,
       preambleStart: (flow) => passages.get(flow) ?? null,
       accept: (number, previous) =>
-        answers.has(number) && number === (previous || (section === 'common' ? 0 : 82)) + 1,
+        answers.has(number) &&
+        number === (previous || (section === 'common' ? 0 : format.lastCommon)) + 1,
     });
     if (raws.length !== answers.size || raws.some(({ number }) => !answers.has(number))) {
       throw new Error(`UFPR: extraídas ${raws.length}/${answers.size} questões (${section})`);
@@ -168,16 +190,25 @@ export function extractUfpr(
     for (const raw of raws) {
       const built = buildQuestion(file, raw, {
         altRe: ALT,
-        expectedAlternatives: 5,
+        expectedAlternatives: format.alternatives,
         softHyphen: true,
         figures: { images: raw.images, pages: figurePages, tiled: true },
       });
       const answer = answers.get(raw.number);
       const text = [built.statement, ...built.alternatives.map((a) => a.text)].join('\n');
-      const unverifiedGlyph = /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text);
+      const unverifiedGlyph =
+        /[\p{Co}\uFFFD\u{1D400}-\u{1D7FF}]/u.test(text) ||
+        (format === currentFormat && /\b(?:CO|O) [₂2]\b/u.test(text));
       const subject = subjects.get(raw.number);
-      const outsideLiterature =
-        subject === 'Literatura' && EXTERNAL_LITERATURE.test(built.statement.replace(/\s+/g, ' '));
+      const normalizedStatement = built.statement.replace(/\s+/g, ' ');
+      const outsideReading =
+        (subject === 'Literatura' && EXTERNAL_LITERATURE.test(normalizedStatement)) ||
+        (subject === 'Filosofia' && EXTERNAL_PHILOSOPHY.test(normalizedStatement));
+      const lostEmphasis =
+        format === currentFormat &&
+        [built.statement, ...built.alternatives.map(({ text }) => text)].some((text) =>
+          EMPHASIS_REFERENCE.test(text),
+        );
       out.push({
         number: raw.number,
         externalId: section === 'espanhol' ? `es-${raw.number}` : undefined,
@@ -190,8 +221,13 @@ export function extractUfpr(
         images: built.images,
         warnings: [
           ...built.warnings,
+          ...layoutWarnings(built),
+          ...(needsInstructions.has(raw.number)
+            ? ['ordem de leitura: instruções da disciplina não preservadas']
+            : []),
           ...(unverifiedGlyph ? ['fórmula/símbolos: glifos não verificados'] : []),
-          ...(outsideLiterature ? ['obra de referência fora do caderno'] : []),
+          ...(outsideReading ? ['obra de referência fora do caderno'] : []),
+          ...(lostEmphasis ? ['destaque tipográfico necessário não preservado'] : []),
         ],
       });
     }
@@ -201,7 +237,9 @@ export function extractUfpr(
 
 export function ufprSource(year: number): Source {
   if (!UFPR_YEARS.includes(year)) throw new Error(`UFPR ${year}: edição não cadastrada`);
-  const url = `https://servicos.nc.ufpr.br/documentos/ps${year}/provas/${year <= 2024 ? '' : 'definitivo/'}Geral.pdf`;
+  const format = year === 2027 ? currentFormat : legacyFormat;
+  const file = year === 2027 ? 'geral.pdf' : 'Geral.pdf';
+  const url = `https://servicos.nc.ufpr.br/documentos/ps${year}/provas/${year <= 2024 ? '' : 'definitivo/'}${file}`;
   const exam: ExamRef = {
     institution: 'ufpr',
     year,
@@ -211,13 +249,14 @@ export function ufprSource(year: number): Source {
     sourceUrl: url,
     gabaritoUrl: url,
     attribution: `UFPR ${year} · 1ª fase — prova oficial com gabarito definitivo (nc.ufpr.br)`,
-    expectedQuestions: 98,
+    expectedQuestions: 2 * format.last - format.lastCommon,
+    expectedAlternatives: format.alternatives,
   };
   return {
     listExams: async () => [exam],
     async extract() {
       const pdf = await fetchPdf(url, `ufpr-${year}-definitivo.pdf`);
-      return extractUfpr(pdf, parseUfprGabarito(pdfToText(pdf)));
+      return extractUfpr(pdf, parseUfprGabarito(pdfToText(pdf), format), undefined, format);
     },
   };
 }

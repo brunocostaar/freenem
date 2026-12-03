@@ -14,6 +14,7 @@ import { localImageMissing } from './quality-report.js';
 export interface ReviewInput extends QualityInput {
   subjectId: string | null;
   institution: string | null;
+  year?: number;
   importWarnings?: string[];
 }
 
@@ -52,7 +53,7 @@ export function decideReview(
   if (refs.some(isLegacyInepImage)) reasons.push('legacy_inep_image');
   for (const issue of checkQuality(q, {
     imageMissing: opts.imageMissing,
-    expectedAlternatives: expectedAlternativesOf(q.institution),
+    expectedAlternatives: expectedAlternativesOf(q.institution, q.year),
   })) {
     if (BLOCKING_ALL.has(issue.code) && !reasons.includes(issue.code)) reasons.push(issue.code);
   }
@@ -84,6 +85,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
       subjectId: schema.questions.subjectId,
       importWarnings: schema.questions.importWarnings,
       institution: schema.institutions.slug,
+      year: schema.exams.year,
     })
     .from(schema.questions)
     .innerJoin(schema.exams, eq(schema.exams.id, schema.questions.examId))
@@ -127,6 +129,7 @@ export async function autoReview(opts: AutoReviewOptions = {}): Promise<void> {
         alternatives: byQ.get(r.id) ?? [],
         subjectId: r.subjectId,
         institution: inst,
+        year: r.year,
         importWarnings: r.importWarnings,
       },
       { imageMissing },
