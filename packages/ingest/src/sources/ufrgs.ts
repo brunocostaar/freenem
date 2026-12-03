@@ -5,7 +5,8 @@ import { buildQuestion } from '../pdf/question.js';
 import { fetchPdf, fetchText, htmlToText } from './pdf.js';
 
 /**
- * UFRGS (COPERSE) — Concurso Vestibular. Dois dias de prova objetiva com alternativas (A)–(E):
+ * UFRGS (COPERSE) — Concurso Vestibular. Dois dias de prova objetiva com alternativas (A)–(E).
+ * Até 2026, os cadernos seguem esta ordem:
  *  - 1º dia: Português (1–15), Literatura (16–30), História (31–45), Geografia (46–60), Matemática (61–75);
  *  - 2º dia: Língua estrangeira (1–15; caderno por idioma), Física (16–30), Química (31–45), Biologia (46–60).
  * Os cadernos ficam em ufrgs.br/coperse/wp-content/uploads/ e o gabarito (por matéria) em
@@ -53,6 +54,13 @@ export const UFRGS_EDITIONS: Record<number, UfrgsEdition> = {
     d2: {
       ingles: `${COPERSE}/2025/12/PROVA-2o-DIA-INGLES-COM-CAPA.pdf`,
       espanhol: `${COPERSE}/2025/12/PROVA-2o-DIA-ESPANHOL-COM-CAPA.pdf`,
+    },
+  },
+  2027: {
+    d1: `${COPERSE}/2026/11/Provas_Primeiro_Dia_Vestibular_UFRGS_2027.pdf`,
+    d2: {
+      ingles: `${COPERSE}/2026/11/Prova_Ingles_VestibularUFRGS_2027.pdf`,
+      espanhol: `${COPERSE}/2026/11/Prova_Espanhol_VestibularUFRGS_2027.pdf`,
     },
   },
 };

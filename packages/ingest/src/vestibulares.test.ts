@@ -14,7 +14,7 @@ import {
   parseFuvestGabarito,
   type Gabarito,
 } from './sources/fuvest.js';
-import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
+import { extractUfrgs, parseUfrgsGabarito, ufrgsSource } from './sources/ufrgs.js';
 import {
   extractUnicamp,
   parseUnicampGabarito,
@@ -746,6 +746,13 @@ describe('UNICAMP', () => {
 });
 
 describe('UFRGS', () => {
+  it('registra os cadernos oficiais e o gabarito de 2027', async () => {
+    const [day1, day2] = await ufrgsSource({ year: 2027 }).listExams();
+    expect(day1?.sourceUrl).toMatch(/\/Provas_Primeiro_Dia_Vestibular_UFRGS_2027\.pdf$/);
+    expect(day2?.sourceUrl).toMatch(/\/Prova_Ingles_VestibularUFRGS_2027\.pdf$/);
+    expect(day2?.gabaritoUrl).toBe('https://vestibular.ufrgs.br/cv2027/gabaritos/');
+  });
+
   const html = `<html><body><nav>Língua Portuguesa Literatura em Língua Portuguesa História</nav>
   <h2>Língua Portuguesa</h2> 01 B 02 D 03 C 04 C 05 D 06 E
   <h2>Literatura em Língua Portuguesa</h2> 03 A 04 C 05 A 06 B 07 B 08 ANULADA
