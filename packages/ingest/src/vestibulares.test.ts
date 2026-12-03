@@ -952,6 +952,35 @@ describe('UFRGS', () => {
     expect(questions[1]?.alternatives[4]?.text).toBe('L2 alternativa E');
   });
 
+  it('calcula a calha sem misturar os blocos objetivos separados pela redação', () => {
+    const column = (left: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        top: 300 + i * 12,
+        left,
+        width: 110,
+        text: 'Linha da coluna direita.',
+      }));
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'LÍNGUA PORTUGUESA', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          { top: 120, left: 88, text: 'Enunciado.' },
+          ...col(92, 145, alts5('P1'), 12, 100),
+          { top: 157, left: 197, width: 150, text: 'combinação de sons' },
+          { top: 157, left: 348, width: 36, text: '(l. 23).' },
+          { top: 282, left: 319, width: 13, text: '02.', bold: true },
+          ...column(333, 9),
+        ]),
+        pageXml(2, [{ top: 85, left: 112, text: 'REDAÇÃO', bold: true }]),
+        pageXml(3, [{ top: 85, left: 112, text: 'LITERATURA', bold: true }, ...column(345, 18)]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(question?.alternatives[1]?.text).toContain('combinação de sons (l. 23).');
+    expect(question?.alternatives[4]?.text).toBe('P1 alternativa E');
+  });
+
   it('preserva os parágrafos de afirmações numeradas com travessão', () => {
     const pages = parsePdfXml(
       pdfXml([

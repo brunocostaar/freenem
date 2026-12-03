@@ -225,12 +225,22 @@ export function extractUfrgs(
   const sections = sectionStarts(pages);
   const subjectOf = (page: number): string | null | undefined =>
     sections.findLast((section) => section.page <= page)?.subject;
-  const objectivePages = pages.filter((page) => subjectOf(page.number) !== null);
-  const flows = flowLines(objectivePages, {
-    topMargin: 25,
-    bottomMargin: 30,
-    isJunk,
-    detectTables: true,
+  const objectiveSpans: PdfPage[][] = [];
+  let span: PdfPage[] | undefined;
+  for (const page of pages) {
+    if (subjectOf(page.number) === null) {
+      span = undefined;
+      continue;
+    }
+    if (!span) objectiveSpans.push((span = []));
+    span.push(page);
+  }
+  const objectivePages = objectiveSpans.flat();
+  const flows = objectiveSpans.flatMap((span) =>
+    flowLines(span, { topMargin: 25, bottomMargin: 30, isJunk, detectTables: true }),
+  );
+  flows.forEach((flow, seq) => {
+    flow.seq = seq;
   });
   const raws = assembleQuestions(
     objectivePages,
