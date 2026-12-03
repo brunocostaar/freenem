@@ -11,6 +11,7 @@ import { fetchPdf, pdfToText } from './pdf.js';
  * PDF de gabarito com todas as versões. Tudo entra como rascunho com a fonte citada.
  */
 const BASE = 'https://www.fuvest.br/wp-content/uploads';
+type Edition = { prova: string; gabarito: string; version: string; expectedQuestions?: number };
 
 const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
   prova: `${BASE}/${prova}.pdf`,
@@ -18,40 +19,40 @@ const archivedEdition = (prova: string, gabarito: string, version = 'V') => ({
   version,
 });
 
-export const FUVEST_EDITIONS: Record<number, { prova: string; gabarito: string; version: string }> =
-  {
-    ...Object.fromEntries(
-      [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017].map((year) => [
-        year,
-        archivedEdition(`fuvest_${year}_1fase_prova_V`, `fuvest_${year}_1fase_prova_gab`),
-      ]),
-    ),
-    2019: archivedEdition('fuvest_2019_primeira_fase', 'fuv2019.gabarito.oficial'),
-    2020: archivedEdition(
-      'fuvest_2020_primeira_fase_prova_V',
-      'fuvest_2020_primeira_fase_gabaritos',
-    ),
-    2022: archivedEdition(
-      'fuvest_2022_primeira_fase_tipo_V',
-      'fuvest_2022_primeira_fase_gabarito_retificado',
-    ),
-    2023: {
-      prova: `${BASE}/fuvest2023_primeira_fase_prova_V.pdf`,
-      gabarito: `${BASE}/fuvest2023_gabarito_primeira_fase.pdf`,
-      version: 'V',
-    },
-    2024: {
-      prova: `${BASE}/fuvest2024_primeira_fase_prova_V.pdf`,
-      gabarito: `${BASE}/fuvest2024_gabarito_primeira_fase.pdf`,
-      version: 'V',
-    },
-    2025: {
-      prova: `${BASE}/fuvest2025_primeira_fase_prova_V1.pdf`,
-      gabarito: `${BASE}/fuvest2025_gabarito_primeira_fase.pdf`,
-      version: 'V1',
-    },
-    2026: archivedEdition('fuvest2026-fase1-prova-V1', 'fuvest2026-fase1-gabarito', 'V1'),
-  };
+export const FUVEST_EDITIONS: Record<number, Edition> = {
+  2006: {
+    ...archivedEdition('fuvest_2006_1fase_prova_V', 'fuvest_2006_1fase_prova_gab'),
+    expectedQuestions: 100,
+  },
+  ...Object.fromEntries(
+    [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017].map((year) => [
+      year,
+      archivedEdition(`fuvest_${year}_1fase_prova_V`, `fuvest_${year}_1fase_prova_gab`),
+    ]),
+  ),
+  2019: archivedEdition('fuvest_2019_primeira_fase', 'fuv2019.gabarito.oficial'),
+  2020: archivedEdition('fuvest_2020_primeira_fase_prova_V', 'fuvest_2020_primeira_fase_gabaritos'),
+  2022: archivedEdition(
+    'fuvest_2022_primeira_fase_tipo_V',
+    'fuvest_2022_primeira_fase_gabarito_retificado',
+  ),
+  2023: {
+    prova: `${BASE}/fuvest2023_primeira_fase_prova_V.pdf`,
+    gabarito: `${BASE}/fuvest2023_gabarito_primeira_fase.pdf`,
+    version: 'V',
+  },
+  2024: {
+    prova: `${BASE}/fuvest2024_primeira_fase_prova_V.pdf`,
+    gabarito: `${BASE}/fuvest2024_gabarito_primeira_fase.pdf`,
+    version: 'V',
+  },
+  2025: {
+    prova: `${BASE}/fuvest2025_primeira_fase_prova_V1.pdf`,
+    gabarito: `${BASE}/fuvest2025_gabarito_primeira_fase.pdf`,
+    version: 'V1',
+  },
+  2026: archivedEdition('fuvest2026-fase1-prova-V1', 'fuvest2026-fase1-gabarito', 'V1'),
+};
 
 export const FUVEST_YEARS = Object.keys(FUVEST_EDITIONS).map(Number);
 
@@ -90,7 +91,7 @@ export function parseFuvestGabarito(text: string, version: string): Gabarito {
   if (vi < 0) throw new Error(`Versão ${version} não está no gabarito (${versions.join(', ')})`);
   for (const line of lines.slice(headIdx + 1)) {
     if (/CORRESPOND[ÊE]NCIA/.test(line)) break;
-    const pairs = [...line.matchAll(/(\d{1,2})(?:\s+|\s*[-‐‑–]\s*)(ANULAD[AO]|[A-E]|\*)(?!\w)/g)];
+    const pairs = [...line.matchAll(/\b(\d{1,3})(?:\s+|\s*[-‐‑–]\s*)(ANULAD[AO]|[A-E]|\*)(?!\w)/g)];
     if (pairs.length !== versions.length * 2) continue;
     for (const j of [vi * 2, vi * 2 + 1]) {
       const p = pairs[j]!;
@@ -161,8 +162,10 @@ export function extractFuvest(
   pages: PdfPage[] = readPdf(file),
   archived = false,
   legacyIntegerChoices = false,
+  expectedQuestions = 90,
 ): ExtractedQuestion[] {
   const content = archived ? pages.slice(1) : pages;
+  const archivedMarker = expectedQuestions >= 100 ? /^(?:\d{2}|100)$/ : /^\d{2}$/;
   const whiteMarkers =
     archived &&
     content.some((page) =>
@@ -171,7 +174,7 @@ export function extractFuvest(
           line.color.toLowerCase() === '#ffffff' &&
           line.bold &&
           line.width <= 12 &&
-          /^\d{2}$/.test(line.text),
+          archivedMarker.test(line.text),
       ),
     );
   const flowOptions: FlowOptions = {
@@ -180,9 +183,9 @@ export function extractFuvest(
     columnBands: !archived,
     isJunk: (line, page) => isJunk(line, page) || (archived && line.size === 0),
     keepWhite: whiteMarkers
-      ? (line) => line.bold && line.width <= 12 && /^\d{2}$/.test(line.text)
+      ? (line) => line.bold && line.width <= 12 && archivedMarker.test(line.text)
       : undefined,
-    splitBefore: whiteMarkers ? /^\d{2}$/ : undefined,
+    splitBefore: whiteMarkers ? archivedMarker : undefined,
   };
   const flows = flowLines(content, flowOptions);
   const spec: FlowSpec = archived
@@ -191,7 +194,7 @@ export function extractFuvest(
         questionStart({ line }) {
           if (whiteMarkers && line.color.toLowerCase() !== '#ffffff') return null;
           const head = line.headText ?? line.text;
-          return /^\d{2}$/.test(head)
+          return archivedMarker.test(head)
             ? { number: Number(head), rest: line.text.slice(head.length).trim() }
             : null;
         },
@@ -271,7 +274,7 @@ export function extractFuvest(
   const figurePages = new Map(content.map((page) => [page.number, page]));
   const out: ExtractedQuestion[] = [];
   for (const raw of raws) {
-    if (raw.number < 1 || raw.number > 90) continue;
+    if (raw.number < 1 || raw.number > expectedQuestions) continue;
     const mixedColumns = raw.lines.some((flow, index) => {
       const previous = raw.lines[index - 1];
       return (
@@ -361,7 +364,7 @@ export function fuvestSource(
     externalPrefix: `fuvest-${year}-1f`,
     attribution: `FUVEST ${year} · 1ª fase — prova oficial (fuvest.br)`,
     expectedAlternatives: 5,
-    expectedQuestions: 90,
+    expectedQuestions: ed?.expectedQuestions ?? 90,
   };
   return {
     async listExams() {
@@ -374,10 +377,19 @@ export function fuvestSource(
       const key = parseFuvestGabarito(pdfToText(gab), version);
       const archived = year < 2023 && ed !== undefined;
       const official2012Booklet = pdfUrl === FUVEST_EDITIONS[2012]?.prova;
-      const questions = extractFuvest(file, key, undefined, archived, official2012Booklet);
+      const questions = extractFuvest(
+        file,
+        key,
+        undefined,
+        archived,
+        official2012Booklet,
+        ref.expectedQuestions,
+      );
       if (
         (archived || year === 2026) &&
-        (questions.length !== ref.expectedQuestions || key.size !== ref.expectedQuestions)
+        (questions.length !== ref.expectedQuestions ||
+          key.size !== ref.expectedQuestions ||
+          questions.some(({ number }) => !key.has(number)))
       ) {
         throw new Error(
           `FUVEST ${year}: ${questions.length}/${ref.expectedQuestions} questões, ${key.size}/${ref.expectedQuestions} respostas`,

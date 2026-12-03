@@ -7,7 +7,13 @@ import * as layout from './pdf/layout.js';
 import { joinParagraphs, mdEscape, mergeRows, parsePdfXml } from './pdf/layout.js';
 import { buildQuestion, splitAlternatives } from './pdf/question.js';
 import { checkQuality, expectedAlternativesOf } from './quality.js';
-import { extractFuvest, fuvestSpec, parseFuvestGabarito, type Gabarito } from './sources/fuvest.js';
+import {
+  extractFuvest,
+  fuvestSource,
+  fuvestSpec,
+  parseFuvestGabarito,
+  type Gabarito,
+} from './sources/fuvest.js';
 import { extractUfrgs, parseUfrgsGabarito } from './sources/ufrgs.js';
 import {
   extractUnicamp,
@@ -123,6 +129,46 @@ describe('splitAlternatives', () => {
 });
 
 describe('FUVEST', () => {
+  it('usa o caderno oficial de 100 questões em 2006 sem alterar as edições de 90', async () => {
+    const [exam] = await fuvestSource({ year: 2006 }).listExams();
+    expect(exam).toMatchObject({
+      expectedQuestions: 100,
+      sourceUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2006_1fase_prova_V.pdf',
+      gabaritoUrl: 'https://www.fuvest.br/wp-content/uploads/fuvest_2006_1fase_prova_gab.pdf',
+    });
+    expect((await fuvestSource({ year: 2007 }).listExams())[0]?.expectedQuestions).toBe(90);
+
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, []),
+        ...Array.from({ length: 100 }, (_, i) =>
+          pageXml(i + 2, [
+            { top: 40, left: 34, text: String(i + 1).padStart(2, '0'), width: 20 },
+            ...col(34, 70, [
+              'Qual é a alternativa correspondente?',
+              'a) Uma',
+              'b) Duas',
+              'c) Três',
+              'd) Quatro',
+              'e) Cinco',
+            ]),
+          ]),
+        ),
+      ]),
+    );
+    const key = parseFuvestGabarito(
+      'PROVA V                     PROVA K\n50 – B    100 – A      50 – C    100 – C',
+      'V',
+    );
+    expect([...key]).toEqual([
+      [50, 'B'],
+      [100, 'A'],
+    ]);
+    const questions = extractFuvest('x.pdf', key, pages, true, false, 100);
+    expect(questions).toHaveLength(100);
+    expect(questions.at(-1)).toMatchObject({ number: 100, correctLetter: 'A' });
+  });
+
   it('decodifica só alternativas inteiras isoladas no caderno legado', () => {
     const stem = 'Um polígono convexo tem seis lados. Qual é a soma das medidas pedidas?';
     const choices = ['a) ͵ͳͷ', 'b) ͵ʹͲ', 'c) ͵ʹͷ', 'd) ͵͵Ͳ', 'e) ͵͵ͷ'];
