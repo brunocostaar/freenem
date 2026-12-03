@@ -511,6 +511,12 @@ export const institutionsSeed = [
     websiteUrl: 'https://www2.ufjf.br/copese/',
   },
   {
+    slug: 'ufg',
+    name: 'UFG',
+    fullName: 'Universidade Federal de Goiás',
+    websiteUrl: 'https://institutoverbena.ufg.br/',
+  },
+  {
     slug: 'uece',
     name: 'UECE',
     fullName: 'Universidade Estadual do Ceará (CEV/UECE)',

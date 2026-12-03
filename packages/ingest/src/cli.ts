@@ -20,6 +20,7 @@ Comandos (via scripts do pacote):
   import:uece [--years 2024,2025,2026]               Rascunhos da UECE 1ª fase
   import:ufmg [--year 2025]                         Rascunhos do Seriado UFMG (etapa objetiva)
   import:ufjf [--year 2026]                         Rascunhos do PISM (questões objetivas)
+  import:ufg [--years 2026,2027]                    Rascunhos do vestibular da UFG
   import:ufpr [--years 2024,2025]                    Rascunhos da UFPR 1ª fase
   import:unesp [--year 2022]                        Rascunhos da UNESP 1ª fase
   import:upe [--years 2023,2024,2025,2026,2027]     Rascunhos do SSA da UPE
@@ -76,6 +77,7 @@ try {
     case 'uece':
     case 'uerj':
     case 'ufjf':
+    case 'ufg':
     case 'ufmg':
     case 'ufpr':
     case 'ufrgs':

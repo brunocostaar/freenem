@@ -6,6 +6,7 @@ import { fuvestSource, FUVEST_YEARS } from './sources/fuvest.js';
 import { ueceSource, UECE_YEARS } from './sources/uece.js';
 import { uelSource, UEL_YEARS } from './sources/uel.js';
 import { uerjSource, UERJ_YEARS } from './sources/uerj.js';
+import { ufgSource, UFG_YEARS } from './sources/ufg.js';
 import { ufjfSource, UFJF_YEARS } from './sources/ufjf.js';
 import { ufmgSource, UFMG_YEARS } from './sources/ufmg.js';
 import { ufprSource, UFPR_YEARS } from './sources/ufpr.js';
@@ -34,6 +35,7 @@ type Kind =
   | 'uece'
   | 'uel'
   | 'uerj'
+  | 'ufg'
   | 'ufjf'
   | 'ufmg'
   | 'ufpr'
@@ -50,6 +52,7 @@ const ARCHIVE_YEARS = {
   uece: UECE_YEARS,
   uel: UEL_YEARS,
   uerj: UERJ_YEARS,
+  ufg: UFG_YEARS,
   ufjf: UFJF_YEARS,
   ufmg: UFMG_YEARS,
   ufpr: UFPR_YEARS,
@@ -112,6 +115,8 @@ function sourcesFor(kind: Exclude<Kind, 'vestibulares'>, o: RunOptions): Source[
       return (years ?? UECE_YEARS).map(ueceSource);
     case 'uerj':
       return (years ?? UERJ_YEARS).map(uerjSource);
+    case 'ufg':
+      return (years ?? UFG_YEARS).map(ufgSource);
     case 'ufjf':
       return (years ?? UFJF_YEARS).map(ufjfSource);
     case 'ufmg':
@@ -169,6 +174,7 @@ export async function runVestibulares(kind: Kind, o: RunOptions): Promise<void> 
           'uece',
           'uel',
           'uerj',
+          'ufg',
           'ufjf',
           'ufmg',
           'ufpr',
