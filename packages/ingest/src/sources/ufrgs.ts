@@ -261,6 +261,7 @@ export function extractUfrgs(
     const built = buildQuestion(file, raw, {
       altRe: /^\(([A-E])\)\s*/,
       expectedAlternatives: 5,
+      paragraphStart: /^(?:I{1,3}|IV|VI{0,3}|IX|X)\s*[-–—]\s*(?=\p{L})/u,
       figures: { images: raw.images, pages: figurePages, tiled: true },
     });
     const lang = subject === 'Inglês' ? 'ingles' : subject === 'Espanhol' ? 'espanhol' : undefined;

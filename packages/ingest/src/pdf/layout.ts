@@ -223,7 +223,10 @@ export function mergeRows(lines: PdfLine[], tol = 3, splitBefore?: RegExp): PdfL
  * Junta linhas em parágrafos: quebra de linha simples vira espaço; lacuna vertical grande vira
  * parágrafo novo. `joinHyphen` trata a hifenização do PDF (Unicamp: "es-\n-sencial").
  */
-export function joinParagraphs(lines: PdfLine[], opts: { softHyphen?: boolean } = {}): string {
+export function joinParagraphs(
+  lines: PdfLine[],
+  opts: { softHyphen?: boolean; paragraphStart?: RegExp } = {},
+): string {
   let out = '';
   let prev: PdfLine | undefined;
   for (const l of lines) {
@@ -231,7 +234,7 @@ export function joinParagraphs(lines: PdfLine[], opts: { softHyphen?: boolean } 
       out = l.text;
     } else {
       const gap = l.page !== prev.page ? 99 : l.top - (prev.top + prev.height);
-      const para = gap > Math.max(prev.height, l.height) * 0.9;
+      const para = gap > Math.max(prev.height, l.height) * 0.9 || opts.paragraphStart?.test(l.text);
       if (para) out += `\n\n${l.text}`;
       else if (opts.softHyphen && /[A-Za-zÀ-ú]-$/.test(out) && /^-/.test(l.text)) {
         out += l.text.slice(1); // "tem-" + "-se" => "tem-se"

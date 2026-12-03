@@ -952,6 +952,28 @@ describe('UFRGS', () => {
     expect(questions[1]?.alternatives[4]?.text).toBe('L2 alternativa E');
   });
 
+  it('preserva os parágrafos de afirmações numeradas com travessão', () => {
+    const pages = parsePdfXml(
+      pdfXml([
+        pageXml(1, [
+          { top: 85, left: 112, text: 'HISTÓRIA', bold: true },
+          { top: 120, left: 71, width: 13, text: '01.', bold: true },
+          ...col(88, 133, [
+            'Considere as afirmações.',
+            'I - Primeira afirmação.',
+            'II – Segunda afirmação.',
+            'III- Terceira afirmação.',
+            ...alts5('H1'),
+          ]),
+        ]),
+      ]),
+    );
+    const [question] = extractUfrgs('x.pdf', new Map(), { tag: 'd1' }, pages);
+    expect(question?.statement).toBe(
+      'Considere as afirmações.\n\nI - Primeira afirmação.\n\nII – Segunda afirmação.\n\nIII- Terceira afirmação.',
+    );
+  });
+
   it('bloqueia notação desordenada nas provas de exatas do caderno de quatro dias', () => {
     const p = parsePdfXml(
       pdfXml([
